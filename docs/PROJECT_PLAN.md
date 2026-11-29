@@ -27,7 +27,7 @@
 - [ ] Implement API Adapter/Service layer (initially using mocks).
 - [ ] Implement Responsive design & Accessibility.
 
-### Backend (Owner: [Thành viên ẩn danh 3])
+### Backend (Owner: Nguyễn Doãn Hùng)
 - [ ] Setup FastAPI project structure.
 - [ ] Implement Auth (JWT/Session).
 - [ ] Build REST API for Products, Categories, Brands.
@@ -42,13 +42,13 @@
 - [ ] Data seeding scripts.
 - [ ] Data Dictionary documentation.
 
-### AI (Owner: [Thành viên ẩn danh 2])
+### AI (Owner: Nguyễn Đức Tú)
 - [ ] Design `system_prompt_v1.md`.
 - [ ] Build prompt engineering pipeline (Context injection).
 - [ ] Implement Structured Output parsing.
 - [ ] Evaluate AI quality (v1 vs v2).
 
-### QA (Owner: [Thành viên ẩn danh 4])
+### QA (Owner: Nguyễn Đức Tú/Nguyễn Công Lân/Ngô Hữu Quốc)
 - [ ] Create Test Plan.
 - [ ] Build $\ge$ 30 standard test cases.
 - [ ] Run security & AI quality testing.

@@ -11,12 +11,12 @@
 
 | Module | Primary Owner | Responsibility Scope | Key Paths |
 |---|---|---|---|
-| **Frontend** | **Nguyễn Công Lân** | UI/UX, Components, Routing, State, API Integration (Browser side), Chatbot UI, Responsive, Form Validation. | `frontend/**` |
+| **Frontend** | `[Nguyễn Công Lân]` | UI/UX, Components, Routing, State, API Integration (Browser side), Chatbot UI, Responsive, Form Validation. | `frontend/**` |
 | **Database/Data** | `[Trần Đăng Khải]` | Data collection/cleaning, ERD, Schema, Migrations, Seed, Data Dictionary, Business Queries, Integrity. | `02_Data/**`, DB Models/Migrations |
-| **AI** | `[Thành viên ẩn danh 2]` | LLM integration, Prompt management, Context handling, Structured output design, AI quality/test. | `prompts/**`, `backend/app/ai/` |
-| **Backend** | `[Thành viên ẩn danh 3]` | REST API, Business logic, Auth/Authorization, DB connection, AI orchestration, Security. | `backend/app/api/**`, `backend/app/services/**`, `backend/app/schemas/**` |
-| **Project Integration** | `[Thành viên ẩn danh 1]` | Progress tracking, assignment, PR review, release management, shared documentation, base config. | `docs/`, root configs (`.env.example`, `docker-compose.yml`, etc.) |
-| **QA / Tester** | `[Thành viên ẩn danh 4]` | Test plans, test cases, integration/regression testing, bug reporting, verification. | `docs/testing/`, `tests/` |
+| **AI** | `[Nguyễn Đức Tú]` | LLM integration, Prompt management, Context handling, Structured output design, AI quality/test. | `prompts/**`, `backend/app/ai/` |
+| **Backend** | `[Nguyễn Doãn Hùng]` | REST API, Business logic, Auth/Authorization, DB connection, AI orchestration, Security. | `backend/app/api/**`, `backend/app/services/**`, `backend/app/schemas/**` |
+| **Project Integration** | `[Ngô Hữu Quốc]` | Progress tracking, assignment, PR review, release management, shared documentation, base config. | `docs/`, root configs (`.env.example`, `docker-compose.yml`, etc.) |
+| **QA / Tester** | `[Nguyễn Công Lân/Nguyễn Đức Tú]` | Test plans, test cases, integration/regression testing, bug reporting, verification. | `docs/testing/`, `tests/` |
 
 ## 3. Integration Rules
 - **API Contract:** Mandatory for Frontend $\leftrightarrow$ Backend and Backend $\leftrightarrow$ AI.

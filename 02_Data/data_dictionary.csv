@@ -1,0 +1,49 @@
+Table Name,Column Name,Data Type,Constraints,Description,Example
+Brand,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+Brand,name,TEXT,NOT NULL,Tên thương hiệu,Yonex
+Brand,slug,TEXT,UNIQUE NOT NULL,Slug URL (lowercase),yonex
+Product,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+Product,name,TEXT,NOT NULL,Tên sản phẩm,"Astrox 100ZZ Kurenai"
+Product,series,TEXT,NOT NULL,Dòng sản phẩm,Astrox
+Product,price,TEXT,NOT NULL,Giá dạng chuỗi (vnđ dạng text),"6 triệu"
+Product,priceVnd,INTEGER,NULLABLE,Giá chuẩn hóa VND (để lọc ngân sách),6000000
+Product,weight,TEXT,NOT NULL,Trọng lượng,"3U, 4U"
+Product,stiffness,TEXT,NOT NULL,Độ cứng cấy,"Siêu Cứng"
+Product,balance,TEXT,NOT NULL,Điểm cân bằng,"Nặng đầu"
+Product,playstyle,TEXT,NOT NULL,Lối chơi,"Tấn công, Smash uy lực"
+Product,imageUrl,TEXT,NOT NULL,URL hình ảnh sản phẩm,"/uploads/yonex_1_astrox_100zz_kurenai.png"
+Product,brandId,INTEGER,FK → Brand.id,Khóa ngoại Brand,1
+Product,createdAt,DATETIME,DEFAULT NOW(),Thời gian tạo,2026-11-29 08:39:00
+Product,updatedAt,DATETIME,DEFAULT NOW(),Thời gian cập nhật,2026-11-29 08:39:00
+Brand,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+Brand,name,TEXT,NOT NULL,Tên thương hiệu,Yonex
+Brand,slug,TEXT,UNIQUE NOT NULL,Slug URL (lowercase),yonex
+User,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+User,email,TEXT,UNIQUE NOT NULL,Email đăng nhập,test@test.com
+User,name,TEXT,NULLABLE,Tên hiển thị,Test User
+User,password,TEXT,NOT NULL,Mật khẩu bcrypt hash,$2b$10$...
+User,role,TEXT,DEFAULT 'customer',Vai trò (customer/admin),customer
+User,createdAt,DATETIME,DEFAULT NOW(),Thời gian tạo,2026-11-29 08:39:00
+Cart,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+Cart,userId,INTEGER,FK→User.id UNIQUE,Mỗi user 1 giỏ,1
+Cart,createdAt,DATETIME,DEFAULT NOW(),Thời gian tạo,2026-11-29 08:39:00
+Cart,updatedAt,DATETIME,DEFAULT NOW(),Thời gian cập nhật,2026-11-29 08:39:00
+CartItem,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+CartItem,cartId,INTEGER,FK → Cart.id,Giỏ hàng chứa mục,1
+CartItem,productId,INTEGER,FK → Product.id,Sản phẩm trong giỏ,10
+CartItem,quantity,INTEGER,DEFAULT 1,Số lượng,2
+CartItem,priceAtTime,TEXT,NOT NULL,Giá tại thời điểm thêm,"3-4 triệu"
+Cart,createdAt,DATETIME,DEFAULT NOW(),Thời gian tạo,2026-11-29 08:39:00
+Order,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+Order,userId,INTEGER,FK → User.id,Khách hàng đặt hàng,1
+Order,totalAmount,TEXT,NOT NULL,Tổng tiền (chuỗi),"5000000"
+Order,status,TEXT,DEFAULT 'pending',Trạng thái: pending/confirmed/shipping/delivered/cancelled,pending
+Order,shippingAddress,TEXT,NULLABLE,Địa chỉ giao hàng,"Số 1, Đường Test, Hà Nội"
+Order,createdAt,DATETIME,DEFAULT NOW(),Thời gian đặt hàng,2026-11-29 08:39:00
+Order,updatedAt,DATETIME,DEFAULT NOW(),Thời gian cập nhật,2026-11-29 08:39:00
+OrderItem,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
+OrderItem,orderId,INTEGER,FK → Order.id,Đơn hàng chứa mục,1
+OrderItem,productId,INTEGER,FK → Product.id,Sản phẩm trong đơn,10
+OrderItem,quantity,INTEGER,NOT NULL,Số lượng,2
+OrderItem,priceAtTime,TEXT,NOT NULL,Giá tại thời điểm đặt hàng,"3-4 triệu"
+OrderItem,shippedAt,DATETIME,NULLABLE,Thời gian giao hàng,NULL

@@ -1,216 +1,409 @@
-# API CONTRACT – Badminton AI Shop
+# API Contract - Badminton AI Shop
 
-**Frontend Owner:** Nguyễn Công Lân  
-**Backend Owner:** [Thành viên ẩn danh]  
-**Last Updated:** 2026-11-05
-
----
-
-## Overview
-
-This document defines the HTTP API contract between Frontend and Backend.
-Frontend will use these endpoints once Backend is implemented.
-Until then, Frontend uses mock data from `frontend/src/mocks/data.ts`.
-
-All endpoints return JSON. Base URL placeholder: `BASE_URL` (to be set by Backend).
+**Version**: 1.0
+**Base URL**: http://localhost:3000/api (dev)
+**Format**: JSON
+**Auth**: Bearer Token (JWT)
 
 ---
 
-## 1. Products
+## 1. Authentication
 
-### GET /api/products
-List all products with optional filters.
-
-**Query parameters:**
-| Param | Type | Required | Description |
-|---|---|---|---|
-| `category` | string | No | Filter by category name |
-| `brand` | string | No | Filter by brand name |
-| `minPrice` | number | No | Minimum price (VND) |
-| `maxPrice` | number | No | Maximum price (VND) |
-| `search` | string | No | Search in product name |
-| `sort` | string | No | `price_asc`, `price_desc`, `rating_desc` |
-| `page` | number | No | Page number (default: 1) |
-| `limit` | number | No | Items per page (default: 20) |
-
-**Response — 200 OK:**
-```json
-{
-  "data": [
-    {
-      "id": "prod-1",
-      "name": "Yonex Astrox 88D Pro",
-      "brand": "Yonex",
-      "price": 3500000,
-      "description": "Vợt tấn công mạnh mẽ cho người chơi trình độ cao.",
-      "category": "Vợt cầu lông",
-      "imageUrl": "https://placehold.co/400x600?text=Yonex+Astrox",
-      "stock": 15,
-      "attributes": { "weight": "3U", "balance": "Head Heavy", "stiffness": "Stiff" },
-      "rating": 4.8
-    }
-  ],
-  "total": 5,
-  "page": 1,
-  "limit": 20
-}
+### Headers
+```
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
 ```
 
----
-
-### GET /api/products/:id
-Get a single product by ID.
-
-**Path parameter:**
-- `id` (string) — Product ID
-
-**Response — 200 OK:**
+### Error Responses
 ```json
-{
-  "id": "prod-1",
-  "name": "Yonex Astrox 88D Pro",
-  "brand": "Yonex",
-  "price": 3500000,
-  "description": "Vợt tấn công mạnh mẽ cho người chơi trình độ cao.",
-  "category": "Vợt cầu lông",
-  "imageUrl": "https://placehold.co/400x600?text=Yonex+Astrox",
-  "stock": 15,
-  "attributes": { "weight": "3U", "balance": "Head Heavy", "stiffness": "Stiff" },
-  "rating": 4.8
-}
-```
+// 401 Unauthorized
+{ "error": "Chưa đăng nhập" }
 
-**Response — 404 Not Found:**
-```json
+// 403 Forbidden
+{ "error": "Không có quyền truy cập" }
+
+// 400 Bad Request
+{ "error": "Email và mật khẩu là bắt buộc" }
+
+// 404 Not Found
 { "error": "Product not found" }
+
+// 500 Internal Server Error
+{ "error": "Lỗi khi xử lý yêu cầu" }
 ```
 
 ---
 
-## 2. Categories
+## 2. Auth Endpoints
 
-### GET /api/categories
-List all categories.
+### 2.1 Register Customer
+**POST** /auth/register
 
-**Response — 200 OK:**
-```json
-[
-  { "id": "cat-1", "name": "Vợt cầu lông", "imageUrl": "https://placehold.co/400x400?text=Vot" },
-  { "id": "cat-2", "name": "Giày cầu lông", "imageUrl": "https://placehold.co/400x400?text=Giay" }
-]
-```
-
----
-
-## 3. Brands
-
-### GET /api/brands
-List all brands.
-
-**Response — 200 OK:**
-```json
-[
-  { "id": "brand-1", "name": "Yonex", "logoUrl": "" },
-  { "id": "brand-2", "name": "Victor", "logoUrl": "" },
-  { "id": "brand-3", "name": "Lining", "logoUrl": "" }
-]
-```
-
----
-
-## 4. Cart (Client-side, no DB needed yet)
-
-Cart state is managed entirely on the Frontend using Zustand/Context.
-No backend cart endpoint required for MVP.
-
-If Backend provides cart persistence later, add:
-- `POST /api/cart` — create cart with items
-- `GET /api/cart/:userId` — get cart for user
-- `PATCH /api/cart/:id` — update item quantity
-- `DELETE /api/cart/:id` — remove item
-
----
-
-## 5. Chatbot / AI
-
-### POST /api/chat
-Send a message to the AI chatbot for product recommendation.
-
-**Request body:**
+**Request**
 ```json
 {
-  "message": "Tìm vợt cầu lông dưới 2 triệu",
-  "sessionId": "optional-session-id"
+  "email": "user@test.com",
+  "name": "Nguyen Van A",
+  "password": "password123"
 }
 ```
 
-**Response — 200 OK:**
+**Response 200**
 ```json
 {
-  "reply": "Dựa trên yêu cầu của bạn, tôi đề xuất các sản phẩm sau:\n\n1. Yonex Nanoflare 700 — 2.650.000đ\n2. Victor Thruster F Claw — 2.800.000đ\n\nBạn muốn xem chi tiết sản phẩm nào?",
-  "suggestedProducts": [
-    { "id": "prod-5", "name": "Yonex Nanoflare 700", "price": 2650000, "imageUrl": "..." },
-    { "id": "prod-2", "name": "Victor Thruster F Claw", "price": 2800000, "imageUrl": "..." }
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "userId": 1,
+  "email": "user@test.com",
+  "role": "customer"
+}
+```
+
+**Errors**: 400 (email exists, invalid email, weak password)
+
+---
+
+### 2.2 Login Customer
+**POST** /auth/login
+
+**Request**
+```json
+{
+  "email": "user@test.com",
+  "password": "password123"
+}
+```
+
+**Response 200**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "userId": 1,
+  "email": "user@test.com",
+  "role": "customer"
+}
+```
+
+**Errors**: 401 (wrong credentials), 400 (missing fields)
+
+---
+
+### 2.3 Admin Login
+**POST** /api/admin/login
+
+**Request**
+```json
+{
+  "username": "admin",
+  "password": "ace2024"
+}
+```
+
+**Response 200**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "username": "admin",
+  "role": "admin"
+}
+```
+
+**Errors**: 401 (wrong credentials)
+
+---
+
+## 3. Public Products (No Auth Required)
+
+### 3.1 List Products
+**GET** /products
+
+**Query Parameters**
+| Param | Type | Description |
+|-------|------|-------------|
+| brand | string | Filter by brand name (Yonex, Victor, Lining) |
+| series | string | Filter by series (contains) |
+| search | string | Search by name (contains) |
+| category | string | Alias for series |
+| page | int | Page number (default: 1) |
+| limit | int | Items per page (default: 50, max: 100) |
+
+**Response 200**
+```json
+[
+  {
+    "id": 1,
+    "name": "Astrox 100ZZ Kurenai",
+    "series": "Astrox",
+    "price": "6 triệu",
+    "priceVnd": 6000000,
+    "weight": "3U, 4U",
+    "stiffness": "Siêu Cứng",
+    "balance": "Nặng đầu",
+    "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
+    "imageUrl": "/uploads/yonex_1_astrox_100zz_kurenai.png",
+    "brand": { "id": 1, "name": "Yonex" }
+  }
+]
+```
+
+### 3.2 Product Detail
+**GET** /products/:id
+
+**Response 200**
+```json
+{
+  "id": 1,
+  "name": "Astrox 100ZZ Kurenai",
+  "series": "Astrox",
+  "price": "6 triệu",
+  "priceVnd": 6000000,
+  "weight": "3U, 4U",
+  "stiffness": "Siêu Cứng",
+  "balance": "Nặng đầu",
+  "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
+  "imageUrl": "/uploads/yonex_1_astrox_100zz_kurenai.png",
+  "brand": { "id": 1, "name": "Yonex" }
+}
+```
+
+**Error 404**: { "error": "Product not found" }
+
+### 3.3 Get Brands
+**GET** /api/brands
+
+**Response 200**
+```json
+[
+  { "id": 1, "name": "Yonex", "slug": "yonex", "_count": { "products": 66 } },
+  { "id": 2, "name": "Victor", "slug": "victor", "_count": { "products": 77 } },
+  { "id": 3, "name": "Lining", "slug": "lining", "_count": { "products": 50 } }
+]
+```
+
+### 3.4 Public Stats
+**GET** /api/public/stats
+
+**Response 200**
+```json
+{
+  "totalProducts": 193,
+  "totalBrands": 3,
+  "totalSeries": 18
+}
+```
+
+---
+
+## 4. Authenticated Customer Endpoints
+
+### 4.1 Cart - Add Item
+**POST** /api/cart/items
+**Headers**: Authorization: Bearer <token>
+
+**Request**
+```json
+{ "productId": 10, "quantity": 2 }
+```
+
+**Response 200**
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "items": [
+    {
+      "id": 1,
+      "productId": 10,
+      "quantity": 2,
+      "priceAtTime": "1,7–2,5 triệu",
+      "product": { "id": 10, "name": "Astrox 99 Game", "price": "1,7–2,5 triệu", ... }
+    }
   ]
 }
 ```
 
-**Response — 500 Error:**
+### 4.2 Get Cart
+**GET** /api/cart
+
+**Response 200**
 ```json
-{ "error": "AI service unavailable" }
+{
+  "id": 1,
+  "userId": 1,
+  "items": [...]
+}
 ```
 
-> **Important:** Frontend must NOT call any LLM provider directly from the browser.
-> All AI requests go through `POST /api/chat` on the Backend.
+### 4.3 Remove Cart Item
+**DELETE** /api/cart/items/:itemId
+
+**Response 200**: { "ok": true }
 
 ---
 
-## 6. Orders
+### 4.3 Orders - Place Order
+**POST** /api/orders
+**Headers**: Authorization: Bearer <token>
+**Body**: { "shippingAddress": "Số 1, Đường ABC, Quận 1, TP.HCM" }
 
-### POST /api/orders
-Create a new order from cart.
-
-**Request body:**
+**Response 201**
 ```json
 {
-  "customerName": "Nguyễn Công Lân",
-  "customerEmail": "shopeethang259@gmail.com",
-  "address": "123 Đường ABC, Quận 1, TP.HCM",
+  "id": 1,
+  "userId": 1,
+  "totalAmount": "5000000",
+  "status": "pending",
+  "shippingAddress": "Số 1, Đường ABC, Quận 1, TP.HCM",
+  "createdAt": "2026-11-29T08:00:00.000Z",
   "items": [
-    { "productId": "prod-1", "quantity": 2 },
-    { "productId": "prod-2", "quantity": 1 }
-  ],
-  "totalAmount": 9800000
+    {
+      "id": 1,
+      "productId": 10,
+      "quantity": 2,
+      "priceAtTime": "1,7–2,5 triệu",
+      "product": { "id": 10, "name": "Astrox 99 Game", ... }
+    }
+  ]
 }
 ```
 
-**Response — 201 Created:**
+### 4.4 Get Order History
+**GET** /api/orders
+
+**Response 200**
+```json
+[
+  {
+    "id": 1,
+    "userId": 1,
+    "totalAmount": "5000000",
+    "status": "pending",
+    "shippingAddress": "Số 1, Đường ABC, Quận 1, TP.HCM",
+    "createdAt": "2026-11-29T08:00:00.000Z",
+    "items": [...]
+  }
+]
+```
+
+---
+
+## 5. Admin Endpoints (Require Admin Token)
+
+### 5.1 Admin Products - List
+**GET** /api/admin/products
+**Headers**: Authorization: Bearer <admin_token>
+
+**Query**: page, limit, search, brand, series
+
+**Response 200**
 ```json
 {
-  "id": "ord-1",
-  "customerName": "Nguyễn Công Lân",
-  "status": "PENDING",
-  "totalAmount": 9800000,
-  "createdAt": "2026-11-05T10:30:00Z"
+  "products": [...],
+  "total": 193,
+  "page": 1,
+  "totalPages": 4
+}
+```
+
+### 5.2 Create Product
+**POST** /api/admin/products
+**Content-Type**: multipart/form-data
+
+**Fields**: name, series, price, weight, stiffness, balance, playstyle, brandId, image (file optional)
+
+### 5.3 Update Product
+**PUT** /api/admin/products/:id
+**Content-Type**: multipart/form-data
+
+### 5.3 Delete Product
+**DELETE** /api/admin/products/:id
+
+### 5.4 Admin Brands CRUD
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | /admin/brands | List brands + product count |
+| POST | /admin/brands | Create brand {name, slug?} |
+| PUT | /admin/brands/:id | Update brand |
+| DELETE | /admin/brands/:id | Delete (fails if has products) |
+
+### 5.5 Admin Users
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | /admin/users | List users (id, email, name, role, createdAt) |
+| DELETE | /admin/users/:id | Delete user |
+
+### 5.5 Admin Stats
+**GET** /api/admin/stats
+
+**Response**
+```json
+{
+  "totalProducts": 193,
+  "totalBrands": 3,
+  "totalSeries": 18,
+  "topBrands": [...]
 }
 ```
 
 ---
 
-## 7. Auth (Optional for MVP)
+## 6. AI Chat Endpoint
 
-### POST /api/auth/register
-Register a new user.
+### 6.1 Chat
+**POST** /api/chat
+**Headers**: Content-Type: application/json
 
-### POST /api/auth/login
-Login and receive JWT token.
+**Request**
+```json
+{
+  "message": "Tôi có ngân sách 2 triệu, tư vấn vợt phù hợp",
+  "history": [
+    {"role": "user", "content": "Tôi mới chơi cầu lông"},
+    {"role": "assistant", "content": "Chào bạn! Với người mới..."}
+  ],
+  "budget": 2000000
+}
+```
 
-> Deferred to Phase 6 (Authentication) unless Backend Owner completes earlier.
+**Response 200**
+```json
+{
+  "message": "Dưới 2 triệu, mình gợi ý:\n- **Axforce 9** (Lining) — 450–900 nghìn\n- **HC 1200** (Lining) — 500–900 nghìn\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?"
+}
+```
+
+**Rate Limits**:
+- Login: 10 requests / 15 min per IP
+- Register: 5 requests / 15 min per IP
+- Chat: 20 requests / minute per IP
 
 ---
 
-## Frontend Integration Notes
+## 6. Error Codes Summary
 
-- Use `axios` (already installed) with a base URL configurable via env var `VITE_API_BASE_URL`.
-- Until Backend provides endpoints, continue using `MOCK_PRODUCTS` from `frontend/src/mocks/data.ts`.
-- Create `frontend/src/services/api.ts` as the single integration point when Backend is ready.
+| Code | Meaning |
+|------|---------|
+| 200 | OK |
+| 201 | Created |
+| 400 | Bad Request (validation error) |
+| 401 | Unauthorized (missing/invalid token) |
+| 403 | Forbidden (wrong role) |
+| 404 | Not Found |
+| 429 | Too Many Requests (rate limit) |
+| 500 | Internal Server Error |
+
+---
+
+## 7. Rate Limiting Headers
+
+```
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 9
+X-RateLimit-Reset: 1701234567
+Retry-After: 900
+```
+
+---
+
+**Version**: 1.0
+**Last Updated**: 2026-11-29
