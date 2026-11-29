@@ -13,9 +13,6 @@ interface FilterState {
   search: string;
 }
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-enable @typescript-eslint/no-unused-vars */
 
 export function Products() {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -68,7 +68,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadCart();
-  }, [navigate]);
+  }, [loadCart]);
 
   const addToCartFn = async (product: Product) => {
     const currentToken = localStorage.getItem('token');

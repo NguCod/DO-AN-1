@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { COLORS, SPACING } from '../../theme/constants';
 import { Mail, Lock, Eye, EyeOff, User, Phone, MapPin } from 'lucide-react';
+import { customerRegister } from '../../services/api';
 
 export function Register() {
   const [form, setForm] = useState({
@@ -15,23 +16,33 @@ export function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.password !== form.confirmPassword) {
       alert('Mật khẩu không khớp!');
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    setErrorMsg('');
+    try {
+      await customerRegister({
+        email: form.email.trim(),
+        name: form.name.trim(),
+        password: form.password,
+      });
       navigate('/login');
-    }, 1500);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Đăng ký thất bại');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -152,6 +163,12 @@ export function Register() {
                 </div>
               </div>
             </div>
+
+            {errorMsg && (
+              <div style={{ color: COLORS.error, marginBottom: SPACING.md, fontSize: '0.875rem', textAlign: 'center' }}>
+                {errorMsg}
+              </div>
+            )}
 
             <div style={{ marginTop: SPACING.md }}>
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: SPACING.xs, fontSize: '0.875rem', cursor: 'pointer' }}>

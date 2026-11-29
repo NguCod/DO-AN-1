@@ -57,7 +57,7 @@ export async function fetchBrands(): Promise<{ id: number; name: string; slug: s
   return res.json();
 }
 
-export async function adminLogin(credentials: any) {
+export async function adminLogin(credentials: { username: string; password: string }) {
   const res = await fetch(`${API}/admin/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -77,7 +77,7 @@ export async function fetchAdminStats(token: string) {
   return res.json();
 }
 
-export async function fetchAdminProducts(token: string, params?: any) {
+export async function fetchAdminProducts(token: string, params?: Record<string, string | number>) {
   const query = new URLSearchParams();
   if (params) {
     Object.entries(params).forEach(([k, v]) => {
@@ -122,7 +122,7 @@ export async function deleteAdminBrand(token: string, id: number) {
   return res.json();
 }
 
-export async function createAdminBrand(token: string, data: any) {
+export async function createAdminBrand(token: string, data: { name: string; slug?: string }) {
   const res = await fetch(`${API}/admin/brands`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -135,7 +135,7 @@ export async function createAdminBrand(token: string, data: any) {
   return res.json();
 }
 
-export async function updateAdminBrand(token: string, id: number, data: any) {
+export async function updateAdminBrand(token: string, id: number, data: { name: string; slug?: string }) {
   const res = await fetch(`${API}/admin/brands/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -148,7 +148,7 @@ export async function updateAdminBrand(token: string, id: number, data: any) {
   return res.json();
 }
 
-export async function createAdminProduct(token: string, data: any, file?: File | null) {
+export async function createAdminProduct(token: string, data: Record<string, unknown>, file?: File | null) {
   const formData = new FormData();
   Object.entries(data).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {
@@ -169,7 +169,7 @@ export async function createAdminProduct(token: string, data: any, file?: File |
   return res.json();
 }
 
-export async function updateAdminProduct(token: string, id: number, data: any, file?: File | null) {
+export async function updateAdminProduct(token: string, id: number, data: Record<string, unknown>, file?: File | null) {
   const formData = new FormData();
   Object.entries(data).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {
@@ -209,7 +209,7 @@ export async function deleteAdminUser(token: string, id: number) {
   return res.json();
 }
 
-export async function customerRegister(data: any) {
+export async function customerRegister(data: { email: string; name: string; password: string }) {
   const res = await fetch(`${API}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -222,7 +222,7 @@ export async function customerRegister(data: any) {
   return res.json()
 }
 
-export async function customerLogin(credentials: any) {
+export async function customerLogin(credentials: { email: string; password: string }) {
   const res = await fetch(`${API}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

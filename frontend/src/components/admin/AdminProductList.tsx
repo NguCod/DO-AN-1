@@ -175,7 +175,7 @@ export function AdminProductList() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchAdminProducts(token, { search: searchTerm || undefined, limit: 50 });
+      const data = await fetchAdminProducts(token, { ...(searchTerm ? { search: searchTerm } : {}), limit: 50 });
       console.log('Products API response:', data);
       setProducts(data.products || []);
     } catch (e: any) {

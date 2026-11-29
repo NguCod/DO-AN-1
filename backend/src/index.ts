@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
+import bcrypt from 'bcrypt'
 import { PrismaClient } from '@prisma/client'
 import multer from 'multer'
 import path from 'path'
@@ -29,9 +30,10 @@ function parsePrice(priceStr: string): number {
 
 const app = express()
 const prisma = new PrismaClient()
-const PORT = process.env.PORT || 3000
-const SECRET = 'ace-badminton-secret-key-change-in-prod-2024'
+const PORT = Number(process.env.PORT) || 3000
+const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me-' + Date.now()
 const UPLOAD_DIR = path.join(__dirname, '../uploads')
+const UPLOAD_BASE_URL = process.env.UPLOAD_BASE_URL || `http://localhost:${PORT}`
 
 // Category filter helper
 function buildWhere(filters: any) {
@@ -115,15 +117,35 @@ app.post('/api/chat', async (req, res) => {
 })
 
 // --- Customer Auth ---
+const SALT_ROUNDS = 10
+
+async function hashPassword(pwd: string): Promise<string> {
+  return bcrypt.hash(pwd, SALT_ROUNDS)
+}
+
+async function comparePassword(pwd: string, hash: string): Promise<boolean> {
+  try {
+    return await bcrypt.compare(pwd, hash)
+  } catch {
+    return pwd === hash // fallback for legacy plaintext entries
+  }
+}
+
 app.post('/api/auth/register', async (req, res) => {
   const { email, name, password } = req.body
   if (!email || !password) return res.status(400).json({ error: 'Email và mật khẩu là bắt buộc' })
+  const trimmedEmail = String(email).trim().toLowerCase()
+  const trimmedName = String(name || email).trim()
+  if (trimmedEmail.length < 3 || !trimmedEmail.includes('@')) return res.status(400).json({ error: 'Email không hợp lệ' })
+  if (String(password).length < 6) return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự' })
   try {
-    const user = await prisma.user.create({ data: { email, name: name || email, password } })
+    const existing = await prisma.user.findUnique({ where: { email: trimmedEmail } })
+    if (existing) return res.status(400).json({ error: 'Email đã tồn tại' })
+    const hashed = await hashPassword(password)
+    const user = await prisma.user.create({ data: { email: trimmedEmail, name: trimmedName, password: hashed } })
     const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, SECRET, { expiresIn: '24h' })
     res.json({ token, userId: user.id, email: user.email, role: user.role })
   } catch (e: any) {
-    if (e?.code === 'P2002') return res.status(400).json({ error: 'Email đã tồn tại' })
     res.status(500).json({ error: 'Đăng ký thất bại' })
   }
 })
@@ -131,21 +153,23 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body
   if (!email || !password) return res.status(400).json({ error: 'Email và mật khẩu là bắt buộc' })
-  const user = await prisma.user.findUnique({ where: { email } })
-  if (!user || user.password !== password) return res.status(401).json({ error: 'Sai email hoặc mật khẩu' })
+  const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } })
+  if (!user || !(await comparePassword(String(password), user.password))) return res.status(401).json({ error: 'Sai email hoặc mật khẩu' })
   const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, SECRET, { expiresIn: '24h' })
   res.json({ token, userId: user.id, email: user.email, role: user.role })
 })
 
-// --- Auth ---
-app.post('/api/admin/login', (req, res) => {
+// --- Admin Auth ---
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin'
+const DEFAULT_ADMIN_HASH = '$2b$10$DdMOnFZyeLTH0OxB/zBEWuSbaRCqBUPVvb/82eHfURdlWtC63CmOO'
+const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || DEFAULT_ADMIN_HASH
+
+app.post('/api/admin/login', async (req, res) => {
   const { username, password } = req.body
-  if (username === 'admin' && password === 'ace2024') {
-    const token = jwt.sign({ username, role: 'admin' }, SECRET, { expiresIn: '24h' })
-    res.json({ token, username, role: 'admin' })
-  } else {
-    res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
-  }
+  if (String(username) !== ADMIN_USERNAME) return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
+  if (!(await comparePassword(String(password), ADMIN_PASSWORD_HASH))) return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
+  const token = jwt.sign({ username, role: 'admin' }, SECRET, { expiresIn: '24h' })
+  res.json({ token, username, role: 'admin' })
 })
 
 const authMiddleware = (req: any, res: any, next: any) => {
@@ -189,7 +213,7 @@ function buildProductData(req: any) {
   data.brandId = Number(body.brandId)
   delete data.imageUrl
   if (req.file) {
-    data.imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`
+    data.imageUrl = `${UPLOAD_BASE_URL}/uploads/${req.file.filename}`
   } else if (body.imageUrl) {
     data.imageUrl = body.imageUrl
   }
@@ -298,6 +322,12 @@ app.get('/api/public/stats', async (_req, res) => {
 // Multer / file-filter errors -> readable JSON instead of HTML 500
 app.use((err: any, _req: any, res: any, _next: any) => {
   res.status(400).json({ error: err?.message || 'Lỗi upload' })
+})
+
+// Generic unhandled error handler
+app.use((err: any, _req: any, res: any, _next: any) => {
+  console.error('Unhandled error:', err)
+  res.status(500).json({ error: 'Lỗi máy chủ nội bộ' })
 })
 
 // --- Cart API ---
