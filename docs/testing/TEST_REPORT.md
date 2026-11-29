@@ -1,7 +1,7 @@
 # Báo cáo kiểm thử — Badminton AI Shop
 
 **Ngày:** 2026-11-29  
-**Kiểm thử viên:** Claude Code (Senior Software Engineer)  
+**Kiểm thử viên:** Ngô Hữu Quốc (Senior Software Engineer)  
 **Dự án:** Website bán dụng cụ cầu lông tích hợp AI Chatbot  
 **Công nghệ:** React 19 + TypeScript + Vite / Express + Prisma + SQLite
 
