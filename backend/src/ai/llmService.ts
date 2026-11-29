@@ -119,30 +119,33 @@ function parsePriceToVND(priceStr: string): number {
   return Infinity
 }
 
+// Rule-based response generation for offline/fallback mode
 function generateRuleBasedResponse(query: string, products: any[]): string {
   const q = query.toLowerCase()
 
   // Match attack / smash
   if (q.includes('tấn công') || q.includes('smash') || q.includes('mạnh')) {
     const matched = products.filter(p => p.balance?.includes('Nặng đầu') || p.playstyle?.toLowerCase().includes('smash'))
-    const list = matched.slice(0, 3).map(p => `• **${p.name}** (${p.brand.name}) - Giá: ${p.price}\n  Lối chơi: ${p.playstyle}`).join('\n')
-    return `Dựa vào lối chơi **tấn công / smash uy lực**, tôi đề xuất các dòng vợt **nặng đầu** tốt nhất tại Ace Badminton:\n\n${list}\n\n👉 Bạn muốn tìm trong khoảng giá nào cụ thể hơn không?`
+    const list = matched.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`)
+      .join('\n') || '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
+    return `Đề xuất vợt **tấn công / smash**:\n${list}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`
   }
 
   // Match budget / price
   if (q.includes('giá') || q.includes('rẻ') || q.includes('dưới 2 triệu') || q.includes('triệu')) {
-    const list = products.slice(0, 3).map(p => `• **${p.name}** (${p.brand.name}) - Giá: ${p.price}`).join('\n')
-    return `Ace Badminton có nhiều lựa chọn tốt trong tầm giá hợp lý:\n\n${list}\n\n👉 Bạn thích thương hiệu nào hơn (Yonex, Victor hay Lining)?`
+    const list = products.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n') || '- Chưa có sản phẩm phù hợp trong phạm vi này'
+    return `Các mẫu vợt phổ biến:\n${list}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`
   }
 
   // Match beginner / defense
   if (q.includes('mới') || q.includes('phòng thủ') || q.includes('dễ đánh') || q.includes('nhẹ')) {
-    const list = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U')).slice(0, 3)
-      .map(p => `• **${p.name}** (${p.brand.name}) - Giá: ${p.price}\n  Đặc điểm: Cán trung bình/dễ trợ lực`).join('\n')
-    return `Cho người mới chơi hoặc thích lối đánh **phòng thủ, phản tạt**, bạn nên chọn vợt thân dẻo/trung bình trợ lực tốt:\n\n${list}\n\n👉 Bạn cần tư vấn thêm về chọn dây căng không?`
+    const list = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U'))
+      .slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n')
+      || '- Chưa có sản phẩm phù hợp cho người mới'
+    return `Dành cho người mới / lối đánh **phòng thủ**:\n${list}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`
   }
 
-  // Generic fallback with product suggestions
-  const top3 = products.slice(0, 3).map(p => `• **${p.name}** (${p.brand.name}): ${p.price}`).join('\n')
-  return `Cảm ơn bạn đã liên hệ Ace Badminton! Cửa hàng chúng tôi có sẵn hơn 190+ sản phẩm chính hãng Yonex, Victor, Lining.\n\nMột số sản phẩm nổi bật:\n${top3}\n\n👉 Bạn có thể cho tôi biết trình độ chơi (mới tập/phong trào/chuyên nghiệp) và ngân sách của bạn để tư vấn chính xác nhất!`
+  // Generic fallback
+  const top3 = products.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n')
+  return `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${top3}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`
 }
