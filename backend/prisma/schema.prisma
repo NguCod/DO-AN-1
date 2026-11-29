@@ -69,6 +69,7 @@ model Order {
   user         User        @relation(fields: [userId], references: [id])
   totalAmount  String
   status       String      @default("pending")
+  shippingAddress String?
   items        OrderItem[]
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt

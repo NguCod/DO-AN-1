@@ -115,6 +115,11 @@ export function OrderHistory() {
             <div style={{ fontSize: '0.875rem', color: COLORS.textSecondary, marginBottom: SPACING.md }}>
               {new Date(order.createdAt).toLocaleString('vi-VN')}
             </div>
+            {order.shippingAddress && (
+              <div style={{ fontSize: '0.875rem', color: COLORS.textSecondary, marginBottom: SPACING.md }}>
+                <strong style={{ color: COLORS.textMain }}>Giao đến:</strong> {order.shippingAddress}
+              </div>
+            )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: SPACING.xs, marginBottom: SPACING.md }}>
               {(order.items || []).map((item: any) => (
                 <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>

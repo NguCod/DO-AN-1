@@ -26,18 +26,21 @@ export function Checkout() {
   const handlePlaceOrder = async () => {
     if (!isAuthenticated || cartItems.length === 0) return;
 
+    if (shippingAddress.trim().length === 0) {
+      setError('Vui lòng nhập địa chỉ giao hàng.');
+      return;
+    }
+
     setLoading(true);
     setError('');
     try {
-      // Assuming `placeOrder` automatically uses the user's cart from the backend
-      // and `user.token` is available for authentication.
       const token = localStorage.getItem('token');
       if (!token) {
         setError('Chưa đăng nhập. Vui lòng đăng nhập lại.');
         setLoading(false);
         return;
       }
-      await placeOrder(token);
+      await placeOrder(token, shippingAddress.trim());
       clearCart(); // Clear local cart after successful order
       navigate('/orders'); // Show order history
     } catch (err: any) {

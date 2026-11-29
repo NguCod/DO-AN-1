@@ -261,10 +261,11 @@ export async function deleteCartItem(token: string, itemId: number) {
   return res.json()
 }
 
-export async function placeOrder(token: string) {
+export async function placeOrder(token: string, shippingAddress?: string) {
   const res = await fetch(`${API}/orders`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ shippingAddress }),
   })
   if (!res.ok) throw new Error('Order failed')
   return res.json()

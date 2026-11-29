@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import multer from 'multer'
 import path from 'path'
 import fs from 'fs'
+import rateLimit from 'express-rate-limit'
 import { handleChatMessage } from './ai/llmService'
 
 // Price string parser: "6 triệu" -> 6000000, "1,2 tỷ" -> 1200000000, "450000" -> 450000, "900 nghìn–1,5 triệu" -> 1500000
@@ -69,8 +70,33 @@ const upload = multer({
 })
 
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: '10mb' }))
 app.use('/uploads', express.static(UPLOAD_DIR))
+
+// Rate limiters
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // limit each IP to 10 requests per windowMs
+  message: { error: 'Quá nhiều yêu cầu đăng nhập, vui lòng thử lại sau 15 phút' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // limit each IP to 5 registrations per windowMs
+  message: { error: 'Quá nhiều lần đăng ký, vui lòng thử lại sau 15 phút' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+const chatLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 20, // limit each IP to 20 chat requests per minute
+  message: { error: 'Quá nhiều tin nhắn, vui lòng thử lại sau 1 phút' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 
 // --- Public API ---
 app.get('/api/products', async (req, res) => {
@@ -103,7 +129,7 @@ app.get('/api/brands', async (_req, res) => {
 })
 
 // --- AI Chat ---
-app.post('/api/chat', async (req, res) => {
+app.post('/api/chat', chatLimiter, async (req, res) => {
   const { message, history = [], budget } = req.body
   if (!message || typeof message !== 'string') {
     return res.status(400).json({ error: 'Thiếu message' })
@@ -131,7 +157,7 @@ async function comparePassword(pwd: string, hash: string): Promise<boolean> {
   }
 }
 
-app.post('/api/auth/register', async (req, res) => {
+app.post('/api/auth/register', registerLimiter, async (req, res) => {
   const { email, name, password } = req.body
   if (!email || !password) return res.status(400).json({ error: 'Email và mật khẩu là bắt buộc' })
   const trimmedEmail = String(email).trim().toLowerCase()
@@ -150,7 +176,7 @@ app.post('/api/auth/register', async (req, res) => {
   }
 })
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', authLimiter, async (req, res) => {
   const { email, password } = req.body
   if (!email || !password) return res.status(400).json({ error: 'Email và mật khẩu là bắt buộc' })
   const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } })
@@ -197,7 +223,7 @@ app.get('/api/admin/products', adminMiddleware, async (req: any, res: any) => {
   const take = Number(limit)
   const where: any = {}
   if (search) where.name = { contains: search as string }
-  if (brand) where.brandName = brand as string
+  if (brand) where.brand = { name: brand as string }
   if (series) where.series = { contains: series as string }
   const [products, total] = await Promise.all([
     prisma.product.findMany({ where, include: { brand: true }, skip, take, orderBy: { id: 'desc' } }),
@@ -216,6 +242,13 @@ function buildProductData(req: any) {
     data.imageUrl = `${UPLOAD_BASE_URL}/uploads/${req.file.filename}`
   } else if (body.imageUrl) {
     data.imageUrl = body.imageUrl
+  }
+  // Auto-compute priceVnd from price string
+  if (data.price && typeof data.price === 'string') {
+    const vnd = parsePrice(data.price)
+    if (vnd > 0 && vnd !== Infinity) {
+      data.priceVnd = vnd
+    }
   }
   return data
 }
@@ -369,6 +402,8 @@ app.delete('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any)
 app.post('/api/orders', authMiddleware, async (req: any, res: any) => {
   const userId = req.user.userId
   if (!userId) return res.status(401).json({ error: 'Cần đăng nhập' })
+  const shippingAddress = typeof req.body?.shippingAddress === 'string' ? req.body.shippingAddress.trim() : undefined
+  if (shippingAddress !== undefined && shippingAddress.length === 0) return res.status(400).json({ error: 'Địa chỉ giao hàng không hợp lệ' })
   const cart = await prisma.cart.findUnique({ where: { userId }, include: { items: { include: { product: true } } } })
   if (!cart || cart.items.length === 0) return res.status(400).json({ error: 'Giỏ hàng trống' })
   const totalAmount = cart.items.reduce((sum: number, item: any) => {
@@ -380,6 +415,7 @@ app.post('/api/orders', authMiddleware, async (req: any, res: any) => {
       userId,
       totalAmount,
       status: 'pending',
+      shippingAddress: shippingAddress || null,
       items: { create: cart.items.map((item: any) => ({ productId: item.productId, quantity: item.quantity, priceAtTime: item.priceAtTime })) },
     },
     include: { items: { include: { product: true } } },
