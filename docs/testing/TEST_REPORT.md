@@ -1,4 +1,4 @@
-# Báo cáo kiểm thử — Badminton AI Shop
+# Báo cáo kiểm thử — Badminton Shop
 
 **Ngày:** 2026-11-29  
 **Kiểm thử viên:** Ngô Hữu Quốc (Senior Software Engineer)  
