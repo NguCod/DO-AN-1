@@ -248,8 +248,6 @@ Demo accounts:
 
 ---
 ## 11b. Kiểm thử giao diện người dùng (UI Manual Test)
-
-- **Người thực hiện:** Ngô Hữu Quốc
 - **Môi trường:** Cốc Cốc / Windows, Frontend `http://localhost:5173`, Backend `http://localhost:3000`
 
 | Mã TC | Chức năng | Thao tác | Kết quả thực tế | Trạng thái |
