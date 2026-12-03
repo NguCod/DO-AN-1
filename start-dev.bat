@@ -1,7 +1,11 @@
 @echo off
 echo ====================================
-echo  Starting Badminton AI Dev Servers
+echo  Starting AceBadminton Dev Servers
 echo ====================================
+
+:: Get script directory
+set "SCRIPT_DIR=%~dp0"
+set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
 
 :: Kill any existing node on ports 3000 and 5173
 echo.
@@ -13,7 +17,7 @@ for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":3000 :5173" ^| findstr LIST
 :: Start Backend
 echo.
 echo Starting Backend (port 3000)...
-cd /d F:\ClaudeWorkspace\DO AN 1\backend
+cd /d "%SCRIPT_DIR%\backend"
 start "Backend Server" cmd /k "npm run dev"
 
 :: Wait 3 seconds then start Frontend
@@ -21,7 +25,7 @@ timeout /t 3 /nobreak >nul
 
 :: Start Frontend
 echo Starting Frontend (port 5173)...
-cd /d F:\ClaudeWorkspace\DO AN 1\frontend
+cd /d "%SCRIPT_DIR%\frontend"
 start "Frontend Server" cmd /k "npm run dev"
 
 echo.

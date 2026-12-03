@@ -1,6 +1,6 @@
 # TEAM WORK BOUNDARIES – QUY ƯỚC PHÂN CHIA VÀ TÍCH HỢP CÔNG VIỆC
 
-> **Dự án:** Badminton AI Shop – Website bán dụng cụ cầu lông tích hợp AI Chatbot  
+> **Dự án:** AceBadminton – Website bán dụng cụ cầu lông tích hợp AI Chatbot  
 > **Mục đích:** Thống nhất phạm vi sở hữu, trách nhiệm, giao diện kết nối và quy trình phối hợp giữa các thành viên để tránh sửa trùng file, xung đột mã nguồn hoặc tự ý thay đổi hợp đồng tích hợp.  
 > **Trạng thái:** Bản quy ước khởi tạo. Nhóm cần điền tên thành viên và xác nhận trước khi chia nhánh làm việc.
 
@@ -23,12 +23,12 @@ Nhóm có thể có 3–5 thành viên. Dùng bảng dưới đây để điền
 
 | Vai trò | Thành viên | Phạm vi chịu trách nhiệm | Quyền sở hữu chính |
 |---|---|---|---|
-| Leader / Integrator | `[Thành viên ẩn danh 1]` | Theo dõi tiến độ, phân công, duyệt thay đổi ảnh hưởng nhiều module, tích hợp nhánh, quản lý release và hồ sơ chung | `docs/`, cấu hình gốc và các file tích hợp dùng chung; việc sửa file dùng chung phải thông báo nhóm |
+| Leader / Integrator | `[Ngô Hữu Quốc]` | Theo dõi tiến độ, phân công, duyệt thay đổi ảnh hưởng nhiều module, tích hợp nhánh, quản lý release và hồ sơ chung | `docs/`, cấu hình gốc và các file tích hợp dùng chung; việc sửa file dùng chung phải thông báo nhóm |
 | Data / Database | `[Trần Đăng Khải]` | Thu thập/làm sạch dữ liệu, ERD, schema, migration, seed, Data Dictionary, truy vấn nghiệp vụ và tính toàn vẹn dữ liệu | `02_Data/`, phần database models/migrations/repositories do nhóm thống nhất |
-| AI Engineer | `[Thành viên ẩn danh 2]` | Tích hợp LLM, quản lý prompt, xử lý context, thiết kế đầu ra có cấu trúc, đánh giá chất lượng AI và bảo vệ prompt | `prompts/`, `backend/app/ai/` và các tài liệu/test AI được giao |
-| Backend Developer | `[Thành viên ẩn danh 3]` | REST API, nghiệp vụ, xác thực/phân quyền, kết nối CSDL, kiểm tra dữ liệu, điều phối AI và bảo mật Backend | `backend/app/api/`, `backend/app/services/`, `backend/app/schemas/`, cấu hình Backend; trừ file AI/database đã giao Owner khác |
+| AI Engineer | `[Nguyễn Đức Tú]` | Tích hợp LLM, quản lý prompt, xử lý context, thiết kế đầu ra có cấu trúc, đánh giá chất lượng AI và bảo vệ prompt | `prompts/`, `backend/app/ai/` và các tài liệu/test AI được giao |
+| Backend Developer | `[Nguyễn Doãn Hùng]` | REST API, nghiệp vụ, xác thực/phân quyền, kết nối CSDL, kiểm tra dữ liệu, điều phối AI và bảo mật Backend | `backend/app/api/`, `backend/app/services/`, `backend/app/schemas/`, cấu hình Backend; trừ file AI/database đã giao Owner khác |
 | **Frontend Developer** | **`[Nguyễn Công Lân]`** | **Toàn bộ UI/UX, component, routing, state, tích hợp API từ giao diện, hiển thị chatbot và trải nghiệm mua hàng** | **`frontend/`** |
-| QA / Tester (nếu tách riêng) | `[Thành viên ẩn danh 4]` | Test plan, test case, kiểm thử tích hợp/hồi quy, ghi nhận bug, xác minh acceptance criteria | `docs/testing/`, `tests/` dùng chung và báo cáo kiểm thử; không tự ý sửa module khi chưa trao đổi Owner |
+| QA / Tester (nếu tách riêng) | `[Ngô Hữu Quốc]` | Test plan, test case, kiểm thử tích hợp/hồi quy, ghi nhận bug, xác minh acceptance criteria | `docs/testing/`, `tests/` dùng chung và báo cáo kiểm thử; không tự ý sửa module khi chưa trao đổi Owner |
 
 ### 2.1. Phân định riêng phần Frontend của tôi
 
