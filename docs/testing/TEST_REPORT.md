@@ -1,7 +1,7 @@
 # Báo cáo kiểm thử — Badminton AI Shop
 
 **Ngày:** 2026-11-29  
-**Kiểm thử viên:** Claude Code (Senior Software Engineer)  
+**Kiểm thử viên:** Ngô Hữu Quốc (Senior Software Engineer)  
 **Dự án:** Website bán dụng cụ cầu lông tích hợp AI Chatbot  
 **Công nghệ:** React 19 + TypeScript + Vite / Express + Prisma + SQLite
 
@@ -235,7 +235,7 @@ Errors còn lại (pre-existing, không ảnh hưởng functionality):
 
 ---
 
-## 11. Điểm khởi động hệ thống
+## 11a. Điểm khởi động hệ thống
 
 ```
 Backend port : 3000  → http://localhost:3000/api/*
@@ -247,6 +247,15 @@ Demo accounts:
 ```
 
 ---
+## 11b. Kiểm thử giao diện người dùng (UI Manual Test)
+
+- **Người thực hiện:** Ngô Hữu Quốc
+- **Môi trường:** Cốc Cốc / Windows, Frontend `http://localhost:5173`, Backend `http://localhost:3000`
+
+| Mã TC | Chức năng | Thao tác | Kết quả thực tế | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| UI_01 | Xem danh sách sản phẩm | Mở `/products` khi cả Backend và Frontend đều chạy | Hiển thị danh sách sản phẩm cầu lông và bộ lọc thương hiệu | Pass |
+| UI_02 | Xử lý mất kết nối Backend | Mở `/products` khi Backend cổng 3000 chưa bật | Hiện thông báo *"Không tìm thấy sản phẩm nào."* và lỗi `ERR_CONNECTION_REFUSED` trên Console | Ghi nhận |
 
 ## 12. Kết luận
 
