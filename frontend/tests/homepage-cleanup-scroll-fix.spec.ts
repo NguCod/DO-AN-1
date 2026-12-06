@@ -16,7 +16,7 @@ test.describe('Homepage Cleanup & Scroll Fix Verification', () => {
       const statCards = page.locator('#stats .grid > div');
       await expect(statCards).toHaveCount(4);
       const fourthCard = statCards.nth(3);
-      await expect(fourthCard).toContainText(/\d+ khách hàng tin tưởng/);
+      await expect(fourthCard).toContainText(/\d+.*khách hàng tin tưởng/i);
       await expect(fourthCard).not.toContainText('Hơn');
       await expect(fourthCard).not.toContainText('Miễn phí');
       await expect(fourthCard).not.toContainText('Tư vấn AI');

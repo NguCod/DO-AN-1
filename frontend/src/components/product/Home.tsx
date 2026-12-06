@@ -292,8 +292,8 @@ export function Home() {
             />
             <StatCard
               icon={Users}
-              value={`${TOTAL_CUSTOMER_REVIEWS} khách hàng tin tưởng`}
-              label=""
+              value={`${TOTAL_CUSTOMER_REVIEWS}`}
+              label="Khách hàng tin tưởng"
               color="purple"
               delay={300}
             />
