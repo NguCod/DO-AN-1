@@ -1,10 +1,90 @@
 @import "tailwindcss";
 
-@keyframes skeleton-shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+@theme {
+  --color-midnight-950: #05080c;
+  --color-midnight-900: #0c0f14;
+  --color-midnight-800: #11161d;
+  --color-midnight-700: #1a202c;
+  --color-midnight-600: #242b3a;
+
+  --color-clay-400: #ff9f43;
+  --color-clay-500: #e86c00;
+  --color-clay-600: #cc5700;
+  --color-clay-700: #a04500;
+
+  --color-zinc-800: #27272a;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-600: #52525b;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-300: #d4d4d8;
+
+  /* Be Vietnam Pro: purpose-built for Vietnamese diacritics (full glyph coverage ă â ê ô ơ ư đ + tone marks).
+     Inter kept as a robust fallback, then system stack. */
+  --font-sans: "Be Vietnam Pro", "Inter", system-ui, sans-serif;
+  --font-display: "Be Vietnam Pro", "Inter", system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", "Inter", system-ui, sans-serif;
+
+  --animate-shimmer: skeleton-shimmer 1.5s infinite;
+  --animate-slide-up: slideUp 0.6s ease-out forwards;
+  --animate-fade-in: fadeIn 0.4s ease-out forwards;
+  --animate-pulse-glow: pulseGlow 2s ease-in-out infinite;
+
+  @keyframes skeleton-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  @keyframes slideUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(232, 108, 0, 0.2); }
+    50% { box-shadow: 0 0 40px rgba(232, 108, 0, 0.4); }
+  }
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  /* scroll-behavior:smooth was removed from <html>: it animated every mouse-wheel tick,
+     which desynced Chromium's compositor against the sticky backdrop-filter header and the
+     ~30 backdrop-filter card layers — the observed "top frozen while the bottom scrolls"
+     split/tearing effect. Wheel scrolling is now native; programmatic smooth scrolls (chat
+     panel) set behavior:'smooth' explicitly on the target element. */
+  body {
+    @apply bg-midnight-900 text-white font-body antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::selection {
+    @apply bg-clay-500/30 text-white;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-midnight-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-zinc-700 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-zinc-600;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .animate-delay-100 { animation-delay: 100ms; }
+  .animate-delay-200 { animation-delay: 200ms; }
+  .animate-delay-300 { animation-delay: 300ms; }
+  .animate-delay-400 { animation-delay: 400ms; }
+  .animate-delay-500 { animation-delay: 500ms; }
 }

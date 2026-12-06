@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingBag, User, LogOut, Menu, X, Package } from 'lucide-react';
-import { COLORS, SPACING } from '../../theme/constants';
+import { Search, ShoppingBag, LogOut, Menu, X, ChevronDown, MessageCircle } from 'lucide-react';
 import { useUser } from '../../context/UserContext';
-import { useIsMobile } from '../../hooks/useIsMobile';
+import { useCart } from '../../context/CartContext';
+import { Logo } from '../common/Logo';
 
 interface HeaderProps {
-  cartItemCount?: number;
+  onChatToggle?: () => void;
 }
 
-export function Header({ cartItemCount = 0 }: HeaderProps) {
+export function Header({ onChatToggle }: HeaderProps) {
   const { user, isAuthenticated, logout } = useUser();
+  const { cartItemCount } = useCart();
   const [searchQuery, setSearchQuery] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const isMobile = useIsMobile();
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -25,157 +26,242 @@ export function Header({ cartItemCount = 0 }: HeaderProps) {
     }
   };
 
+  // Close user menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
-    <header style={{ position: 'sticky', top: 0, backgroundColor: COLORS.background, borderBottom: `1px solid ${COLORS.border}`, zIndex: 50, padding: isMobile ? SPACING.sm : SPACING.md }}>
-      <div style={{
-        maxWidth: '1280px',
-        margin: '0 auto',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: isMobile ? SPACING.xs : SPACING.md
-      }}>
-        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
-          <img src="/logo.svg" alt="Ace Badminton" style={{ height: isMobile ? '36px' : '50px' }} />
-        </Link>
+    <header className="sticky top-0 z-50 bg-midnight-900 border-b border-zinc-800/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4 h-16 sm:h-18">
+          {/* Logo */}
+          <Link to="/" className="flex-shrink-0 flex items-center" aria-label="Ace Badminton - Trang chủ">
+            <div className="hidden sm:block">
+              <Logo variant="full" size="md" />
+            </div>
+            <div className="sm:hidden">
+              <Logo variant="compact" size="md" showTagline={false} />
+            </div>
+          </Link>
 
-        {!isMobile && (
-          <form onSubmit={handleSearchSubmit} style={{ maxWidth: '500px', width: '100%', flex: 1 }}>
-            <div style={{ position: 'relative' }}>
+          {/* Search - Desktop */}
+          <div className="hidden lg:block flex-1 max-w-xl">
+            <form onSubmit={handleSearchSubmit} className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 w-5 h-5" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm sản phẩm..."
-                style={{ width: '100%', padding: '0.625rem 1rem 0.625rem 2.25rem', borderRadius: '0.5rem', border: `1px solid ${COLORS.border}`, fontSize: '0.875rem', outline: 'none' }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = COLORS.primary; e.currentTarget.style.boxShadow = `0 0 0 3px ${COLORS.primary}20`; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
+                placeholder="Tìm kiếm vợt, cầu, thương hiệu..."
+                className="w-full pl-12 pr-4 py-2.5 bg-zinc-900/80 border border-zinc-700 rounded-xl text-white placeholder-zinc-500 focus:border-clay-400 focus:ring-2 focus:ring-clay-400/20 focus:outline-none transition-all duration-200 text-sm"
+                aria-label="Tìm kiếm sản phẩm"
               />
-              <Search size={18} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: COLORS.textSecondary }} />
-            </div>
-          </form>
-        )}
+            </form>
+          </div>
 
-        <nav style={{ display: 'flex', gap: isMobile ? SPACING.xs : SPACING.sm, alignItems: 'center' }}>
-          {!isMobile && (
-            <Link to="/products" style={{ textDecoration: 'none', color: COLORS.textMain, fontWeight: 500, padding: '0.5rem 1rem', borderRadius: '0.375rem' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = COLORS.surface)}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-            >Sản phẩm</Link>
-          )}
-
-          <Link to="/cart" style={{ textDecoration: 'none', color: COLORS.textMain, fontWeight: 500, display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.5rem', borderRadius: '0.375rem', position: 'relative' }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = COLORS.surface)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-          >
-            <ShoppingBag size={20} />
-            {cartItemCount > 0 && (
-              <span style={{ position: 'absolute', top: '0', right: '-0.25rem', backgroundColor: COLORS.error, color: COLORS.background, fontSize: '0.6875rem', fontWeight: 700, padding: '0.0625rem 0.375rem', borderRadius: '9999px', minWidth: '1.25rem', textAlign: 'center' }}>{cartItemCount}</span>
-            )}
-          </Link>
-
-          {!isMobile && (
-            isAuthenticated ? (
-              <div style={{ position: 'relative' }}>
-                <button
-                  onClick={() => setShowUserMenu(!showUserMenu)}
-                  style={{ display: 'flex', alignItems: 'center', gap: SPACING.xs, padding: '0.5rem 0.75rem', backgroundColor: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '0.5rem', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500 }}
-                >
-                  <User size={18} />
-                  <span style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name}</span>
-                </button>
-                {showUserMenu && (
-                  <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: SPACING.xs, backgroundColor: COLORS.background, border: `1px solid ${COLORS.border}`, borderRadius: '0.5rem', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', minWidth: '180px', zIndex: 100 }}>
-                    <div style={{ padding: `${SPACING.sm} ${SPACING.md}`, borderBottom: `1px solid ${COLORS.border}` }}>
-                      <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{user?.name}</div>
-                      <div style={{ fontSize: '0.75rem', color: COLORS.textSecondary }}>{user?.email}</div>
-                    </div>
-                    <button onClick={() => { navigate('/orders'); setShowUserMenu(false); }} style={{ width: '100%', padding: `${SPACING.sm} ${SPACING.md}`, display: 'flex', alignItems: 'center', gap: SPACING.sm, backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '0.875rem', color: COLORS.textMain }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = COLORS.surface)}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                    >
-                      <Package size={16} /> Đơn hàng của tôi
-                    </button>
-                    <button onClick={() => { logout(); setShowUserMenu(false); navigate('/'); }} style={{ width: '100%', padding: `${SPACING.sm} ${SPACING.md}`, display: 'flex', alignItems: 'center', gap: SPACING.sm, backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '0.875rem', color: COLORS.error }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = COLORS.surface)}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                    >
-                      <LogOut size={16} /> Đăng xuất
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Link to="/login" style={{ textDecoration: 'none', padding: '0.5rem 1rem', backgroundColor: COLORS.primary, color: COLORS.background, borderRadius: '0.375rem', fontWeight: 600, fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: SPACING.xs }}>
-                <User size={16} /> Đăng nhập
-              </Link>
-            )
-          )}
-
-          {isMobile && (
-            <button
-              onClick={() => setShowMobileMenu(!showMobileMenu)}
-              style={{ background: 'none', border: 'none', padding: '0.5rem', cursor: 'pointer', color: COLORS.textMain }}
+          {/* Actions */}
+          <nav className="flex items-center gap-2 sm:gap-3" aria-label="Điều hướng chính">
+            {/* Cart */}
+            <Link
+              to="/cart"
+              className="relative p-2 sm:p-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-all duration-200"
+              aria-label={`Giỏ hàng${cartItemCount > 0 ? `, ${cartItemCount} sản phẩm` : ', trống'}`}
             >
-              {showMobileMenu ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          )}
-        </nav>
-      </div>
-
-      {isMobile && (
-        <div style={{ marginTop: SPACING.sm }}>
-          <form onSubmit={handleSearchSubmit}>
-            <div style={{ position: 'relative' }}>
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm sản phẩm..."
-                style={{ width: '100%', padding: '0.5rem 1rem 0.5rem 2.25rem', borderRadius: '0.5rem', border: `1px solid ${COLORS.border}`, fontSize: '0.875rem', outline: 'none' }}
-              />
-              <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: COLORS.textSecondary }} />
-            </div>
-          </form>
-        </div>
-      )}
-
-      {isMobile && showMobileMenu && (
-        <div style={{
-          position: 'absolute',
-          top: '100%',
-          left: 0,
-          right: 0,
-          backgroundColor: COLORS.background,
-          borderBottom: `1px solid ${COLORS.border}`,
-          padding: SPACING.md,
-          boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: SPACING.sm
-        }}>
-          <Link to="/products" onClick={() => setShowMobileMenu(false)} style={{ textDecoration: 'none', color: COLORS.textMain, fontWeight: 600, padding: `${SPACING.sm} 0` }}>
-            Tất cả sản phẩm
-          </Link>
-          {isAuthenticated ? (
-            <>
-              <div style={{ padding: `${SPACING.xs} 0`, color: COLORS.textSecondary, fontSize: '0.875rem' }}>
-                Xin chào, {user?.name}
-              </div>
-              <Link to="/orders" onClick={() => setShowMobileMenu(false)} style={{ textDecoration: 'none', color: COLORS.textMain, padding: `${SPACING.xs} 0` }}>
-                Đơn hàng của tôi
-              </Link>
-              <button onClick={() => { logout(); setShowMobileMenu(false); navigate('/'); }} style={{ background: 'none', border: 'none', color: COLORS.error, fontWeight: 600, textAlign: 'left', padding: `${SPACING.xs} 0`, cursor: 'pointer' }}>
-                Đăng xuất
-              </button>
-            </>
-          ) : (
-            <Link to="/login" onClick={() => setShowMobileMenu(false)} style={{ textDecoration: 'none', color: COLORS.primary, fontWeight: 600, padding: `${SPACING.xs} 0` }}>
-              Đăng nhập / Đăng ký
+              <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
+              {cartItemCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 bg-clay-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1.5">
+                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                </span>
+              )}
             </Link>
-          )}
+
+            {/* Chat Toggle Button */}
+            {onChatToggle && (
+              <button
+                onClick={onChatToggle}
+                className="lg:hidden p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-colors"
+                aria-label="Mở trò chuyện AI"
+              >
+                <MessageCircle className="w-6 h-6" />
+              </button>
+            )}
+
+            {/* User Menu / Auth */}
+            <div className="relative" ref={userMenuRef}>
+              {isAuthenticated ? (
+                <>
+                  <button
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900/80 border border-zinc-700 hover:border-clay-500/50 hover:bg-zinc-800 transition-all duration-200"
+                    aria-expanded={showUserMenu}
+                    aria-haspopup="true"
+                    aria-label="Menu người dùng"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-clay-500 to-clay-600 flex items-center justify-center">
+                      <span className="font-display text-sm text-white">
+                        {user?.name?.charAt(0).toUpperCase() || 'U'}
+                      </span>
+                    </div>
+                    <span className="hidden sm:block text-sm font-medium text-white truncate max-w-[120px]">
+                      {user?.name}
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-zinc-400 transition-transform" style={{ transform: showUserMenu ? 'rotate(180deg)' : 'rotate(0)' }} />
+                  </button>
+
+                  {showUserMenu && (
+                    <div className="absolute right-0 mt-2 w-56 rounded-xl bg-zinc-900/95 backdrop-blur-xl border border-zinc-800 shadow-xl overflow-hidden animate-fade-in z-50">
+                      <div className="px-4 py-3 border-b border-zinc-800">
+                        <p className="font-medium text-white truncate">{user?.name}</p>
+                        <p className="text-xs text-zinc-400 truncate">{user?.email}</p>
+                      </div>
+                      <Link
+                        to="/orders"
+                        onClick={() => setShowUserMenu(false)}
+                        className="flex items-center gap-3 px-4 py-3 text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-colors"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v4m0 0l-3 3m3-3l3 3m9-9V7a2 2 0 00-2-2H6a2 2 0 00-2 2v4m0 0l3 3m-3-3l-3-3m15.732 7.732L12 18.896l-3.732-3.732M18 12a6 6 0 11-12 0 6 6 0 0112 0z" />
+                        </svg>
+                        Đơn hàng của tôi
+                      </Link>
+                      <button
+                        onClick={() => { logout(); setShowUserMenu(false); navigate('/'); }}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 hover:bg-zinc-800/50 transition-colors"
+                      >
+                        <LogOut className="w-5 h-5" />
+                        Đăng xuất
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="hidden sm:flex items-center gap-2">
+                  <Link
+                    to="/login"
+                    className="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-all duration-200"
+                  >
+                    Đăng nhập
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-bold uppercase tracking-wider text-white bg-clay-500 hover:bg-clay-400 shadow-lg shadow-clay-500/20 hover:shadow-clay-500/40 transition-all duration-300"
+                  >
+                    Đăng ký
+                  </Link>
+                </div>
+              )}
+
+              {/* Mobile menu button */}
+              <button
+                onClick={() => setShowMobileMenu(!showMobileMenu)}
+                className="lg:hidden p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-colors"
+                aria-expanded={showMobileMenu}
+                aria-controls="mobile-menu"
+                aria-label={showMobileMenu ? 'Đóng menu' : 'Mở menu'}
+              >
+                {showMobileMenu ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+          </nav>
         </div>
-      )}
+
+        {/* Mobile Search & Menu */}
+        <div
+          id="mobile-menu"
+          className={`lg:hidden overflow-hidden transition-all duration-300 ease-out ${showMobileMenu ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
+          role="navigation"
+          aria-label="Menu di động"
+        >
+          <div className="py-4 space-y-3 border-t border-zinc-800/50">
+            {/* Mobile Search */}
+            <form onSubmit={handleSearchSubmit} className="px-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-5 h-5" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm kiếm sản phẩm..."
+                  className="w-full pl-10 pr-4 py-3 bg-zinc-900/80 border border-zinc-700 rounded-xl text-white placeholder-zinc-500 focus:border-clay-400 focus:ring-2 focus:ring-clay-400/20 focus:outline-none"
+                  aria-label="Tìm kiếm sản phẩm"
+                />
+              </div>
+            </form>
+
+            {/* Mobile Nav Links */}
+            <div className="px-4 space-y-1">
+              <Link
+                to="/products"
+                onClick={() => setShowMobileMenu(false)}
+                className="flex items-center gap-3 px-3 py-3 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                Sản phẩm
+              </Link>
+
+              {isAuthenticated ? (
+                <>
+                  <div className="px-3 py-2 text-xs text-zinc-400 uppercase tracking-wider">Tài khoản</div>
+                  <Link
+                    to="/orders"
+                    onClick={() => setShowMobileMenu(false)}
+                    className="flex items-center gap-3 px-3 py-3 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-colors"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v4m0 0l-3 3m3-3l3 3m9-9V7a2 2 0 00-2-2H6a2 2 0 00-2 2v4m0 0l3 3m-3-3l-3-3m15.732 7.732L12 18.896l-3.732-3.732M18 12a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                    Đơn hàng của tôi
+                  </Link>
+                  <button
+                    onClick={() => { logout(); setShowMobileMenu(false); navigate('/'); }}
+                    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-red-400 hover:text-red-300 hover:bg-zinc-800/50 transition-colors"
+                  >
+                    <LogOut className="w-5 h-5" />
+                    Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <div className="px-4 pt-2 space-y-2">
+                  <Link
+                    to="/login"
+                    onClick={() => setShowMobileMenu(false)}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/50 border border-zinc-700 transition-all duration-200"
+                  >
+                    Đăng nhập
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={() => setShowMobileMenu(false)}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-white bg-clay-500 hover:bg-clay-400 shadow-lg shadow-clay-500/20 hover:shadow-clay-500/40 transition-all duration-300"
+                  >
+                    Đăng ký
+                  </Link>
+                </div>
+              )}
+
+              {/* Mobile Chat Toggle */}
+              {onChatToggle && (
+                <button
+                  onClick={onChatToggle}
+                  className="w-full mt-4 flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-white bg-clay-500 hover:bg-clay-400 shadow-lg shadow-clay-500/20 hover:shadow-clay-500/40 transition-all duration-300"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                  Trò chuyện AI
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

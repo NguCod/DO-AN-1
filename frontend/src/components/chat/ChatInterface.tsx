@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import type { FormEvent } from 'react';
-import { COLORS, SPACING } from '../../theme/constants';
 import { sendChatMessage } from '../../services/api';
+import { X, Send, Loader2 } from 'lucide-react';
+import { AceBadmintonSymbol } from '../common/Logo';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -11,6 +12,7 @@ interface Message {
 
 interface ChatInterfaceProps {
   onClose?: () => void;
+  isOpen?: boolean;
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -20,14 +22,17 @@ const SUGGESTED_QUESTIONS = [
   'Có vợt nào phù hợp cho người mới không?',
 ];
 
-export function ChatInterface({ onClose }: ChatInterfaceProps) {
+export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevMsgCount = useRef(0);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll when messages change
+  // Auto-scroll on new message
   useEffect(() => {
     if (messages.length !== prevMsgCount.current) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -46,6 +51,7 @@ export function ChatInterface({ onClose }: ChatInterfaceProps) {
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
     setInputValue('');
+    setShowSuggestions(false);
     setIsLoading(true);
 
     try {
@@ -64,46 +70,118 @@ export function ChatInterface({ onClose }: ChatInterfaceProps) {
     }
   };
 
+  const handleSuggestionClick = (q: string) => {
+    setInputValue(q);
+  };
+
+  if (!isOpen) return null;
+
   return (
-    <div style={{ height: '600px', width: '400px', maxWidth: '90vw', display: 'flex', flexDirection: 'column', backgroundColor: COLORS.background, border: `1px solid ${COLORS.border}`, borderRadius: '0.75rem', overflow: 'hidden', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
-      <div style={{ padding: SPACING.md, backgroundColor: COLORS.surface, borderBottom: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: COLORS.primary }}>Tư vấn mua hàng AI</h3>
-        {onClose && <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: COLORS.textSecondary }}>✕</button>}
+    <div
+      ref={chatContainerRef}
+      className="fixed bottom-6 right-6 z-50 w-full max-w-sm md:max-w-md lg:max-w-lg h-[600px] max-h-[80vh] flex flex-col bg-midnight-900 border border-zinc-800 rounded-2xl shadow-2xl shadow-clay-500/5 overflow-hidden animate-slide-up"
+      role="dialog"
+      aria-label="Trò chuyện AI tư vấn cầu lông"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-zinc-800 bg-midnight-950/80 backdrop-blur-sm">
+        <div className="flex items-center gap-3">
+          <AceBadmintonSymbol className="w-9 h-9" />
+          <div>
+            <h3 className="font-display text-sm font-bold text-white">Trợ lý AI Ace Badminton</h3>
+            <p className="text-[11px] text-zinc-400">Chuyên gia tư vấn vợt cầu lông</p>
+          </div>
+        </div>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-xl bg-zinc-800/50 border border-zinc-700 text-zinc-400 hover:text-white hover:border-clay-500/50 hover:bg-zinc-800 transition-all duration-200 flex items-center justify-center"
+            aria-label="Đóng trò chuyện"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: SPACING.md, display: 'flex', flexDirection: 'column', gap: SPACING.sm }}>
-        {messages.length === 0 && !isLoading && (
-          <div style={{ textAlign: 'center', color: COLORS.textSecondary, fontSize: '0.875rem', padding: SPACING.md }}>
-            Xin chào! 👋 Tôi là trợ lý tư vấn cầu lông của Ace Badminton.<br />
-            Hãy cho tôi biết trình độ, lối chơi và ngân sách của bạn nhé!
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4" style={{ scrollBehavior: 'smooth' }}>
+        {messages.length === 0 && !isLoading && showSuggestions && (
+          <div className="text-center text-zinc-400 py-8">
+            <p className="text-sm mb-4">Xin chào! Tôi là trợ lý tư vấn cầu lông của Ace Badminton.</p>
+            <p className="text-xs text-zinc-500 mb-6">Cho tôi biết trình độ, lối chơi và ngân sách để tìm vợt phù hợp nhất nhé!</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {SUGGESTED_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => handleSuggestionClick(q)}
+                  className="px-3 py-1.5 rounded-full bg-zinc-800/50 border border-zinc-700 text-zinc-300 hover:border-clay-500 hover:text-white hover:bg-zinc-800 transition-all duration-200 text-xs whitespace-nowrap"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
         )}
-        {messages.map((message) => (
-          <div key={message.timestamp.getTime()} style={{ alignSelf: message.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '90%', padding: SPACING.sm, borderRadius: '0.5rem', backgroundColor: message.role === 'user' ? COLORS.primary : COLORS.surface, color: message.role === 'user' ? COLORS.background : COLORS.textMain, fontSize: '0.875rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-            <div>{message.content}</div>
-            <div style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: '0.25rem' }}>{message.timestamp.toLocaleTimeString()}</div>
+        {messages.map((message, idx) => (
+          <div
+            key={`${message.timestamp.getTime()}-${idx}`}
+            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div
+              className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                message.role === 'user'
+                  ? 'bg-clay-500 text-white rounded-br-md'
+                  : 'bg-zinc-800/80 text-white border border-zinc-700 rounded-bl-md'
+              }`}
+            >
+              <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+              <p className={`text-[10px] mt-1.5 ${message.role === 'user' ? 'text-clay-100/70' : 'text-zinc-500'}`}>
+                {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </p>
+            </div>
           </div>
         ))}
         {isLoading && (
-          <div style={{ color: COLORS.textSecondary, fontStyle: 'italic', fontSize: '0.875rem', alignSelf: 'flex-start', padding: SPACING.xs }}>
-            <span style={{ display: 'inline-block', width: '12px', height: '12px', border: `2px solid ${COLORS.border}`, borderTopColor: COLORS.primary, borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '0.5rem', verticalAlign: 'middle' }} />
-            AI đang tư vấn...
+          <div className="flex justify-start">
+            <div className="bg-zinc-800/80 border border-zinc-700 rounded-2xl rounded-bl-md px-4 py-3">
+              <div className="flex items-center gap-2 text-zinc-400">
+                <div className="flex gap-1">
+                  <span className="w-2 h-2 rounded-full bg-clay-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-clay-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-clay-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
+                <span className="text-sm italic">AI đang tư vấn...</span>
+              </div>
+            </div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      <div style={{ padding: SPACING.md, borderTop: `1px solid ${COLORS.border}` }}>
-        {messages.length === 0 && (
-          <div style={{ marginBottom: SPACING.sm, display: 'flex', flexWrap: 'wrap', gap: SPACING.xs }}>
-            {SUGGESTED_QUESTIONS.map((q) => (
-              <button key={q} onClick={() => setInputValue(q)} style={{ padding: `${SPACING.xs} ${SPACING.sm}`, border: `1px solid ${COLORS.primary}`, backgroundColor: 'transparent', color: COLORS.primary, borderRadius: '0.375rem', cursor: 'pointer', fontSize: '0.75rem' }}>{q}</button>
-            ))}
-          </div>
-        )}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', gap: SPACING.sm }}>
-          <input type="text" value={inputValue} onChange={(e) => setInputValue(e.target.value)} placeholder="Bạn cần tư vấn gì?" style={{ flex: 1, padding: `${SPACING.sm} ${SPACING.md}`, borderRadius: '0.375rem', border: `1px solid ${COLORS.border}` }} />
-          <button type="submit" disabled={isLoading} style={{ padding: `${SPACING.sm} ${SPACING.lg}`, backgroundColor: COLORS.primary, color: COLORS.background, border: 'none', borderRadius: '0.375rem', cursor: 'pointer' }}>{isLoading ? 'Đang xử lý...' : 'Gửi'}</button>
+      {/* Input */}
+      <div className="p-4 border-t border-zinc-800 bg-midnight-950/80 backdrop-blur-sm">
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder="Nhập câu hỏi của bạn..."
+            className="flex-1 px-4 py-3 bg-zinc-900/80 border border-zinc-700 rounded-xl text-white placeholder-zinc-500 focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 focus:outline-none transition-all duration-200 text-sm"
+            aria-label="Tin nhắn của bạn"
+            disabled={isLoading}
+          />
+          <button
+            type="submit"
+            disabled={isLoading || !inputValue.trim()}
+            className="w-11 h-11 rounded-xl bg-clay-500 text-white flex items-center justify-center hover:bg-clay-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            aria-label="Gửi tin nhắn"
+          >
+            {isLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Send className="w-5 h-5" />
+            )}
+          </button>
         </form>
       </div>
     </div>

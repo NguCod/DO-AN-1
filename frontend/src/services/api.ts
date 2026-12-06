@@ -261,6 +261,16 @@ export async function deleteCartItem(token: string, itemId: number) {
   return res.json()
 }
 
+export async function updateCartItemQuantity(token: string, itemId: number, quantity: number) {
+  const res = await fetch(`${API}/cart/items/${itemId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ quantity }),
+  })
+  if (!res.ok) throw new Error('Update quantity failed')
+  return res.json()
+}
+
 export async function placeOrder(token: string, shippingAddress?: string) {
   const res = await fetch(`${API}/orders`, {
     method: 'POST',

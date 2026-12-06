@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import type { Product, CartItem } from '../types';
-import { addToCart, fetchCart, deleteCartItem } from '../services/api';
+import { addToCart, fetchCart, deleteCartItem, updateCartItemQuantity } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 interface CartContextType {
@@ -13,6 +13,7 @@ interface CartContextType {
   clearCart: () => void;
   totalAmount: number;
   loadCart: () => Promise<void>;
+  cartItemCount: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -104,8 +105,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await removeFromCart(productId);
       return;
     }
-    // Re-fetch since no PATCH endpoint
-    await loadCart();
+    const cartItem = cartItems.find(i => i.productId === productId);
+    if (!cartItem?.id) return;
+    try {
+      const updated = await updateCartItemQuantity(currentToken, cartItem.id, quantity);
+      const items = (updated.items || []).map((i: any) => ({
+        id: i.id,
+        productId: String(i.productId),
+        quantity: i.quantity,
+        product: {
+          ...i.product,
+          price: parsePrice(i.priceAtTime)
+        }
+      }));
+      setCartItems(items);
+    } catch (e) {
+      console.error('Update quantity failed', e);
+    }
   };
 
   const clearCart = () => {
@@ -113,9 +129,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const totalAmount = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, loading, addToCart: addToCartFn, removeFromCart, updateQuantity, clearCart, totalAmount, loadCart }}>
+    <CartContext.Provider value={{ cartItems, loading, addToCart: addToCartFn, removeFromCart, updateQuantity, clearCart, totalAmount, loadCart, cartItemCount }}>
       {children}
     </CartContext.Provider>
   );

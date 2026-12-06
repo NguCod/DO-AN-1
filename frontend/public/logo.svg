@@ -1,12 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 60" width="350" height="60">
-  <!-- Shuttlecock Icon -->
-  <g transform="translate(10, 10)">
-    <path d="M15 5 L20 20 L15 22 L10 20 Z" fill="#FFD700" stroke="#E31B23" stroke-width="1"/>
-    <path d="M20 8 L23 20 L20 22 L17 20 Z" fill="#FFD700" stroke="#E31B23" stroke-width="1"/>
-    <path d="M10 8 L7 20 L10 22 L13 20 Z" fill="#FFD700" stroke="#E31B23" stroke-width="1"/>
-    <ellipse cx="15" cy="23" rx="5" ry="3" fill="#E31B23"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 60" width="320" height="60" fill="none">
+  <defs>
+    <linearGradient id="ace-clay-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9F43" />
+      <stop offset="100%" stop-color="#E86C00" />
+    </linearGradient>
+    <linearGradient id="ace-glow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#FFD8B5" stop-opacity="0.8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Logo Icon Badge -->
+  <g transform="translate(6, 6)">
+    <rect x="0" y="0" width="48" height="48" rx="13" fill="url(#ace-clay-grad)" />
+    <path d="M24 7L38 34C38 34 32.5 40 24 40C15.5 40 10 34 10 34L24 7Z" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" fill="none" />
+    <path d="M16 26H32" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="1 1" />
+    <path d="M19 20H29" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="1 1" />
+    <path d="M24 10L27.5 19H20.5L24 10Z" fill="url(#ace-glow-grad)" />
+    <circle cx="24" cy="30" r="3.5" fill="#FFFFFF" />
+    <circle cx="24" cy="30" r="1.8" fill="#E86C00" />
+    <path d="M5 22L11 24L6 28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+    <path d="M43 22L37 24L42 28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
   </g>
-  <!-- Text Group -->
-  <text x="55" y="30" font-family="'Arial Black', sans-serif" font-size="26" font-weight="bold" fill="#E31B23">Ace Badminton</text>
-  <text x="55" y="50" font-family="Arial, sans-serif" font-size="12" fill="#757575" letter-spacing="1.5">ĐẲNG CẤP CHUYÊN NGHIỆP</text>
+
+  <!-- Brand Text -->
+  <text x="68" y="32" font-family="'Be Vietnam Pro', 'Inter', system-ui, sans-serif" font-size="24" font-weight="900" fill="#FFFFFF" letter-spacing="-0.5">ACE <tspan fill="#FF9F43">BADMINTON</tspan></text>
+  <text x="68" y="48" font-family="'Be Vietnam Pro', 'Inter', system-ui, sans-serif" font-size="10" font-weight="700" fill="#A1A1AA" letter-spacing="1.5">ĐẲNG CẤP CHUYÊN NGHIỆP</text>
 </svg>

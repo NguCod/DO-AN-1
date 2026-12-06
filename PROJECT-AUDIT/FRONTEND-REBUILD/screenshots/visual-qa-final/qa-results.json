@@ -1,0 +1,21 @@
+{
+  "screenshots": [
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/01-home-desktop-1440.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/02-hero-closeup.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/03-product-badges-desktop.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/04-slider-state-1.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/05-slider-state-2.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/06-products-listing-desktop.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/07-product-detail-desktop.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/08-ai-chatbot.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/09-home-mobile-390.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/10-home-tablet-768.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/11-customer-logged-in-home.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/12-customer-cart.png",
+    "PROJECT-AUDIT/FRONTEND-REBUILD/screenshots/visual-qa-final/13-admin-dashboard.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "notes": []
+}

@@ -1,69 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { fetchAdminBrands, deleteAdminBrand, createAdminBrand, updateAdminBrand } from '../../services/api';
-import { COLORS, SPACING } from '../../theme/constants';
-import { Trash2, Plus, Edit } from 'lucide-react';
-
-function AdminBrandForm({ onClose, initialData, onSuccess }: { onClose: () => void; initialData?: any; onSuccess: () => void }) {
-  const { token } = useAdmin();
-  const [formData, setFormData] = useState({
-    name: initialData?.name || '',
-    slug: initialData?.slug || '',
-  });
-  const [saving, setSaving] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!token) return;
-    setSaving(true);
-    try {
-      if (initialData) {
-        await updateAdminBrand(token, initialData.id, formData);
-      } else {
-        await createAdminBrand(token, formData);
-      }
-      onSuccess();
-      onClose();
-    } catch (e: any) {
-      alert(e.message || 'Lưu thất bại');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <div style={{ backgroundColor: COLORS.surface, padding: SPACING.lg, borderRadius: '0.75rem', border: `1px solid ${COLORS.border}` }}>
-      <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: SPACING.md }}>
-        {initialData ? 'Chỉnh sửa thương hiệu' : 'Thêm thương hiệu mới'}
-      </h3>
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: SPACING.md }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: SPACING.xs }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: 500 }}>Tên thương hiệu</label>
-          <input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required style={{ padding: SPACING.sm, borderRadius: '0.5rem', border: `1px solid ${COLORS.border}` }} />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: SPACING.xs }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: 500 }}>Slug</label>
-          <input type="text" value={formData.slug} onChange={(e) => setFormData({ ...formData, slug: e.target.value })} required style={{ padding: SPACING.sm, borderRadius: '0.5rem', border: `1px solid ${COLORS.border}` }} />
-        </div>
-        <div style={{ gridColumn: 'span 2', display: 'flex', gap: SPACING.md, marginTop: SPACING.sm }}>
-          <button type="submit" disabled={saving} style={{ padding: SPACING.md, backgroundColor: COLORS.primary, color: COLORS.background, border: 'none', borderRadius: '0.5rem', cursor: 'pointer', fontWeight: 600 }}>
-            {saving ? 'Đang lưu...' : (initialData ? 'Cập nhật' : 'Tạo mới')}
-          </button>
-          <button type="button" onClick={onClose} style={{ padding: SPACING.md, backgroundColor: COLORS.surface, color: COLORS.textMain, border: `1px solid ${COLORS.border}`, borderRadius: '0.5rem', cursor: 'pointer', fontWeight: 600 }}>
-            Hủy
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
+import { Plus, Search, Edit, Trash2, X } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { Input } from '../ui/Input';
+import { Badge } from '../ui/Badge';
+import { pageContainer } from '../../lib/design';
 
 export function AdminBrandList() {
   const { token } = useAdmin();
   const [brands, setBrands] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [editingBrand, setEditingBrand] = useState<any | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [editingBrand, setEditingBrand] = useState<any>(null);
+  const [formData, setFormData] = useState({ name: '', slug: '' });
+  const [saving, setSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const loadBrands = async () => {
     if (!token) return;
@@ -71,6 +24,8 @@ export function AdminBrandList() {
     try {
       const data = await fetchAdminBrands(token);
       setBrands(data || []);
+    } catch (e) {
+      console.error('Failed to load brands', e);
     } finally {
       setLoading(false);
     }
@@ -80,84 +35,197 @@ export function AdminBrandList() {
     loadBrands();
   }, [token]);
 
+  const handleOpenModal = (brand?: any) => {
+    if (brand) {
+      setEditingBrand(brand);
+      setFormData({ name: brand.name, slug: brand.slug });
+    } else {
+      setEditingBrand(null);
+      setFormData({ name: '', slug: '' });
+    }
+    setShowModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setEditingBrand(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setSaving(true);
+    try {
+      if (editingBrand) {
+        await updateAdminBrand(token, editingBrand.id, formData);
+      } else {
+        await createAdminBrand(token, formData);
+      }
+      handleCloseModal();
+      loadBrands();
+    } catch (err: any) {
+      alert(err.message || 'Lưu thất bại');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDelete = async (id: number) => {
     if (!confirm('Bạn có chắc muốn xoá thương hiệu này?')) return;
     if (!token) return;
     try {
       await deleteAdminBrand(token, id);
       loadBrands();
-    } catch (e: any) {
-      alert(e.message || 'Xoá thất bại');
+    } catch (err: any) {
+      alert(err.message || 'Xoá thất bại');
     }
   };
 
-  const handleEdit = (brand: any) => {
-    setEditingBrand(brand);
-    setShowForm(true);
-  };
-
-  const handleAddNew = () => {
-    setEditingBrand(null);
-    setShowForm(true);
-  };
-
-  const handleFormSuccess = () => {
-    setShowForm(false);
-    setEditingBrand(null);
-    loadBrands();
-  };
+  const filteredBrands = brands.filter(b =>
+    b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    b.slug.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.lg }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Quản lý thương hiệu</h2>
-        <button
-          style={{ display: 'flex', alignItems: 'center', gap: SPACING.xs, padding: `${SPACING.sm} ${SPACING.md}`, backgroundColor: COLORS.primary, color: COLORS.background, border: 'none', borderRadius: '0.5rem', cursor: 'pointer', fontWeight: 600 }}
-          onClick={handleAddNew}
-        >
-          <Plus size={18} /> Thêm mới
-        </button>
+    <div className={pageContainer}>
+      {/* Header */}
+      <header className="mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-bold text-white">Quản lý thương hiệu</h1>
+            <p className="text-zinc-400 mt-1">{brands.length} thương hiệu</p>
+          </div>
+          <Button onClick={() => handleOpenModal()} leftIcon={<Plus className="w-4 h-4" />}>
+            Thêm thương hiệu
+          </Button>
+        </div>
+      </header>
+
+      {/* Search */}
+      <div className="mb-6">
+        <Input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Tìm kiếm thương hiệu..."
+          leftIcon={<Search className="w-5 h-5" />}
+          className="max-w-md"
+        />
       </div>
 
-      {showForm && (
-        <div style={{ marginTop: SPACING.lg }}>
-          <AdminBrandForm initialData={editingBrand} onClose={() => { setShowForm(false); setEditingBrand(null); }} onSuccess={handleFormSuccess} />
-        </div>
-      )}
+      {/* Table */}
+      <Card variant="default" className="overflow-hidden">
+        {loading ? (
+          <div className="p-8 text-center">
+            <div className="animate-spin w-10 h-10 border-4 border-clay-500/20 border-t-clay-500 rounded-full mx-auto mb-4" />
+            <p className="text-zinc-400">Đang tải...</p>
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full" role="table">
+                <thead>
+                  <tr className="border-b border-zinc-800/50 bg-zinc-900/50">
+                    <th className="text-left p-4 font-medium text-zinc-400 text-sm uppercase tracking-wider">Thương hiệu</th>
+                    <th className="text-left p-4 font-medium text-zinc-400 text-sm uppercase tracking-wider">Slug</th>
+                    <th className="text-right p-4 font-medium text-zinc-400 text-sm uppercase tracking-wider">Số sản phẩm</th>
+                    <th className="text-right p-4 font-medium text-zinc-400 text-sm uppercase tracking-wider">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/30">
+                  {filteredBrands.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="p-8 text-center text-zinc-400">Không tìm thấy thương hiệu</td>
+                    </tr>
+                  ) : (
+                    filteredBrands.map((brand) => (
+                      <tr key={brand.id} className="hover:bg-zinc-800/30 transition-colors">
+                        <td className="p-4 font-medium text-white">{brand.name}</td>
+                        <td className="p-4 text-zinc-300 font-mono text-sm">{brand.slug}</td>
+                        <td className="p-4 text-right">
+                          <Badge type="default" className="bg-clay-500/20 text-clay-400 border-clay-500/30">
+                            {brand.productCount || 0} sản phẩm
+                          </Badge>
+                        </td>
+                        <td className="p-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleOpenModal(brand)}
+                              className="text-zinc-300 hover:text-clay-400"
+                              aria-label={`Sửa ${brand.name}`}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => handleDelete(brand.id)}
+                              className="text-red-400 hover:text-red-300"
+                              aria-label={`Xoá ${brand.name}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: SPACING.xl }}>Đang tải...</div>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ backgroundColor: COLORS.surface }}>
-                <th style={{ padding: SPACING.sm, textAlign: 'left', borderBottom: `1px solid ${COLORS.border}` }}>ID</th>
-                <th style={{ padding: SPACING.sm, textAlign: 'left', borderBottom: `1px solid ${COLORS.border}` }}>Tên</th>
-                <th style={{ padding: SPACING.sm, textAlign: 'left', borderBottom: `1px solid ${COLORS.border}` }}>Slug</th>
-                <th style={{ padding: SPACING.sm, textAlign: 'left', borderBottom: `1px solid ${COLORS.border}` }}>Sản phẩm</th>
-                <th style={{ padding: SPACING.sm, textAlign: 'center', borderBottom: `1px solid ${COLORS.border}` }}>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {brands.map((b) => (
-                <tr key={b.id}>
-                  <td style={{ padding: SPACING.sm, borderBottom: `1px solid ${COLORS.border}` }}>{b.id}</td>
-                  <td style={{ padding: SPACING.sm, borderBottom: `1px solid ${COLORS.border}` }}>{b.name}</td>
-                  <td style={{ padding: SPACING.sm, borderBottom: `1px solid ${COLORS.border}` }}>{b.slug}</td>
-                  <td style={{ padding: SPACING.sm, borderBottom: `1px solid ${COLORS.border}`, textAlign: 'center' }}>{b._count?.products || 0}</td>
-                  <td style={{ padding: SPACING.sm, borderBottom: `1px solid ${COLORS.border}`, textAlign: 'center' }}>
-                    <button onClick={() => handleEdit(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', marginRight: SPACING.xs }}>
-                      <Edit size={16} style={{ color: COLORS.primary }} />
-                    </button>
-                    <button onClick={() => handleDelete(b.id)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                      <Trash2 size={16} style={{ color: COLORS.error }} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            {filteredBrands.length > 0 && (
+              <div className="p-4 border-t border-zinc-800/50 flex items-center justify-between">
+                <p className="text-sm text-zinc-400">
+                  Hiển thị <span className="font-medium text-white">{filteredBrands.length}</span> / {brands.length} thương hiệu
+                </p>
+              </div>
+            )}
+          </>
+        )}
+      </Card>
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-midnight-900/80 backdrop-blur-sm" onClick={handleCloseModal} role="dialog" aria-modal="true" aria-labelledby="brand-modal-title">
+          <div className="w-full max-w-md bg-zinc-900/95 backdrop-blur-xl border border-zinc-800 rounded-2xl" onClick={e => e.stopPropagation()}>
+            <div className="p-6 border-b border-zinc-800 flex items-center justify-between">
+              <h2 id="brand-modal-title" className="font-display text-xl font-bold text-white">
+                {editingBrand ? 'Chỉnh sửa thương hiệu' : 'Thêm thương hiệu mới'}
+              </h2>
+              <button onClick={handleCloseModal} className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors" aria-label="Đóng">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-5">
+              <Input
+                label="Tên thương hiệu *"
+                value={formData.name}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                placeholder="Ví dụ: Yonex, Victor, Li-Ning..."
+                required
+                autoFocus
+              />
+              <Input
+                label="Slug (URL friendly)"
+                value={formData.slug}
+                onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') }))}
+                placeholder="Tự động tạo từ tên"
+              />
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-zinc-800">
+                <Button variant="secondary" type="button" onClick={handleCloseModal}>
+                  Hủy
+                </Button>
+                <Button variant="primary" isLoading={saving}>
+                  {editingBrand ? 'Cập nhật' : 'Tạo mới'}
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
