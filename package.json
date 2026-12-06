@@ -1,0 +1,31 @@
+{
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  },
+  "name": "do-an-1",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.65.2",
+    "playwright-core": "^1.65.2"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NguCod/DO-AN-1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/NguCod/DO-AN-1/issues"
+  },
+  "homepage": "https://github.com/NguCod/DO-AN-1#readme"
+}

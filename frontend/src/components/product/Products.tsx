@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductList } from './ProductList';
-import { COLORS, SPACING } from '../../theme/constants';
-import { Filter } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import { fetchProducts, fetchBrands, formatPrice } from '../../services/api';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { Input } from '../ui/Input';
+import { pageContainer, sectionSpacing } from '../../lib/design';
 
 interface FilterState {
   category: string;
@@ -13,12 +16,12 @@ interface FilterState {
   search: string;
 }
 
-
 export function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
-    const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
   const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
 
   // Read filters from URL params directly
   const filters: FilterState = {
@@ -54,64 +57,172 @@ export function Products() {
     setSearchParams({});
   };
 
-  return (
-    <div style={{ padding: `${SPACING.md} 0`, maxWidth: '1280px', margin: '0 auto' }}>
-      <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: SPACING.lg }}>Danh sách sản phẩm</h1>
+  const hasActiveFilters = filters.category || filters.brand !== 'all' || filters.search || filters.minPrice > 0 || filters.maxPrice < 5_000_000;
+  const activeFilterCount =
+    (filters.category ? 1 : 0) +
+    (filters.brand !== 'all' ? 1 : 0) +
+    (filters.search ? 1 : 0) +
+    (filters.minPrice > 0 ? 1 : 0) +
+    (filters.maxPrice < 5_000_000 ? 1 : 0);
 
-      <div style={{ display: 'flex', gap: SPACING.lg }}>
-        {/* Sidebar filters */}
-        <div style={{ flex: '0 0 300px' }}>
-          <div style={{ position: 'sticky', top: '100px', backgroundColor: COLORS.surface, borderRadius: '0.75rem', padding: SPACING.lg, border: `1px solid ${COLORS.border}` }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.md }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: SPACING.sm }}>
-                <Filter size={18} style={{ color: COLORS.primary }} />
-                <span style={{ fontWeight: 600 }}>Bộ lọc</span>
+  const updateParam = (key: string, value: string | null) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) newParams.set(key, value);
+    else newParams.delete(key);
+    setSearchParams(newParams);
+  };
+
+  return (
+    <div className={pageContainer}>
+      {/* Page Header */}
+      <header className={sectionSpacing} style={{ paddingTop: '4rem' }}>
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
+              {filters.category === 'Vợt cầu lông' ? 'Vợt cầu lông' : filters.category === 'Quả cầu lông' ? 'Quả cầu lông' : 'Tất cả sản phẩm'}
+            </h1>
+            <p className="text-zinc-400 mt-1">
+              {loading ? 'Đang tải...' : `${products.length} sản phẩm phù hợp`}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Mobile filter toggle */}
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className="lg:hidden flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-800/50 border border-zinc-700 text-zinc-300 hover:border-clay-500 hover:text-white transition-all duration-200"
+              aria-expanded={showFilters}
+              aria-controls="filter-sidebar"
+            >
+              <Filter className="w-5 h-5" />
+              <span>Bộ lọc</span>
+              {hasActiveFilters && (
+                <span className="w-5 h-5 rounded-full bg-clay-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={handleReset} leftIcon={<X className="w-4 h-4" />}>
+                Đặt lại
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="flex gap-8">
+        {/* Sidebar Filters */}
+        <aside
+          id="filter-sidebar"
+          className={`lg:block ${showFilters ? 'block' : 'hidden'} w-72 flex-shrink-0`}
+          aria-label="Bộ lọc sản phẩm"
+        >
+          <Card variant="default" className="sticky top-24 p-6 h-fit">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <Filter className="w-5 h-5 text-clay-400" />
+                <span className="font-display text-base font-bold text-white">Bộ lọc</span>
               </div>
-              <button onClick={handleReset} style={{ fontSize: '0.875rem', color: COLORS.primary, background: 'none', border: 'none', cursor: 'pointer' }}>Đặt lại</button>
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={handleReset}>
+                  Đặt lại
+                </Button>
+              )}
             </div>
 
             {/* Search */}
-            <div style={{ marginBottom: SPACING.lg }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: SPACING.sm }}>Tìm kiếm</label>
-              <input
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Tìm kiếm</label>
+              <Input
                 type="text"
                 value={filters.search}
-                onChange={(e) => {
-                  const newParams = new URLSearchParams(searchParams);
-                  if (e.target.value) newParams.set('search', e.target.value);
-                  else newParams.delete('search');
-                  setSearchParams(newParams);
-                }}
+                onChange={(e) => updateParam('search', e.target.value || null)}
                 placeholder="Tìm sản phẩm..."
-                style={{ width: '100%', padding: SPACING.sm, borderRadius: '0.5rem', border: `1px solid ${COLORS.border}` }}
+                leftIcon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>}
               />
             </div>
 
             {/* Brand filter */}
-            <div style={{ marginBottom: SPACING.lg }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: SPACING.sm }}>Thương hiệu</label>
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Thương hiệu</label>
               <select
                 value={filters.brand}
-                onChange={(e) => {
-                  const newParams = new URLSearchParams(searchParams);
-                  if (e.target.value !== 'all') newParams.set('brand', e.target.value);
-                  else newParams.delete('brand');
-                  setSearchParams(newParams);
-                }}
-                style={{ width: '100%', padding: SPACING.sm, borderRadius: '0.5rem', border: `1px solid ${COLORS.border}` }}
+                onChange={(e) => updateParam('brand', e.target.value !== 'all' ? e.target.value : null)}
+                className="w-full px-4 py-3 bg-zinc-900/80 border border-zinc-700 rounded-xl text-white focus:border-clay-400 focus:ring-2 focus:ring-clay-400/20 focus:outline-none transition-all duration-200 text-base appearance-none bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%23a1a1aa%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222%22 d=%22M19 9l-7 7-7-7%22%3E%3C/path%3E%3C/svg%3E')] bg-[right_0.75rem_center] bg-no-repeat pr-10"
               >
                 {availableBrands.map((b) => <option key={b} value={b}>{b === 'all' ? 'Tất cả' : b}</option>)}
               </select>
             </div>
 
-            <div style={{ fontSize: '0.875rem', color: COLORS.textSecondary, padding: SPACING.sm, backgroundColor: COLORS.background, borderRadius: '0.375rem', textAlign: 'center' }}>
-              {loading ? 'Đang tải...' : <><strong>{products.length}</strong> sản phẩm phù hợp</>}
+            {/* Price range */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Khoảng giá</label>
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    placeholder="Min"
+                    value={filters.minPrice || ''}
+                    onChange={(e) => updateParam('minPrice', e.target.value || null)}
+                    className="py-2 text-sm"
+                  />
+                  <Input
+                    type="number"
+                    placeholder="Max"
+                    value={filters.maxPrice < 5_000_000 ? filters.maxPrice : ''}
+                    onChange={(e) => updateParam('maxPrice', e.target.value && Number(e.target.value) < 5_000_000 ? e.target.value : null)}
+                    className="py-2 text-sm"
+                  />
+                </div>
+                <p className="text-xs text-zinc-500">Đơn vị: VNĐ (Ví dụ: 2000000 = 2 triệu)</p>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* Product list */}
-        <div style={{ flex: 1 }}>
+            {/* Quick price presets */}
+            <div className="space-y-2">
+              <p className="text-xs text-zinc-500 uppercase tracking-wider">Mức giá nhanh</p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: 'Dưới 2tr', min: 0, max: 2_000_000 },
+                  { label: '2tr - 5tr', min: 2_000_000, max: 5_000_000 },
+                  { label: '5tr - 10tr', min: 5_000_000, max: 10_000_000 },
+                  { label: 'Trên 10tr', min: 10_000_000, max: 50_000_000 },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    onClick={() => {
+                      const next = new URLSearchParams(searchParams);
+                      if (preset.min > 0) next.set('minPrice', String(preset.min));
+                      else next.delete('minPrice');
+                      if (preset.max < 5_000_000) next.set('maxPrice', String(preset.max));
+                      else next.delete('maxPrice');
+                      setSearchParams(next);
+                    }}
+                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                      filters.minPrice === preset.min && filters.maxPrice === preset.max
+                        ? 'bg-clay-500/20 border border-clay-500/50 text-clay-400'
+                        : 'bg-zinc-800/50 border border-zinc-700 text-zinc-300 hover:border-clay-500/50 hover:text-white'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Results count */}
+            <div className="mt-6 pt-6 border-t border-zinc-800 text-center">
+              <p className="text-sm text-zinc-400">
+                {loading ? 'Đang tải...' : <><strong className="text-white">{products.length}</strong> sản phẩm phù hợp</>}
+              </p>
+            </div>
+          </Card>
+        </aside>
+
+        {/* Product List */}
+        <div className="flex-1 min-w-0">
           <ProductList
             isLoading={loading}
             products={products.map((p: any) => ({
@@ -121,7 +232,7 @@ export function Products() {
               price: formatPrice(p.price),
               description: p.playstyle || '',
               category: p.series,
-              imageUrl: p.imageUrl || '/placeholder.jpg',
+              imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,
               attributes: { weight: p.weight, balance: p.balance, stiffness: p.stiffness },
             }))}

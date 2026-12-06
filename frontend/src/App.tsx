@@ -21,9 +21,9 @@ import { AdminUsers } from './components/admin/AdminUsers';
 import { useEffect } from 'react';
 
 function PublicRoutes() {
-  const { user } = useUser();
+  useUser();
   return (
-    <Layout cartItemCount={0} user={user}>
+    <Layout>
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<Home />} />

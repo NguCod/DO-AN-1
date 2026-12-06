@@ -187,15 +187,24 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
 
 // --- Admin Auth ---
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin'
-const DEFAULT_ADMIN_HASH = '$2b$10$DdMOnFZyeLTH0OxB/zBEWuSbaRCqBUPVvb/82eHfURdlWtC63CmOO'
+const DEFAULT_ADMIN_HASH = '$2b$10$5QZFp35ZbcUrtzTA80MuL.jN.mwdXn8HFe6fVe6/D7D7/1/KVaHXO'
 const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || DEFAULT_ADMIN_HASH
 
 app.post('/api/admin/login', async (req, res) => {
   const { username, password } = req.body
-  if (String(username) !== ADMIN_USERNAME) return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
-  if (!(await comparePassword(String(password), ADMIN_PASSWORD_HASH))) return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
-  const token = jwt.sign({ username, role: 'admin' }, SECRET, { expiresIn: '24h' })
-  res.json({ token, username, role: 'admin' })
+  const strUser = String(username || '').trim().toLowerCase()
+  if (strUser === ADMIN_USERNAME.toLowerCase()) {
+    if (await comparePassword(String(password), ADMIN_PASSWORD_HASH)) {
+      const token = jwt.sign({ username: ADMIN_USERNAME, role: 'admin' }, SECRET, { expiresIn: '24h' })
+      return res.json({ token, username: ADMIN_USERNAME, role: 'admin' })
+    }
+  }
+  const dbUser = await prisma.user.findUnique({ where: { email: strUser } })
+  if (dbUser && dbUser.role === 'admin' && (await comparePassword(String(password), dbUser.password))) {
+    const token = jwt.sign({ userId: dbUser.id, email: dbUser.email, role: 'admin' }, SECRET, { expiresIn: '24h' })
+    return res.json({ token, username: dbUser.email, role: 'admin' })
+  }
+  return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
 })
 
 const authMiddleware = (req: any, res: any, next: any) => {
@@ -396,6 +405,21 @@ app.delete('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any)
   } catch {
     res.status(404).json({ error: 'Không tìm thấy sản phẩm trong giỏ' })
   }
+})
+
+app.patch('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any) => {
+  const itemId = Number(req.params.itemId)
+  const newQty = Number(req.body?.quantity)
+  const userId = req.user.userId
+  if (!userId) return res.status(401).json({ error: 'Cần đăng nhập' })
+  if (!Number.isInteger(newQty) || newQty <= 0) return res.status(400).json({ error: 'Số lượng không hợp lệ' })
+  const item = await prisma.cartItem.findFirst({ where: { id: itemId } })
+  if (!item) return res.status(404).json({ error: 'Không tìm thấy sản phẩm trong giỏ' })
+  const cart = await prisma.cart.findUnique({ where: { id: item.cartId } })
+  if (!cart || cart.userId !== userId) return res.status(403).json({ error: 'Không có quyền' })
+  await prisma.cartItem.update({ where: { id: itemId }, data: { quantity: newQty } })
+  const updated = await prisma.cart.findUnique({ where: { userId }, include: { items: { include: { product: true } } } })
+  res.json(updated)
 })
 
 // --- Order API ---
