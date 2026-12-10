@@ -6,7 +6,7 @@ Product,id,INTEGER,PK AUTOINCREMENT,Khóa chính,1
 Product,name,TEXT,NOT NULL,Tên sản phẩm,"Astrox 100ZZ Kurenai"
 Product,series,TEXT,NOT NULL,Dòng sản phẩm,Astrox
 Product,price,TEXT,NOT NULL,Giá dạng chuỗi (vnđ dạng text),"6 triệu"
-Product,priceVnd,INTEGER,NULLABLE,Giá chuẩn hóa VND (để lọc ngân sách),6000000
+Product,priceVnd,INTEGER,NULLABLE,Giá chuẩn hóa VND (để lọc ngân sách),5950000
 Product,weight,TEXT,NOT NULL,Trọng lượng,"3U, 4U"
 Product,stiffness,TEXT,NOT NULL,Độ cứng cấy,"Siêu Cứng"
 Product,balance,TEXT,NOT NULL,Điểm cân bằng,"Nặng đầu"
