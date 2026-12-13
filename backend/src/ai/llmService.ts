@@ -1,20 +1,17 @@
 
-import { GoogleGenAI } from '@google/genai'
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/generative-ai'
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 import path from 'path'
 
 const prisma = new PrismaClient()
 
-// Initialize Gemini
+// Initialize Gemini client if key exists, otherwise fallback to mock
 const apiKey = process.env.GEMINI_API_KEY
-
-const genAI = apiKey
-  ? new GoogleGenAI({ apiKey })
-  : null
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null
 
 // Model can be changed through GEMINI_MODEL in .env
-const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-1.5-flash'
 
 // Load system prompt
 const SYSTEM_PROMPT_PATH = path.join(
@@ -129,30 +126,29 @@ ${productContext}
     // 4. Call Gemini
     if (genAI) {
       try {
-        const contents = [
-          ...history.map((item) => ({
-            role: item.role === 'assistant'
-              ? 'model' as const
-              : 'user' as const,
-            parts: [{ text: item.content }]
-          })),
-          {
-            role: 'user' as const,
-            parts: [{ text: userMessage }]
-          }
-        ]
-
-        const response = await genAI.models.generateContent({
-          model: MODEL_NAME,
-          contents,
-          config: {
-            systemInstruction: fullSystemPrompt,
-            temperature: 0.4,
-            maxOutputTokens: 1000
-          }
+        const model = genAI.getGenerativeModel({
+            model: MODEL_NAME,
+            safetySettings: [
+              { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+              { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+              { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+              { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+            ],
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 1000,
+            }
+          })
+          
+        const chat = model.startChat({
+            history: history.map(item => ({
+              role: item.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: item.content }]
+            }))
         })
 
-        const answer = response.text
+        const result = await chat.sendMessage(userMessage)
+        const answer = result.response.text()
 
         if (answer && answer.trim()) {
           return answer.trim()
