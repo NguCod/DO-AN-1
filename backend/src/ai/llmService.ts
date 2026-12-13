@@ -1,26 +1,58 @@
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/generative-ai'
+
+import { GoogleGenAI } from '@google/genai'
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 import path from 'path'
 
 const prisma = new PrismaClient()
 
-// Initialize Gemini client if key exists, otherwise fallback to mock
+// Initialize Gemini
 const apiKey = process.env.GEMINI_API_KEY
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null
 
-// Load system prompt from file (allows Tú to update prompt without code changes)
-// In ts-node-dev, cwd = backend/, project root is one level up
-const SYSTEM_PROMPT_PATH = path.join(process.cwd(), '..', 'prompts', 'system_prompt_v1.md')
-let SYSTEM_PROMPT = `Bạn là Chuyên gia Tư vấn Cầu lông của Ace Badminton Shop.`
+const genAI = apiKey
+  ? new GoogleGenAI({ apiKey })
+  : null
+
+// Model can be changed through GEMINI_MODEL in .env
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+
+// Load system prompt
+const SYSTEM_PROMPT_PATH = path.join(
+  process.cwd(),
+  '..',
+  'prompts',
+  'system_prompt_v1.md'
+)
+
+let SYSTEM_PROMPT = `
+Bạn là chuyên gia tư vấn cầu lông của Ace Badminton Shop.
+Bạn tư vấn vợt dựa trên dữ liệu sản phẩm thực tế.
+`
+
 try {
-  SYSTEM_PROMPT = fs.readFileSync(SYSTEM_PROMPT_PATH, 'utf-8')
-} catch (e) {
-  console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
+  SYSTEM_PROMPT = fs.readFileSync(
+    SYSTEM_PROMPT_PATH,
+    'utf-8'
+  )
+} catch (error) {
+  console.warn('Không tìm thấy system prompt, sử dụng prompt mặc định.')
 }
 
 interface ChatOptions {
-  budget?: number // max budget in VND
+  budget?: number
+}
+
+interface Product {
+  id: number
+  name: string
+  price: string
+  weight?: string | null
+  stiffness?: string | null
+  balance?: string | null
+  playstyle?: string | null
+  brand?: {
+    name: string
+  } | null
 }
 
 export async function handleChatMessage(
@@ -28,124 +60,191 @@ export async function handleChatMessage(
   history: { role: 'user' | 'assistant'; content: string }[] = [],
   options: ChatOptions = {}
 ): Promise<string> {
-  // Fetch products for context grounding
-  // If budget provided, use priceVnd for efficient DB-level filtering
-  let products: any[]
-  if (options.budget && options.budget > 0) {
-    products = await prisma.product.findMany({
-      where: { priceVnd: { lte: options.budget } },
-      take: 20,
-      include: { brand: true },
-      orderBy: { priceVnd: 'asc' },
-    })
-    // If too few after filtering, fall back to broader search
-    if (products.length < 3) {
-      console.warn(`Only ${products.length} products under budget ${options.budget}, falling back to broader search`)
-      products = await prisma.product.findMany({
-        take: 20,
-        include: { brand: true },
-      })
+
+  try {
+    if (!userMessage.trim()) {
+      return 'Bạn hãy nhập câu hỏi để tôi có thể tư vấn nhé.'
     }
-  } else {
-    products = await prisma.product.findMany({
-      take: 20,
-      include: { brand: true },
+
+    // 1. Query products from database
+    const allProducts = await prisma.product.findMany({
+      include: {
+        brand: true
+      }
     })
-  }
 
-  const productContext = products.map(p =>
-    `- ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
-  ).join('\n')
+    // Convert product price from string to number
+    const getPriceNumber = (price: string): number => {
+      return Number(price.replace(/[^\d]/g, '')) || 0
+    }
 
-  const fullSystemPrompt = `${SYSTEM_PROMPT}\n\nDanh sách sản phẩm tham khảo tại Ace Badminton:\n${productContext}`
+    // Filter by budget and sort by price
+    const products: Product[] = allProducts
+      .filter(p =>
+        !options.budget ||
+        options.budget <= 0 ||
+        getPriceNumber(p.price) <= options.budget
+      )
+      .sort((a, b) =>
+        getPriceNumber(a.price) - getPriceNumber(b.price)
+      )
+      .slice(0, 30)
 
-  if (genAI) {
-    try {
-      const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
-        safetySettings: [
-          { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-          { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-          { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-          { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-        ],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 500,
+    // 2. Prepare real product information
+    const productContext = products.length > 0
+      ? products.map((p, index) => `
+${index + 1}. ${p.name}
+- Thương hiệu: ${p.brand?.name || 'Chưa cập nhật'}
+- Giá: ${p.price}
+- Trọng lượng: ${p.weight || 'Chưa cập nhật'}
+- Độ cứng: ${p.stiffness || 'Chưa cập nhật'}
+- Điểm cân bằng: ${p.balance || 'Chưa cập nhật'}
+- Lối chơi: ${p.playstyle || 'Chưa cập nhật'}
+- ID sản phẩm: ${p.id}
+`).join('\n')
+      : 'Hiện tại không tìm thấy sản phẩm phù hợp trong cơ sở dữ liệu.'
+
+    // 3. Create system instruction
+    const fullSystemPrompt = `
+${SYSTEM_PROMPT}
+
+QUY TẮC TƯ VẤN BẮT BUỘC:
+
+1. Bạn là nhân viên tư vấn của Ace Badminton Shop.
+2. Chỉ sử dụng thông tin sản phẩm được cung cấp bên dưới.
+3. Không tự tạo tên vợt, giá bán hoặc thông số kỹ thuật.
+4. Nếu thiếu thông tin, phải nói rõ chưa có dữ liệu.
+5. Nếu khách có ngân sách, ưu tiên sản phẩm nằm trong ngân sách.
+6. Giải thích vì sao sản phẩm phù hợp với khách hàng.
+7. Không chỉ liệt kê sản phẩm mà cần so sánh và tư vấn.
+8. Nếu chưa biết trình độ hoặc lối chơi, hãy hỏi thêm.
+9. Trả lời bằng tiếng Việt, tự nhiên, dễ hiểu.
+10. Không khẳng định sản phẩm còn hàng nếu chưa có dữ liệu tồn kho.
+
+DỮ LIỆU SẢN PHẨM THỰC TẾ:
+
+${productContext}
+`
+
+    // 4. Call Gemini
+    if (genAI) {
+      try {
+        const contents = [
+          ...history.map((item) => ({
+            role: item.role === 'assistant'
+              ? 'model' as const
+              : 'user' as const,
+            parts: [{ text: item.content }]
+          })),
+          {
+            role: 'user' as const,
+            parts: [{ text: userMessage }]
+          }
+        ]
+
+        const response = await genAI.models.generateContent({
+          model: MODEL_NAME,
+          contents,
+          config: {
+            systemInstruction: fullSystemPrompt,
+            temperature: 0.4,
+            maxOutputTokens: 1000
+          }
+        })
+
+        const answer = response.text
+
+        if (answer && answer.trim()) {
+          return answer.trim()
         }
-      })
 
-      const chatHistory = history.map(h => ({
-        role: h.role === 'user' ? 'user' : 'model',
-        parts: [{ text: h.content }]
-      }))
+        console.warn('Gemini returned an empty response.')
 
-      const chat = model.startChat({ history: chatHistory })
-
-      // Combine system prompt with user message for the first turn
-      const prompt = history.length === 0
-        ? `${fullSystemPrompt}\n\nKhách hàng hỏi: ${userMessage}`
-        : userMessage
-
-      const result = await chat.sendMessage(prompt)
-      const response = result.response.text()
-
-      return response || 'Xin lỗi, tôi không thể xử lý câu hỏi lúc này.'
-    } catch (e: any) {
-      console.error('Gemini Error:', e)
-      // Fall through to smart rule-based fallback if Gemini call fails
+      } catch (error) {
+        console.error('Gemini API Error:', error)
+      }
     }
-  }
 
-  // Fallback AI Rule Engine (when GEMINI_API_KEY is missing or fails)
-  return generateRuleBasedResponse(userMessage, products)
+    // 5. Fallback if Gemini is unavailable
+    return generateRuleBasedResponse(userMessage, products)
+
+  } catch (error) {
+    console.error('Chat service error:', error)
+
+    return 'Xin lỗi, hệ thống tư vấn đang gặp sự cố. Bạn vui lòng thử lại sau nhé.'
+  }
 }
 
-// Helper: parse price string to VND for budget filtering
-function parsePriceToVND(priceStr: string): number {
-  if (!priceStr) return Infinity
-  const map: Record<string, number> = { 'triệu': 1_000_000, 'tỷ': 1_000_000_000, 'nghìn': 1_000 }
-  const matches = [...priceStr.matchAll(/([\d,.]+)\s*([a-zà-ỹ]+)/gi)]
-  if (matches.length > 0) {
-    const lastMatch = matches[matches.length - 1]
-    const num = parseFloat(lastMatch[1].replace(',', '.'))
-    const unit = lastMatch[2].toLowerCase()
-    return num * (map[unit] || 1)
-  }
-  const nums = priceStr.match(/[\d,.]+/g)
-  if (nums && nums.length > 0) {
-    return parseFloat(nums[nums.length - 1].replace(',', '.'))
-  }
-  return Infinity
-}
+// 6. Rule-based fallback
+function generateRuleBasedResponse(
+  query: string,
+  products: Product[]
+): string {
 
-// Rule-based response generation for offline/fallback mode
-function generateRuleBasedResponse(query: string, products: any[]): string {
   const q = query.toLowerCase()
 
-  // Match attack / smash
-  if (q.includes('tấn công') || q.includes('smash') || q.includes('mạnh')) {
-    const matched = products.filter(p => p.balance?.includes('Nặng đầu') || p.playstyle?.toLowerCase().includes('smash'))
-    const list = matched.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`)
-      .join('\n') || '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
-    return `Đề xuất vợt **tấn công / smash**:\n${list}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`
+  if (products.length === 0) {
+    return 'Hiện tại cửa hàng chưa tìm thấy sản phẩm phù hợp với yêu cầu. Bạn có thể thử mức ngân sách khác nhé.'
   }
 
-  // Match budget / price
-  if (q.includes('giá') || q.includes('rẻ') || q.includes('dưới 2 triệu') || q.includes('triệu')) {
-    const list = products.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n') || '- Chưa có sản phẩm phù hợp trong phạm vi này'
-    return `Các mẫu vợt phổ biến:\n${list}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`
+  // Attack / smash
+  if (
+    q.includes('tấn công') ||
+    q.includes('smash') ||
+    q.includes('đập cầu')
+  ) {
+    const matched = products.filter(p =>
+      p.balance?.toLowerCase().includes('nặng đầu') ||
+      p.playstyle?.toLowerCase().includes('tấn công') ||
+      p.playstyle?.toLowerCase().includes('smash')
+    )
+
+    if (matched.length === 0) {
+      return 'Chưa tìm thấy vợt thiên công phù hợp trong dữ liệu hiện tại.'
+    }
+
+    const list = matched.slice(0, 3)
+      .map(p => `- ${p.name} (${p.brand?.name || 'Chưa rõ hãng'}) - ${p.price}`)
+      .join('\n')
+
+    return `Một số vợt phù hợp với lối chơi tấn công:\n${list}`
   }
 
-  // Match beginner / defense
-  if (q.includes('mới') || q.includes('phòng thủ') || q.includes('dễ đánh') || q.includes('nhẹ')) {
-    const list = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U'))
-      .slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n')
-      || '- Chưa có sản phẩm phù hợp cho người mới'
-    return `Dành cho người mới / lối đánh **phòng thủ**:\n${list}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`
+  // Beginner / defense
+  if (
+    q.includes('người mới') ||
+    q.includes('mới chơi') ||
+    q.includes('phòng thủ') ||
+    q.includes('dễ đánh')
+  ) {
+    const matched = products.filter(p =>
+      p.stiffness?.toLowerCase().includes('trung bình') ||
+      p.balance?.toLowerCase().includes('nhẹ đầu') ||
+      p.weight?.toLowerCase().includes('4u')
+    )
+
+    const list = matched.slice(0, 3)
+      .map(p => `- ${p.name} (${p.brand?.name || 'Chưa rõ hãng'}) - ${p.price}`)
+      .join('\n')
+
+    return list
+      ? `Một số vợt có thông số phù hợp để tham khảo:\n${list}`
+      : 'Chưa tìm thấy vợt phù hợp trong dữ liệu hiện tại.'
   }
 
-  // Generic fallback
-  const top3 = products.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n')
-  return `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${top3}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`
+  // General suggestions
+  const top3 = products.slice(0, 3)
+    .map(p => `- ${p.name} (${p.brand?.name || 'Chưa rõ hãng'}) - ${p.price}`)
+    .join('\n')
+
+  return `
+Một số sản phẩm hiện có tại Ace Badminton Shop:
+
+${top3}
+
+Để tư vấn chính xác hơn, bạn hãy cho tôi biết:
+- Ngân sách dự kiến?
+- Trình độ chơi?
+- Lối chơi: tấn công, phòng thủ hay toàn diện?
+`
 }

@@ -1,12 +1,11 @@
+import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
-import bcrypt from 'bcrypt'
 import { PrismaClient } from '@prisma/client'
 import multer from 'multer'
 import path from 'path'
 import fs from 'fs'
-import rateLimit from 'express-rate-limit'
 import { handleChatMessage } from './ai/llmService'
 
 // Price string parser: "6 triệu" -> 6000000, "1,2 tỷ" -> 1200000000, "450000" -> 450000, "900 nghìn–1,5 triệu" -> 1500000
@@ -31,16 +30,15 @@ function parsePrice(priceStr: string): number {
 
 const app = express()
 const prisma = new PrismaClient()
-const PORT = Number(process.env.PORT) || 3000
-const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me-' + Date.now()
+const PORT = process.env.PORT || 3000
+const SECRET = 'ace-badminton-secret-key-change-in-prod-2024'
 const UPLOAD_DIR = path.join(__dirname, '../uploads')
-const UPLOAD_BASE_URL = process.env.UPLOAD_BASE_URL || `http://localhost:${PORT}`
 
 // Category filter helper
 function buildWhere(filters: any) {
   const where: any = {}
   if (filters.category) where.series = { contains: filters.category }
-  if (filters.brand) where.brandName = filters.brand
+  if (filters.brand) where.brand = { name: filters.brand }
   if (filters.search) where.name = { contains: filters.search }
   return where
 }
@@ -70,33 +68,8 @@ const upload = multer({
 })
 
 app.use(cors())
-app.use(express.json({ limit: '10mb' }))
+app.use(express.json())
 app.use('/uploads', express.static(UPLOAD_DIR))
-
-// Rate limiters
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limit each IP to 10 requests per windowMs
-  message: { error: 'Quá nhiều yêu cầu đăng nhập, vui lòng thử lại sau 15 phút' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-const registerLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // limit each IP to 5 registrations per windowMs
-  message: { error: 'Quá nhiều lần đăng ký, vui lòng thử lại sau 15 phút' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-const chatLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 20, // limit each IP to 20 chat requests per minute
-  message: { error: 'Quá nhiều tin nhắn, vui lòng thử lại sau 1 phút' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
 
 // --- Public API ---
 app.get('/api/products', async (req, res) => {
@@ -129,13 +102,13 @@ app.get('/api/brands', async (_req, res) => {
 })
 
 // --- AI Chat ---
-app.post('/api/chat', chatLimiter, async (req, res) => {
-  const { message, history = [], budget } = req.body
+app.post('/api/chat', async (req, res) => {
+  const { message, history = [] } = req.body
   if (!message || typeof message !== 'string') {
     return res.status(400).json({ error: 'Thiếu message' })
   }
   try {
-    const response = await handleChatMessage(message, history, { budget: budget ? Number(budget) : undefined })
+    const response = await handleChatMessage(message, history)
     res.json({ message: response })
   } catch (e: any) {
     res.status(500).json({ error: 'Lỗi khi xử lý yêu cầu AI' })
@@ -143,68 +116,37 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
 })
 
 // --- Customer Auth ---
-const SALT_ROUNDS = 10
-
-async function hashPassword(pwd: string): Promise<string> {
-  return bcrypt.hash(pwd, SALT_ROUNDS)
-}
-
-async function comparePassword(pwd: string, hash: string): Promise<boolean> {
-  try {
-    return await bcrypt.compare(pwd, hash)
-  } catch {
-    return pwd === hash // fallback for legacy plaintext entries
-  }
-}
-
-app.post('/api/auth/register', registerLimiter, async (req, res) => {
+app.post('/api/auth/register', async (req, res) => {
   const { email, name, password } = req.body
   if (!email || !password) return res.status(400).json({ error: 'Email và mật khẩu là bắt buộc' })
-  const trimmedEmail = String(email).trim().toLowerCase()
-  const trimmedName = String(name || email).trim()
-  if (trimmedEmail.length < 3 || !trimmedEmail.includes('@')) return res.status(400).json({ error: 'Email không hợp lệ' })
-  if (String(password).length < 6) return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự' })
   try {
-    const existing = await prisma.user.findUnique({ where: { email: trimmedEmail } })
-    if (existing) return res.status(400).json({ error: 'Email đã tồn tại' })
-    const hashed = await hashPassword(password)
-    const user = await prisma.user.create({ data: { email: trimmedEmail, name: trimmedName, password: hashed } })
+    const user = await prisma.user.create({ data: { email, name: name || email, password } })
     const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, SECRET, { expiresIn: '24h' })
     res.json({ token, userId: user.id, email: user.email, role: user.role })
   } catch (e: any) {
+    if (e?.code === 'P2002') return res.status(400).json({ error: 'Email đã tồn tại' })
     res.status(500).json({ error: 'Đăng ký thất bại' })
   }
 })
 
-app.post('/api/auth/login', authLimiter, async (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body
   if (!email || !password) return res.status(400).json({ error: 'Email và mật khẩu là bắt buộc' })
-  const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } })
-  if (!user || !(await comparePassword(String(password), user.password))) return res.status(401).json({ error: 'Sai email hoặc mật khẩu' })
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (!user || user.password !== password) return res.status(401).json({ error: 'Sai email hoặc mật khẩu' })
   const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, SECRET, { expiresIn: '24h' })
   res.json({ token, userId: user.id, email: user.email, role: user.role })
 })
 
-// --- Admin Auth ---
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin'
-const DEFAULT_ADMIN_HASH = '$2b$10$5QZFp35ZbcUrtzTA80MuL.jN.mwdXn8HFe6fVe6/D7D7/1/KVaHXO'
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || DEFAULT_ADMIN_HASH
-
-app.post('/api/admin/login', async (req, res) => {
+// --- Auth ---
+app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body
-  const strUser = String(username || '').trim().toLowerCase()
-  if (strUser === ADMIN_USERNAME.toLowerCase()) {
-    if (await comparePassword(String(password), ADMIN_PASSWORD_HASH)) {
-      const token = jwt.sign({ username: ADMIN_USERNAME, role: 'admin' }, SECRET, { expiresIn: '24h' })
-      return res.json({ token, username: ADMIN_USERNAME, role: 'admin' })
-    }
+  if (username === 'admin' && password === 'ace2024') {
+    const token = jwt.sign({ username, role: 'admin' }, SECRET, { expiresIn: '24h' })
+    res.json({ token, username, role: 'admin' })
+  } else {
+    res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
   }
-  const dbUser = await prisma.user.findUnique({ where: { email: strUser } })
-  if (dbUser && dbUser.role === 'admin' && (await comparePassword(String(password), dbUser.password))) {
-    const token = jwt.sign({ userId: dbUser.id, email: dbUser.email, role: 'admin' }, SECRET, { expiresIn: '24h' })
-    return res.json({ token, username: dbUser.email, role: 'admin' })
-  }
-  return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu' })
 })
 
 const authMiddleware = (req: any, res: any, next: any) => {
@@ -248,16 +190,9 @@ function buildProductData(req: any) {
   data.brandId = Number(body.brandId)
   delete data.imageUrl
   if (req.file) {
-    data.imageUrl = `${UPLOAD_BASE_URL}/uploads/${req.file.filename}`
+    data.imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`
   } else if (body.imageUrl) {
     data.imageUrl = body.imageUrl
-  }
-  // Auto-compute priceVnd from price string
-  if (data.price && typeof data.price === 'string') {
-    const vnd = parsePrice(data.price)
-    if (vnd > 0 && vnd !== Infinity) {
-      data.priceVnd = vnd
-    }
   }
   return data
 }
@@ -366,12 +301,6 @@ app.use((err: any, _req: any, res: any, _next: any) => {
   res.status(400).json({ error: err?.message || 'Lỗi upload' })
 })
 
-// Generic unhandled error handler
-app.use((err: any, _req: any, res: any, _next: any) => {
-  console.error('Unhandled error:', err)
-  res.status(500).json({ error: 'Lỗi máy chủ nội bộ' })
-})
-
 // --- Cart API ---
 app.post('/api/cart/items', authMiddleware, async (req: any, res: any) => {
   const { productId, quantity = 1 } = req.body
@@ -407,27 +336,10 @@ app.delete('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any)
   }
 })
 
-app.patch('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any) => {
-  const itemId = Number(req.params.itemId)
-  const newQty = Number(req.body?.quantity)
-  const userId = req.user.userId
-  if (!userId) return res.status(401).json({ error: 'Cần đăng nhập' })
-  if (!Number.isInteger(newQty) || newQty <= 0) return res.status(400).json({ error: 'Số lượng không hợp lệ' })
-  const item = await prisma.cartItem.findFirst({ where: { id: itemId } })
-  if (!item) return res.status(404).json({ error: 'Không tìm thấy sản phẩm trong giỏ' })
-  const cart = await prisma.cart.findUnique({ where: { id: item.cartId } })
-  if (!cart || cart.userId !== userId) return res.status(403).json({ error: 'Không có quyền' })
-  await prisma.cartItem.update({ where: { id: itemId }, data: { quantity: newQty } })
-  const updated = await prisma.cart.findUnique({ where: { userId }, include: { items: { include: { product: true } } } })
-  res.json(updated)
-})
-
 // --- Order API ---
 app.post('/api/orders', authMiddleware, async (req: any, res: any) => {
   const userId = req.user.userId
   if (!userId) return res.status(401).json({ error: 'Cần đăng nhập' })
-  const shippingAddress = typeof req.body?.shippingAddress === 'string' ? req.body.shippingAddress.trim() : undefined
-  if (shippingAddress !== undefined && shippingAddress.length === 0) return res.status(400).json({ error: 'Địa chỉ giao hàng không hợp lệ' })
   const cart = await prisma.cart.findUnique({ where: { userId }, include: { items: { include: { product: true } } } })
   if (!cart || cart.items.length === 0) return res.status(400).json({ error: 'Giỏ hàng trống' })
   const totalAmount = cart.items.reduce((sum: number, item: any) => {
@@ -439,7 +351,6 @@ app.post('/api/orders', authMiddleware, async (req: any, res: any) => {
       userId,
       totalAmount,
       status: 'pending',
-      shippingAddress: shippingAddress || null,
       items: { create: cart.items.map((item: any) => ({ productId: item.productId, quantity: item.quantity, priceAtTime: item.priceAtTime })) },
     },
     include: { items: { include: { product: true } } },
