@@ -30,8 +30,8 @@ function parsePrice(priceStr: string): number {
 
 const app = express()
 const prisma = new PrismaClient()
-const PORT = process.env.PORT || 3000
-const SECRET = 'ace-badminton-secret-key-change-in-prod-2024'
+const PORT = Number(process.env.PORT) || 3000
+const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me'
 const UPLOAD_DIR = path.join(__dirname, '../uploads')
 
 // Category filter helper
@@ -193,6 +193,8 @@ function buildProductData(req: any) {
     data.imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`
   } else if (body.imageUrl) {
     data.imageUrl = body.imageUrl
+  } else {
+    data.imageUrl = ''
   }
   return data
 }
@@ -230,8 +232,12 @@ app.put('/api/admin/products/:id', adminMiddleware, upload.single('image'), asyn
 })
 
 app.delete('/api/admin/products/:id', adminMiddleware, async (req, res) => {
-  await prisma.product.delete({ where: { id: Number(req.params.id) } })
-  res.json({ ok: true })
+  try {
+    await prisma.product.delete({ where: { id: Number(req.params.id) } })
+    res.json({ ok: true })
+  } catch {
+    res.status(404).json({ error: 'Không tìm thấy sản phẩm' })
+  }
 })
 
 // --- Admin Brand CRUD ---
@@ -243,20 +249,32 @@ app.get('/api/admin/brands', adminMiddleware, async (_req, res) => {
 app.post('/api/admin/brands', adminMiddleware, async (req, res) => {
   const { name, slug } = req.body
   if (!name) return res.status(400).json({ error: 'Tên thương hiệu là bắt buộc' })
-  const brand = await prisma.brand.create({ data: { name, slug: slug || name.toLowerCase() } })
-  res.json(brand)
+  try {
+    const brand = await prisma.brand.create({ data: { name, slug: slug || name.toLowerCase() } })
+    res.json(brand)
+  } catch (e: any) {
+    res.status(e?.code === 'P2002' ? 400 : 404).json({ error: e?.code === 'P2002' ? 'Slug đã tồn tại' : 'Tạo thương hiệu thất bại' })
+  }
 })
 
 app.put('/api/admin/brands/:id', adminMiddleware, async (req, res) => {
-  const brand = await prisma.brand.update({ where: { id: Number(req.params.id) }, data: req.body })
-  res.json(brand)
+  try {
+    const brand = await prisma.brand.update({ where: { id: Number(req.params.id) }, data: req.body })
+    res.json(brand)
+  } catch (e: any) {
+    res.status(e?.code === 'P2002' ? 400 : 404).json({ error: e?.code === 'P2002' ? 'Slug đã tồn tại' : 'Không tìm thấy thương hiệu' })
+  }
 })
 
 app.delete('/api/admin/brands/:id', adminMiddleware, async (req, res) => {
   const count = await prisma.product.count({ where: { brandId: Number(req.params.id) } })
   if (count > 0) return res.status(400).json({ error: 'Thương hiệu này đang có sản phẩm, không thể xoá' })
-  await prisma.brand.delete({ where: { id: Number(req.params.id) } })
-  res.json({ ok: true })
+  try {
+    await prisma.brand.delete({ where: { id: Number(req.params.id) } })
+    res.json({ ok: true })
+  } catch {
+    res.status(404).json({ error: 'Không tìm thấy thương hiệu' })
+  }
 })
 
 // --- Admin User CRUD ---
@@ -269,8 +287,12 @@ app.get('/api/admin/users', adminMiddleware, async (_req, res) => {
 })
 
 app.delete('/api/admin/users/:id', adminMiddleware, async (req, res) => {
-  await prisma.user.delete({ where: { id: Number(req.params.id) } })
-  res.json({ ok: true })
+  try {
+    await prisma.user.delete({ where: { id: Number(req.params.id) } })
+    res.json({ ok: true })
+  } catch (e: any) {
+    res.status(e?.code === 'P2003' ? 400 : 404).json({ error: e?.code === 'P2003' ? 'Người dùng này đã có đơn hàng, không thể xoá' : 'Không tìm thấy người dùng' })
+  }
 })
 
 // --- Stats ---
@@ -336,10 +358,26 @@ app.delete('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any)
   }
 })
 
+app.patch('/api/cart/items/:itemId', authMiddleware, async (req: any, res: any) => {
+  const itemId = Number(req.params.itemId)
+  const newQty = Number(req.body?.quantity)
+  const userId = req.user.userId
+  if (!userId) return res.status(401).json({ error: 'Cần đăng nhập' })
+  if (!Number.isInteger(newQty) || newQty <= 0) return res.status(400).json({ error: 'Số lượng không hợp lệ' })
+  const item = await prisma.cartItem.findFirst({ where: { id: itemId } })
+  if (!item) return res.status(404).json({ error: 'Không tìm thấy sản phẩm trong giỏ' })
+  const cart = await prisma.cart.findUnique({ where: { id: item.cartId } })
+  if (!cart || cart.userId !== userId) return res.status(403).json({ error: 'Không có quyền' })
+  await prisma.cartItem.update({ where: { id: itemId }, data: { quantity: newQty } })
+  const updated = await prisma.cart.findUnique({ where: { userId }, include: { items: { include: { product: true } } } })
+  res.json(updated)
+})
+
 // --- Order API ---
 app.post('/api/orders', authMiddleware, async (req: any, res: any) => {
   const userId = req.user.userId
   if (!userId) return res.status(401).json({ error: 'Cần đăng nhập' })
+  const shippingAddress = typeof req.body?.shippingAddress === 'string' ? req.body.shippingAddress.trim() : undefined
   const cart = await prisma.cart.findUnique({ where: { userId }, include: { items: { include: { product: true } } } })
   if (!cart || cart.items.length === 0) return res.status(400).json({ error: 'Giỏ hàng trống' })
   const totalAmount = cart.items.reduce((sum: number, item: any) => {
@@ -351,6 +389,7 @@ app.post('/api/orders', authMiddleware, async (req: any, res: any) => {
       userId,
       totalAmount,
       status: 'pending',
+      shippingAddress: shippingAddress || null,
       items: { create: cart.items.map((item: any) => ({ productId: item.productId, quantity: item.quantity, priceAtTime: item.priceAtTime })) },
     },
     include: { items: { include: { product: true } } },
