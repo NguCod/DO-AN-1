@@ -11,7 +11,7 @@ const apiKey = process.env.GEMINI_API_KEY
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null
 
 // Model can be changed through GEMINI_MODEL in .env
-const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-1.5-flash'
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.5-flash'
 
 // Load system prompt
 const SYSTEM_PROMPT_PATH = path.join(
