@@ -3,6 +3,7 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/ge
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 import path from 'path'
+import { ProductRetrievalService, CompactProduct } from './productRetrievalService'
 
 const prisma = new PrismaClient()
 
@@ -96,10 +97,10 @@ interface ChatOptions {
   budget?: number
 }
 
-interface Product {
+export interface Product {
   id: number
   name: string
-  series?: string
+  series: string | null
   price: string
   priceVnd?: number | null
   weight?: string | null
@@ -135,6 +136,7 @@ export interface ChatResult {
 
 interface Intent {
   budgetMax?: number
+  budgetMin?: number
   brands: string[]
   style?: 'attack' | 'defense' | 'balanced'
   level?: 'beginner' | 'intermediate' | 'advanced'
@@ -169,7 +171,7 @@ function extractBudget(text: string): number | undefined {
 
 // Understand the customer's intent from the current message plus prior USER turns
 // (last mention wins) so follow-ups keep budget/brand/style context.
-function extractIntent(
+export function extractIntent(
   userMessage: string,
   history: { role: 'user' | 'assistant'; content: string }[],
   options: { budget?: number }
@@ -185,11 +187,28 @@ function extractIntent(
     ...history.filter(h => h.role === 'user').map(h => h.content),
     userMessage,
   ]
+  let extractedBudget: number | undefined = undefined;
   for (const t of texts) {
     const b = extractBudget(t)
-    if (b) intent.budgetMax = b
+    if (b) extractedBudget = b;
   }
+
   const low = userMessage.toLowerCase()
+  
+  // Handle budget direction
+  if (/trên|cao hơn|hơn/.test(low)) {
+    intent.budgetMin = extractedBudget;
+    intent.budgetMax = undefined; 
+  } else {
+    intent.budgetMax = extractedBudget;
+  }
+  
+  // Handle "không giới hạn" or "vợt đắt nhất"
+  if (/không giới hạn|đắt nhất|cao cấp nhất|tiền không thành vấn đề/.test(low)) {
+    intent.budgetMax = undefined;
+    intent.budgetMin = undefined;
+  }
+  
   for (const brand of ['yonex', 'lining', 'victor']) {
     if (low.includes(brand)) intent.brands.push(brand)
   }
@@ -231,28 +250,45 @@ function uWeight(p: Product): number {
   return Math.max(...m.map(s => parseInt(s[0], 10)))
 }
 
-// Filter + rank the shop's real products by intent. Budget/brand are hard
-// filters; style/level are ranking boosts. Returns the ordered candidate set.
-function retrieveAndRank(all: Product[], intent: Intent): Product[] {
-  let list = all.slice()
-  if (intent.budgetMax) {
-    list = list.filter(p => (p.priceVnd ?? priceToVnd(p.price)) <= intent.budgetMax!)
-  }
-  if (intent.brands.length) {
-    list = list.filter(p => intent.brands.includes((p.brand?.name || '').toLowerCase()))
-  }
-  const scored = list.map(p => ({ p, s: scoreProduct(p, intent) }))
+// Filter + rank the shop's real products by intent.
+// Instead of a hard filter, products within budget get a significant boost.
+// This ensures that if the shop lacks exact matches, the model still sees
+// and can recommend relevant alternatives, explaining the price difference.
+export function retrieveAndRank(all: Product[], intent: Intent): Product[] {
+  let scored = all.map(p => {
+    let s = scoreProduct(p, intent);
+    const price = (p.priceVnd ?? priceToVnd(p.price));
+    
+    if (intent.budgetMax) {
+      const tolerance = Math.max(1000000, intent.budgetMax * 0.25);
+      if (price <= intent.budgetMax) {
+        s += 100; // In-budget boost
+      } else if (price <= intent.budgetMax + tolerance) {
+        s += 50;  // Near-budget boost
+      } else {
+        s -= 30;  // Over-budget penalty
+      }
+    }
+
+    if (intent.budgetMin) {
+      if (price >= intent.budgetMin) {
+        s += 100; // Above min budget boost
+      } else {
+        s -= 50;  // Below min budget penalty
+      }
+    }
+
+    return { p, s };
+  });
+
   if (intent.lighter) {
-    // Lightest frames first so a "cái nào nhẹ nhất" question is answerable from the data.
     scored.sort((a, b) => uWeight(b.p) - uWeight(a.p) || b.s - a.s)
   } else if (intent.cheapest) {
     scored.sort((a, b) =>
-      (a.p.priceVnd ?? priceToVnd(a.p.price)) - (b.p.priceVnd ?? priceToVnd(b.p.price))
+      (a.p.priceVnd ?? priceToVnd(a.p.price)) - (b.p.priceVnd ?? priceToVnd(b.p.price)) || b.s - a.s
     )
   } else {
-    scored.sort((a, b) =>
-      b.s - a.s || ((a.p.priceVnd ?? 0) - (b.p.priceVnd ?? 0))
-    )
+    scored.sort((a, b) => b.s - a.s || (b.p.priceVnd || 0) - (a.p.priceVnd || 0));
   }
   return scored.map(x => x.p)
 }
@@ -273,21 +309,12 @@ function toChatProduct(p: Product): ChatProduct {
 }
 
 // DB-grounded product context passed to the model.
-function formatProductContext(list: Product[]): string {
+// Optimized: More compact context for token reduction
+export function formatProductContext(list: Product[]): string {
   return list
     .map((p, i) => {
       const vnd = (p.priceVnd ?? priceToVnd(p.price)).toLocaleString('vi-VN')
-      return `
-${i + 1}. ${p.name}
-- Thương hiệu: ${p.brand?.name || 'Chưa cập nhật'}
-- Giá bán: ${p.price} (~${vnd} VNĐ)
-- Trọng lượng: ${p.weight || 'Chưa cập nhật'}
-- Độ cứng: ${p.stiffness || 'Chưa cập nhật'}
-- Điểm cân bằng: ${p.balance || 'Chưa cập nhật'}
-- Lối chơi: ${p.playstyle || 'Chưa cập nhật'}
-- Ảnh sản phẩm: ${p.imageUrl || 'Chưa có'}
-- ID: ${p.id}
-`
+      return `${i + 1}. [${p.id}] ${p.name} | Hãng: ${p.brand?.name || '-'} | Giá: ${p.price} (~${vnd} VNĐ) | Nặng: ${p.weight || '-'} | Cứng: ${p.stiffness || '-'} | Cân bằng: ${p.balance || '-'} | Lối chơi: ${p.playstyle || '-'}`
     })
     .join('\n')
 }
@@ -303,12 +330,12 @@ export async function handleChatMessage(
       return { message: 'Bạn hãy nhập câu hỏi để tôi có thể tư vấn nhé.', products: [], matched: false }
     }
 
-    // 1. Retrieve products from the shop database
-    const allProducts = (await prisma.product.findMany({
-      include: {
-        brand: true
-      }
-    })) as Product[]
+    // 1. Retrieve products using the new optimized service
+    const compactProducts = await ProductRetrievalService.retrieveCompact()
+    const allProducts: Product[] = compactProducts.map((p) => ({
+      ...p,
+      brand: p.brandName ? { name: p.brandName } : null
+    })) as any
 
     // 2. Understand the request, then retrieve the relevant shop products
     const intent = extractIntent(userMessage, history, options)
@@ -325,33 +352,19 @@ export async function handleChatMessage(
     // Anchor the model to the shop's real brand set so it cannot invent brands
     const brandNames = [...new Set(allProducts.map(p => p.brand?.name).filter(Boolean))].join(', ') || 'chưa có dữ liệu'
 
-    // 4. Create system instruction
+    // 4. Create compact system instruction
     const fullSystemPrompt = `
-${SYSTEM_PROMPT}
+Bạn là chuyên gia tư vấn vợt cầu lông tại Ace Badminton Shop.
+Dựa vào dữ liệu dưới đây, tư vấn cho khách hàng dựa trên lối chơi, trình độ, ngân sách.
 
-QUY TẮC TƯ VẤN (BẮT BUỘC):
-1. Bạn là chuyên gia tư vấn cầu lông tại Ace Badminton Shop. Hãy nhiệt tình, chuyên nghiệp và am hiểu.
-2. Dựa vào "DỮ LIỆU SẢN PHẨM" bên dưới, phân tích nhu cầu của khách hàng (lối chơi, trình độ, ngân sách) để đưa ra lời khuyên chân thành.
-3. Không chỉ liệt kê, hãy giải thích tại sao sản phẩm đó phù hợp hoặc không phù hợp với nhu cầu cụ thể của họ.
-4. NẾU khách hỏi so sánh, hãy chỉ ra ưu/nhược điểm dựa trên thông số (cứng/dẻo, nặng/nhẹ đầu...).
-5. Tuyệt đối không bịa đặt thông số, giá cả, hoặc đề xuất sản phẩm ngoài danh sách.
-6. Luôn phản hồi bằng JSON theo cấu trúc quy định.
+QUY TẮC:
+1. Chỉ dùng "DỮ LIỆU SẢN PHẨM" dưới đây. Tuyệt đối không tự bịa thông số, giá, hoặc đề xuất sản phẩm ngoài.
+2. Nếu khách hỏi so sánh, chỉ ra ưu/nhược điểm (cứng/dẻo, nặng/nhẹ đầu...).
+3. Luôn trả lời bằng JSON: {"message": "Tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2, id3]}.
+4. NẾU không tìm thấy phù hợp, recommendedIds = [].
+5. Giá duy nhất được dùng là giá trong DỮ LIỆU. Không nhắc phụ kiện/đại lý ngoài.
 
-ĐỀ XUẤT SẢN PHẨM (JSON BẮT BUỘC):
-- Hãy trả lời bằng JSON đúng cấu trúc sau:
-  {
-    "message": "Nội dung tư vấn bằng tiếng Việt, giải thích vì sao sản phẩm phù hợp. CẤM nhắc giá tham khảo, phụ kiện, đại lý ngoài danh sách.",
-    "recommendedIds": [id1, id2] 
-  }
-- "recommendedIds": ID các mẫu bạn chọn từ DỮ LIỆU (tối đa 3 ID).
-- NẾU không tìm thấy sản phẩm phù hợp, "recommendedIds" là danh sách rỗng [].
-
-CẤM TUYỆT ĐỐI:
-- Giá duy nhất được phép là "Giá bán VNĐ" trong DỮ LIỆU. CẤM viết "giá tham khảo", giá thị trường, hoặc bất kỳ mức giá nào không có trong DỮ LIỆU.
-- CẤM đề xuất hay nhắc đến dây vợt, phụ kiện, công nghệ, hoặc các đại lý/thương hiệu bên ngoài. 
-- Nếu khách muốn đúng một mẫu cao cấp mà DỮ LIỆU chưa có, hãy nói "cửa hàng hiện chưa có mẫu đó" rồi gợi ý mẫu có sẵn gần nhất.
-
-DỮ LIỆU SẢN PHẨM THỰC TẾ (từ cơ sở dữ liệu của cửa hàng):
+DỮ LIỆU SẢN PHẨM:
 ${productContext}
 `
 
@@ -360,6 +373,10 @@ ${productContext}
     try {
         const result = await getModelWithFailover(history, userMessage, fullSystemPrompt);
         const response = result.response;
+        // Log token usage for tracking
+        if (response.usageMetadata) {
+            console.log('Gemini Token Usage:', response.usageMetadata);
+        }
         console.log('Gemini finishReason:', response.candidates?.[0]?.finishReason);
         answer = response.text() || '';
     } catch (error: any) {

@@ -19,7 +19,7 @@ model Product {
   name       String
   series     String
   price      String
-  priceVnd   Int?     // parsed price in VND for efficient budget filtering
+  priceVnd   Int?
   weight     String
   stiffness  String
   balance    String
@@ -31,6 +31,10 @@ model Product {
   updatedAt  DateTime @updatedAt
   cartItems  CartItem[]
   orderItems OrderItem[]
+
+  @@index([priceVnd])
+  @@index([name])
+  @@index([brandId])
 }
 
 model User {
