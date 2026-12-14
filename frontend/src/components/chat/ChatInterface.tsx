@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { sendChatMessage } from '../../services/api';
+import { sendChatMessage, type ChatProductCard } from '../../services/api';
+import { Link } from 'react-router-dom';
 import { X, Send, Loader2 } from 'lucide-react';
 import { AceBadmintonSymbol } from '../common/Logo';
 
@@ -8,6 +9,7 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  products?: ChatProductCard[];
 }
 
 interface ChatInterfaceProps {
@@ -66,6 +68,41 @@ function Markdown({ text }: { text: string }) {
   );
 }
 
+// Compact product card for AI recommendations — always a real shop product
+// (image, name, brand, actual price, link to the product detail page).
+function ChatProductCard({ product }: { product: ChatProductCard }) {
+  return (
+    <Link
+      to={`/product/${product.id}`}
+      className="flex gap-3 p-2 rounded-xl bg-zinc-800/60 border border-zinc-700 hover:border-clay-500/60 hover:bg-zinc-800 transition-all group"
+    >
+      <div className="w-14 h-14 shrink-0 rounded-lg overflow-hidden bg-zinc-700/50 flex items-center justify-center">
+        {product.imageUrl && (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.display = 'none';
+            }}
+          />
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        {product.brand && (
+          <p className="text-[10px] uppercase tracking-wide text-clay-400">{product.brand}</p>
+        )}
+        <p className="text-xs font-semibold text-white truncate group-hover:text-clay-400 transition-colors">
+          {product.name}
+        </p>
+        <p className="text-xs text-zinc-300 font-medium mt-0.5">{product.price}</p>
+        <span className="text-[10px] text-zinc-500">Xem chi tiết →</span>
+      </div>
+    </Link>
+  );
+}
+
 export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -100,7 +137,12 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
 
     try {
       const reply = await sendChatMessage(userMessage.content, buildHistory());
-      const botMessage: Message = { role: 'assistant', content: reply, timestamp: new Date() };
+      const botMessage: Message = {
+        role: 'assistant',
+        content: reply.message,
+        products: reply.products,
+        timestamp: new Date(),
+      };
       setMessages((prev) => [...prev, botMessage]);
     } catch {
       const errMsg: Message = {
@@ -169,7 +211,7 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
         {messages.map((message, idx) => (
           <div
             key={`${message.timestamp.getTime()}-${idx}`}
-            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex flex-col ${message.role === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
               className={`max-w-[80%] rounded-2xl px-4 py-3 ${
@@ -189,6 +231,16 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
                 {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
+            {message.role === 'assistant' && message.products && message.products.length > 0 && (
+              <div className="w-full mt-2">
+                <p className="text-[11px] font-medium text-zinc-400 mb-1.5">🏸 Sản phẩm gợi ý từ cửa hàng:</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {message.products.map((p) => (
+                    <ChatProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ))}
         {isLoading && (

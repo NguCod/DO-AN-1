@@ -108,8 +108,8 @@ app.post('/api/chat', async (req, res) => {
     return res.status(400).json({ error: 'Thiếu message' })
   }
   try {
-    const response = await handleChatMessage(message, history)
-    res.json({ message: response })
+    const result = await handleChatMessage(message, history)
+    res.json({ message: result.message, products: result.products || [], matched: result.matched })
   } catch (e: any) {
     res.status(500).json({ error: 'Lỗi khi xử lý yêu cầu AI' })
   }

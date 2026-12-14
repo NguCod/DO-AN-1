@@ -295,7 +295,25 @@ export async function fetchPublicStats(): Promise<{ totalProducts: number; total
   return res.json()
 }
 
-export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<string> {
+// A product record returned by the AI chat endpoint (always a real DB row).
+export interface ChatProductCard {
+  id: number;
+  name: string;
+  brand: string | null;
+  price: string;
+  priceVnd: number | null;
+  imageUrl: string | null;
+  weight: string | null;
+  stiffness: string | null;
+  balance: string | null;
+  playstyle: string | null;
+}
+
+export async function sendChatMessage(
+  message: string,
+  history: { role: string; content: string }[],
+  budget?: number,
+): Promise<{ message: string; products: ChatProductCard[]; matched: boolean }> {
   const res = await fetch(`${API}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -303,5 +321,9 @@ export async function sendChatMessage(message: string, history: { role: string; 
   })
   if (!res.ok) throw new Error('AI chat request failed')
   const data = await res.json()
-  return data.message
+  return {
+    message: data.message,
+    products: data.products || [],
+    matched: data.matched !== false,
+  }
 }
