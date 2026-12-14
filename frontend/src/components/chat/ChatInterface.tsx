@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { sendChatMessage } from '../../services/api';
 import { X, Send, Loader2 } from 'lucide-react';
 import { AceBadmintonSymbol } from '../common/Logo';
@@ -21,6 +21,50 @@ const SUGGESTED_QUESTIONS = [
   'So sánh Victor Thruster F và Lining Tectonic',
   'Có vợt nào phù hợp cho người mới không?',
 ];
+
+// Minimal markdown for LLM replies: **bold** plus bullet/numbered lines.
+// No dependency — Gemini emits these markers but the chat bubble shows them raw.
+function renderInline(text: string): ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+  if (parts.length <= 1) return text;
+  return parts.map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
+
+function Markdown({ text }: { text: string }) {
+  return (
+    <div className="space-y-1">
+      {text.split('\n').map((raw, i) => {
+        const line = raw;
+        if (line.trim() === '') return null;
+        const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+        if (bullet) {
+          return (
+            <div key={i} className="flex gap-1.5 pl-2">
+              <span className="text-clay-400 shrink-0">•</span>
+              <span>{renderInline(bullet[1])}</span>
+            </div>
+          );
+        }
+        const num = line.match(/^\s*(\d+)\.\s+(.*)$/);
+        if (num) {
+          return (
+            <div key={i} className="flex gap-1.5 pl-2">
+              <span className="text-clay-400 shrink-0">{num[1]}.</span>
+              <span>{renderInline(num[2])}</span>
+            </div>
+          );
+        }
+        return <div key={i}>{renderInline(line)}</div>;
+      })}
+    </div>
+  );
+}
 
 export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -134,7 +178,13 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
                   : 'bg-zinc-800/80 text-white border border-zinc-700 rounded-bl-md'
               }`}
             >
-              <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+              {message.role === 'assistant' ? (
+                <div className="text-sm leading-relaxed break-words">
+                  <Markdown text={message.content} />
+                </div>
+              ) : (
+                <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+              )}
               <p className={`text-[10px] mt-1.5 ${message.role === 'user' ? 'text-clay-100/70' : 'text-zinc-500'}`}>
                 {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>

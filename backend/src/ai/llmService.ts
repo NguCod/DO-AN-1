@@ -136,7 +136,10 @@ ${productContext}
             ],
             generationConfig: {
               temperature: 0.4,
-              maxOutputTokens: 1000,
+              // Thinking models spend most of this budget on internal reasoning
+              // (thoughts), so a low cap truncates the visible answer mid-sentence.
+              // 4096 comfortably fits a complete Vietnamese consultation.
+              maxOutputTokens: 4096,
             }
           })
           
@@ -148,7 +151,9 @@ ${productContext}
         })
 
         const result = await chat.sendMessage(userMessage)
-        const answer = result.response.text()
+        const response = result.response
+        console.log('Gemini finishReason:', response.candidates?.[0]?.finishReason)
+        const answer = response.text()
 
         if (answer && answer.trim()) {
           return answer.trim()
