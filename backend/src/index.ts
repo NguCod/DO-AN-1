@@ -1,4 +1,4 @@
-import express from 'express'
+import express, { Request } from 'express'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt'
@@ -95,14 +95,14 @@ const cloudStorage = new CloudinaryStorage({
   cloudinary,
   params: {
     folder: 'badminton-products',
-    format: async (_req: any, _file: any) => 'png',
-    public_id: (_req: any, file: any) => `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
+    format: async (_req: Request, _file: Express.Multer.File): Promise<string> => 'png',
+    public_id: (_req: Request, file: Express.Multer.File): string => `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
   } as any,
 })
 const upload = multer({
   storage: cloudStorage,
   limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
+  fileFilter: (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
     if (file.mimetype.startsWith('image/')) cb(null, true)
     else cb(new Error('Chỉ chấp nhận file ảnh'))
   },
