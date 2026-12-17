@@ -413,6 +413,22 @@ app.get('/api/public/stats', async (_req, res) => {
   res.json(await getStats())
 })
 
+// --- Health check ---
+app.get('/health', async (_req, res) => {
+  let dbStatus = 'disconnected'
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    dbStatus = 'connected'
+  } catch {
+    dbStatus = 'disconnected'
+  }
+  res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    database: dbStatus,
+  })
+})
+
 // Multer / file-filter errors -> readable JSON instead of HTML 500
 app.use((err: any, _req: any, res: any, _next: any) => {
   console.error('Express error middleware:', err?.stack || err?.message || err)
