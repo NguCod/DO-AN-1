@@ -7,6 +7,8 @@ import multer from 'multer'
 import path from 'path'
 import fs from 'fs'
 import rateLimit from 'express-rate-limit'
+import cloudinary from './config/cloudinary'
+import { CloudinaryStorage } from 'multer-storage-cloudinary'
 import { handleChatMessage } from './ai/llmService'
 
 // Price string parser: "6 triệu" -> 6000000, "1,2 tỷ" -> 1200000000, "450000" -> 450000, "900 nghìn–1,5 triệu" -> 1500000
@@ -39,29 +41,66 @@ const UPLOAD_BASE_URL = process.env.UPLOAD_BASE_URL || `http://localhost:${PORT}
 // Category filter helper
 function buildWhere(filters: any) {
   const where: any = {}
-  if (filters.category) where.series = { contains: filters.category }
-  if (filters.brand) where.brandName = filters.brand
-  if (filters.search) where.name = { contains: filters.search }
+  if (filters.category) where.series = { contains: filters.category, mode: 'insensitive' }
+  if (filters.brand) where.brand = { name: filters.brand }
+  if (filters.search) where.name = { contains: filters.search, mode: 'insensitive' }
   return where
 }
 
-function buildProductPayload(data: any) {
-  const payload: any = { ...data }
-  delete payload.imageUrl
-  payload.brandId = Number(payload.brandId)
-  return payload
+// Build product payload from multipart fields (or JSON) + optional uploaded file (Cloudinary)
+function buildProductData(req: any) {
+  const body = req.body || {}
+  const data: any = { ...body }
+  data.brandId = Number(body.brandId)
+  delete data.imageUrl
+  delete data.imagePublicId
+  if (body.priceVnd !== undefined && body.priceVnd !== null && body.priceVnd !== '') {
+    data.priceVnd = Number(body.priceVnd)
+    if (Number.isNaN(data.priceVnd)) data.priceVnd = null
+  }
+
+  if (req.file) {
+    // multer-storage-cloudinary populates req.file.path and req.file.filename
+    data.imageUrl = req.file.path || (req.file as any).secure_url
+    data.imagePublicId = req.file.filename || (req.file as any).public_id
+  } else if (body.imageUrl) {
+    data.imageUrl = body.imageUrl
+    data.imagePublicId = body.imagePublicId || null
+  } else {
+    data.imageUrl = ''
+    data.imagePublicId = null
+  }
+  return data
 }
 
-// Multer: store uploaded product images on disk
-const storage = multer.diskStorage({
-  destination: (_req: any, _file: any, cb: any) => cb(null, UPLOAD_DIR),
-  filename: (_req: any, file: any, cb: any) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9)
-    cb(null, uniqueSuffix + path.extname(file.originalname))
-  },
+// Auto-compute priceVnd from price string
+function autoComputePriceVnd(data: any) {
+  if (data.price && typeof data.price === 'string') {
+    const vnd = parsePrice(data.price)
+    if (vnd > 0 && vnd !== Infinity) {
+      data.priceVnd = vnd
+    }
+  }
+}
+
+function validateProduct(data: any) {
+  if (!data.name || !data.price || !data.brandId || Number.isNaN(data.brandId)) {
+    return 'Thiếu thông tin bắt buộc (tên, giá, thương hiệu)'
+  }
+  return null
+}
+
+// Multer: store uploaded product images in Cloudinary
+const cloudStorage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: 'badminton-products',
+    format: async (_req: any, _file: any) => 'png',
+    public_id: (_req: any, file: any) => `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
+  } as any,
 })
 const upload = multer({
-  storage,
+  storage: cloudStorage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype.startsWith('image/')) cb(null, true)
@@ -103,9 +142,9 @@ app.get('/api/products', async (req, res) => {
   const { brand, series, search, category } = req.query
   const where: any = {}
   if (brand) where.brand = { name: brand as string }
-  if (series) where.series = { contains: series as string }
-  if (search) where.name = { contains: search as string }
-  if (category) where.series = { contains: category as string }
+  if (series) where.series = { contains: series as string, mode: 'insensitive' }
+  if (search) where.name = { contains: search as string, mode: 'insensitive' }
+  if (category) where.series = { contains: category as string, mode: 'insensitive' }
   const products = await prisma.product.findMany({
     where,
     include: { brand: true },
@@ -231,9 +270,9 @@ app.get('/api/admin/products', adminMiddleware, async (req: any, res: any) => {
   const skip = (Number(page) - 1) * Number(limit)
   const take = Number(limit)
   const where: any = {}
-  if (search) where.name = { contains: search as string }
+  if (search) where.name = { contains: search as string, mode: 'insensitive' }
   if (brand) where.brand = { name: brand as string }
-  if (series) where.series = { contains: series as string }
+  if (series) where.series = { contains: series as string, mode: 'insensitive' }
   const [products, total] = await Promise.all([
     prisma.product.findMany({ where, include: { brand: true }, skip, take, orderBy: { id: 'desc' } }),
     prisma.product.count({ where }),
@@ -241,53 +280,56 @@ app.get('/api/admin/products', adminMiddleware, async (req: any, res: any) => {
   res.json({ products, total, page: Number(page), totalPages: Math.ceil(total / take) })
 })
 
-// Build product payload from multipart fields (or JSON) + optional uploaded file
-function buildProductData(req: any) {
-  const body = req.body || {}
-  const data: any = { ...body }
-  data.brandId = Number(body.brandId)
-  delete data.imageUrl
-  if (req.file) {
-    data.imageUrl = `${UPLOAD_BASE_URL}/uploads/${req.file.filename}`
-  } else if (body.imageUrl) {
-    data.imageUrl = body.imageUrl
-  }
-  // Auto-compute priceVnd from price string
-  if (data.price && typeof data.price === 'string') {
-    const vnd = parsePrice(data.price)
-    if (vnd > 0 && vnd !== Infinity) {
-      data.priceVnd = vnd
+app.post('/api/admin/products', adminMiddleware, (req: any, res: any, next: any) => {
+  upload.single('image')(req, res, (err: any) => {
+    if (err) {
+      console.error('Multer upload error:', err)
+      return res.status(400).json({ error: 'Lỗi upload ảnh: ' + (err.message || err) })
     }
-  }
-  return data
-}
-
-function validateProduct(data: any) {
-  if (!data.name || !data.price || !data.brandId || Number.isNaN(data.brandId)) {
-    return 'Thiếu thông tin bắt buộc (tên, giá, thương hiệu)'
-  }
-  return null
-}
-
-app.post('/api/admin/products', adminMiddleware, upload.single('image'), async (req: any, res: any) => {
+    next()
+  })
+}, async (req: any, res: any) => {
   const data = buildProductData(req)
+  autoComputePriceVnd(data)
   const err = validateProduct(data)
-  if (err) return res.status(400).json({ error: err })
+  if (err) {
+    console.error('DEBUG POST products: data.imageUrl=', data.imageUrl, '| req.file=', req.file ? { path: req.file.path, filename: req.file.filename, size: req.file.size } : undefined, '| body=', JSON.stringify(req.body).slice(0, 300))
+    return res.status(400).json({ error: err })
+  }
   try {
     const product = await prisma.product.create({ data, include: { brand: true } })
     res.json({ ...product, uploaded: !!req.file })
   } catch (e: any) {
+    console.error('Create product error:', e?.message?.split('\n').pop(), e?.message?.split('\n')[0] || '')
+    if (req.file?.public_id) cloudinary.uploader.destroy(req.file.public_id).catch(() => {})
     res.status(400).json({ error: 'Tạo sản phẩm thất bại: ' + (e?.message?.split('\n').pop() || 'lỗi không xác định') })
   }
 })
 
-app.put('/api/admin/products/:id', adminMiddleware, upload.single('image'), async (req: any, res: any) => {
+app.put('/api/admin/products/:id', adminMiddleware, (req: any, res: any, next: any) => {
+  upload.single('image')(req, res, (err: any) => {
+    if (err) {
+      console.error('Multer update upload error:', err)
+      return res.status(400).json({ error: 'Lỗi upload ảnh: ' + (err.message || err) })
+    }
+    next()
+  })
+}, async (req: any, res: any) => {
   const id = Number(req.params.id)
   const data = buildProductData(req)
+  autoComputePriceVnd(data)
   const err = validateProduct(data)
   if (err) return res.status(400).json({ error: err })
   try {
+    // Save old public id so we can clean up the replaced image only after DB success
+    const old = await prisma.product.findUnique({ where: { id }, select: { imagePublicId: true, imageUrl: true } })
     const product = await prisma.product.update({ where: { id }, data, include: { brand: true } })
+
+    // If we replaced a Cloudinary image, delete the old one now (best effort)
+    if (old?.imagePublicId && product.imagePublicId && old.imagePublicId !== product.imagePublicId) {
+      cloudinary.uploader.destroy(old.imagePublicId).catch(() => {})
+    }
+
     res.json({ ...product, uploaded: !!req.file })
   } catch (e: any) {
     res.status(400).json({ error: 'Cập nhật thất bại: ' + (e?.message?.split('\n').pop() || 'lỗi không xác định') })
@@ -295,8 +337,18 @@ app.put('/api/admin/products/:id', adminMiddleware, upload.single('image'), asyn
 })
 
 app.delete('/api/admin/products/:id', adminMiddleware, async (req, res) => {
-  await prisma.product.delete({ where: { id: Number(req.params.id) } })
-  res.json({ ok: true })
+  try {
+    const existing = await prisma.product.findUnique({ where: { id: Number(req.params.id) } })
+    if (!existing) return res.status(404).json({ error: 'Không tìm thấy sản phẩm' })
+    await prisma.product.delete({ where: { id: Number(req.params.id) } })
+    // Only delete the Cloudinary image after the DB record is gone
+    if (existing.imagePublicId) {
+      cloudinary.uploader.destroy(existing.imagePublicId).catch(() => {})
+    }
+    res.json({ ok: true })
+  } catch (e: any) {
+    res.status(404).json({ error: 'Không tìm thấy sản phẩm' })
+  }
 })
 
 // --- Admin Brand CRUD ---
@@ -363,6 +415,7 @@ app.get('/api/public/stats', async (_req, res) => {
 
 // Multer / file-filter errors -> readable JSON instead of HTML 500
 app.use((err: any, _req: any, res: any, _next: any) => {
+  console.error('Express error middleware:', err?.stack || err?.message || err)
   res.status(400).json({ error: err?.message || 'Lỗi upload' })
 })
 
