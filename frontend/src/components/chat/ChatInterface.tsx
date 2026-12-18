@@ -8,6 +8,7 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  products?: any[];
 }
 
 interface ChatInterfaceProps {
@@ -56,9 +57,14 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
 
     try {
       const reply = await sendChatMessage(userMessage.content, buildHistory());
-      const botMessage: Message = { role: 'assistant', content: reply, timestamp: new Date() };
+      const botMessage: Message = { 
+        role: 'assistant', 
+        content: reply.message, 
+        products: reply.products, 
+        timestamp: new Date() 
+      };
       setMessages((prev) => [...prev, botMessage]);
-    } catch {
+    } catch (err) {
       const errMsg: Message = {
         role: 'assistant',
         content: 'Xin lỗi, không thể kết nối tới máy chủ AI. Vui lòng thử lại sau.',

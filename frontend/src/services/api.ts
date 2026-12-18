@@ -295,7 +295,7 @@ export async function fetchPublicStats(): Promise<{ totalProducts: number; total
   return res.json()
 }
 
-export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<string> {
+export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<{ message: string, products?: any[] }> {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), 30000)
 
@@ -308,7 +308,7 @@ export async function sendChatMessage(message: string, history: { role: string; 
     })
     if (!res.ok) throw new Error('AI chat request failed')
     const data = await res.json()
-    return data.message
+    return { message: data.message, products: data.products }
   } finally {
     clearTimeout(timeoutId)
   }

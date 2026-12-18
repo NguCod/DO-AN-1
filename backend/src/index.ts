@@ -189,7 +189,7 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
   }
   try {
     const response = await handleChatMessage(message, history, { budget: budget ? Number(budget) : undefined })
-    res.json({ message: response })
+    res.json(response)
   } catch (e: any) {
     res.status(500).json({ error: 'Lỗi khi xử lý yêu cầu AI' })
   }
