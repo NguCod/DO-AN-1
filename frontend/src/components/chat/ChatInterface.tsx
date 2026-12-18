@@ -1,20 +1,25 @@
 import { useState, useRef, useEffect } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { sendChatMessage } from '../../services/api';
-import { X, Send, Loader2 } from 'lucide-react';
+import type { ChatProduct } from '../../services/api';
+import { X, Send, Loader2, Maximize2, Minimize2 } from 'lucide-react';
 import { AceBadmintonSymbol } from '../common/Logo';
+import { formatVND } from '../../lib/design';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  products?: any[];
+  products?: ChatProduct[];
 }
 
 interface ChatInterfaceProps {
   onClose?: () => void;
   isOpen?: boolean;
 }
+
+type ChatMode = 'normal' | 'expanded' | 'fullscreen';
 
 const SUGGESTED_QUESTIONS = [
   'Tìm vợt cầu lông dưới 2 triệu',
@@ -23,26 +28,43 @@ const SUGGESTED_QUESTIONS = [
   'Có vợt nào phù hợp cho người mới không?',
 ];
 
+const MODE_CLASSES: Record<ChatMode, string> = {
+  normal: 'fixed bottom-6 right-6 z-50 w-full max-w-sm md:max-w-md lg:max-w-lg h-[600px] max-h-[80vh] rounded-2xl shadow-2xl shadow-clay-500/5',
+  expanded: 'fixed bottom-6 right-6 z-50 w-[95vw] md:w-[50vw] h-[85vh] md:h-[70vh] rounded-2xl shadow-2xl shadow-clay-500/5',
+  fullscreen: 'fixed inset-0 z-50 w-full h-full rounded-none',
+};
+
+const MODE_TOOLTIPS: Record<ChatMode, string> = {
+  normal: 'Mở rộng khung chat',
+  expanded: 'Toàn màn hình',
+  fullscreen: 'Thu nhỏ về chế độ trước',
+};
+
 export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
+  const [chatMode, setChatMode] = useState<ChatMode>('normal');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevMsgCount = useRef(0);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll when messages change
-  // Auto-scroll on new message
+  // Auto-scroll when messages change (also on mode change so the latest message stays visible)
   useEffect(() => {
     if (messages.length !== prevMsgCount.current) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       prevMsgCount.current = messages.length;
     }
-  }, [messages.length]);
+  }, [messages.length, chatMode]);
 
   const buildHistory = () =>
     messages.map((m) => ({ role: m.role, content: m.content }));
+
+  // Cycle: normal → expanded → fullscreen → normal. State (messages) is component-level,
+  // so switching modes never loses history or already-rendered product cards.
+  const cycleChatMode = () =>
+    setChatMode((m) => (m === 'normal' ? 'expanded' : m === 'expanded' ? 'fullscreen' : 'normal'));
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,11 +79,11 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
 
     try {
       const reply = await sendChatMessage(userMessage.content, buildHistory());
-      const botMessage: Message = { 
-        role: 'assistant', 
-        content: reply.message, 
-        products: reply.products, 
-        timestamp: new Date() 
+      const botMessage: Message = {
+        role: 'assistant',
+        content: reply.message,
+        products: reply.products,
+        timestamp: new Date(),
       };
       setMessages((prev) => [...prev, botMessage]);
     } catch (err) {
@@ -85,7 +107,7 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
   return (
     <div
       ref={chatContainerRef}
-      className="fixed bottom-6 right-6 z-50 w-full max-w-sm md:max-w-md lg:max-w-lg h-[600px] max-h-[80vh] flex flex-col bg-midnight-900 border border-zinc-800 rounded-2xl shadow-2xl shadow-clay-500/5 overflow-hidden animate-slide-up"
+      className={`flex flex-col bg-midnight-900 border border-zinc-800 overflow-hidden transition-all duration-300 ${MODE_CLASSES[chatMode]}`}
       role="dialog"
       aria-label="Trò chuyện AI tư vấn cầu lông"
     >
@@ -98,15 +120,25 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
             <p className="text-[11px] text-zinc-400">Chuyên gia tư vấn vợt cầu lông</p>
           </div>
         </div>
-        {onClose && (
+        <div className="flex items-center gap-3">
           <button
-            onClick={onClose}
+            onClick={cycleChatMode}
             className="w-9 h-9 rounded-xl bg-zinc-800/50 border border-zinc-700 text-zinc-400 hover:text-white hover:border-clay-500/50 hover:bg-zinc-800 transition-all duration-200 flex items-center justify-center"
-            aria-label="Đóng trò chuyện"
+            title={MODE_TOOLTIPS[chatMode]}
+            aria-label={MODE_TOOLTIPS[chatMode]}
           >
-            <X className="w-5 h-5" />
+            {chatMode === 'fullscreen' ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
           </button>
-        )}
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="w-9 h-9 rounded-xl bg-zinc-800/50 border border-zinc-700 text-zinc-400 hover:text-white hover:border-clay-500/50 hover:bg-zinc-800 transition-all duration-200 flex items-center justify-center"
+              aria-label="Đóng trò chuyện"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Messages */}
@@ -134,13 +166,43 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+              className={`w-full max-w-[85%] rounded-2xl px-4 py-3 ${
                 message.role === 'user'
                   ? 'bg-clay-500 text-white rounded-br-md'
                   : 'bg-zinc-800/80 text-white border border-zinc-700 rounded-bl-md'
               }`}
             >
               <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+
+              {/* Product cards — only when the backend returned validated products */}
+              {message.role === 'assistant' && message.products && message.products.length > 0 && (
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {message.products.map((p: ChatProduct) => (
+                    <Link
+                      key={p.id}
+                      to={`/product/${p.id}`}
+                      className="flex items-center gap-3 p-2 rounded-xl bg-zinc-900/70 border border-zinc-700 hover:border-clay-500/60 transition-all duration-200"
+                      aria-label={`Xem chi tiết ${p.name}`}
+                    >
+                      <img
+                        src={p.imageUrl || '/placeholder.svg'}
+                        onError={(e) => ((e.target as HTMLImageElement).src = '/placeholder.svg')}
+                        alt={p.name}
+                        className="w-12 h-12 rounded-lg object-cover bg-zinc-800 flex-shrink-0"
+                        loading="lazy"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[10px] uppercase tracking-wider text-clay-400 truncate">{p.brand}</p>
+                        <p className="text-xs text-zinc-200 leading-snug line-clamp-2">{p.name}</p>
+                        <p className="text-xs font-semibold text-clay-400">
+                          {p.priceVnd != null ? formatVND(p.priceVnd) : p.price}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
               <p className={`text-[10px] mt-1.5 ${message.role === 'user' ? 'text-clay-100/70' : 'text-zinc-500'}`}>
                 {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>

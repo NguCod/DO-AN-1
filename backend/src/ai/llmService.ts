@@ -232,11 +232,59 @@ interface ChatOptions {
   budget?: number // max budget in VND
 }
 
+// One grounded product card returned to the frontend (validated against the DB fetch above).
+export interface ChatProduct {
+  id: number
+  name: string
+  brand: string
+  price: string
+  priceVnd: number | null
+  imageUrl: string
+}
+
+export interface ChatResult {
+  message: string
+  products: ChatProduct[]
+}
+
+function toChatProduct(p: any): ChatProduct {
+  return {
+    id: p.id,
+    name: p.name,
+    brand: p.brand?.name || 'Chưa rõ hãng',
+    price: p.price || '',
+    priceVnd: p.priceVnd ?? null,
+    imageUrl: p.imageUrl || '',
+  }
+}
+
+// Pure JSON extractor for the Gemini recommendation contract:
+// {"message": "...", "recommendedIds": [id...]} (optionally fenced in ```json).
+// Returns null when the text is not valid JSON with the required fields,
+// so the caller falls back to the text-only answer. Only ids present in
+// `validIds` survive (AI can never invent ids), capped at 6.
+export function extractRecommendation(rawText: string, validIds: Set<number>): { message: string; ids: number[] } | null {
+  if (!rawText || !rawText.trim()) return null
+  const cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '')
+  const match = cleaned.match(/\{[\s\S]*\}/)
+  if (!match) return null
+  try {
+    const parsed = JSON.parse(match[0])
+    if (typeof parsed.message !== 'string' || !parsed.message.trim() || !Array.isArray(parsed.recommendedIds)) return null
+    return {
+      message: parsed.message.trim(),
+      ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 6),
+    }
+  } catch {
+    return null
+  }
+}
+
 export async function handleChatMessage(
   userMessage: string,
   history: { role: 'user' | 'assistant'; content: string }[] = [],
   options: ChatOptions = {}
-): Promise<string> {
+): Promise<ChatResult> {
   // Fetch products for context grounding
   // If budget provided, use priceVnd for efficient DB-level filtering
   let products: any[]
@@ -263,10 +311,10 @@ export async function handleChatMessage(
   }
 
   const productContext = products.map(p =>
-    `- ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
+    `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
   ).join('\n')
 
-  const fullSystemPrompt = `${SYSTEM_PROMPT}\n\nDanh sách sản phẩm tham khảo tại Ace Badminton:\n${productContext}`
+  const fullSystemPrompt = `${SYSTEM_PROMPT}\n\nDanh sách sản phẩm tham khảo tại Ace Badminton:\n${productContext}\n\nQUY TẮC ĐỀ XUẤT:\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách trên; tuyệt đối không tự bịa tên, giá hay id.\n2. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2]} — tối đa 6 id; nếu không có sản phẩm phù hợp thì recommendedIds: [].`
 
   // Try each verified model, and within each model try each API key.
   // Model is only switched on service-level errors (503, model not found).
@@ -275,7 +323,8 @@ export async function handleChatMessage(
   // No API keys configured → skip Gemini entirely and use rule-based fallback.
   if (apiKeys.length === 0) {
     console.warn('[Chat] No Gemini API keys configured (checked GEMINI_API_KEYS and GEMINI_API_KEY), using rule-based fallback')
-    return generateRuleBasedResponse(userMessage, products)
+    const fb = generateRuleBasedResponse(userMessage, products)
+    return { message: fb.message, products: fb.products }
   }
 
   // Full failover loop (model x key), extracted so it can be unit tested with mocks.
@@ -313,7 +362,11 @@ export async function handleChatMessage(
       try {
         const result = await withTimeout(chat.sendMessage(prompt), GEMINI_TIMEOUT_MS)
         const text = inspectGeminiResponse(result.response)
-        if (text && text.trim()) return { kind: 'success', text }
+        if (text && text.trim()) {
+          // Diagnostics only — never log API key values.
+          console.log(`[Chat] Gemini raw OK: model=${model}, finishReason=${result.response?.candidates?.[0]?.finishReason ?? 'n/a'}, textLen=${text.length}`)
+          return { kind: 'success', text }
+        }
         return { kind: 'empty' }
       } catch (e: any) {
         console.error(`[Chat] Gemini error (model: ${model}, key index: ${keyIndex}):`, {
@@ -328,15 +381,26 @@ export async function handleChatMessage(
   )
 
   if (outcome.response) {
-    console.log(`[Chat] Gemini responded successfully (model: ${outcome.lastModel}, key index: ${outcome.attempts - 1})`)
-    return outcome.response
+    const byId = new Map(products.map(p => [p.id, p]))
+    const validIds = new Set(products.map(p => p.id))
+    const rec = extractRecommendation(outcome.response, validIds)
+    if (rec) {
+      const recProducts = rec.ids.map(id => toChatProduct(byId.get(id)))
+      console.log(`[Chat] Gemini OK: model=${outcome.lastModel}, attempts=${outcome.attempts}, msgLen=${rec.message.length}, products=${recProducts.length}`)
+      return { message: rec.message, products: recProducts }
+    }
+    // Gemini answered but not in the JSON contract: keep the grounded raw text, no cards — never empty.
+    console.warn('[Chat] Gemini response ignored the JSON contract; returning text-only answer, products=0')
+    return { message: outcome.response, products: [] }
   }
 
-  // All models and keys exhausted → fallback
+  // All models and keys exhausted → fallback (still DB-grounded, never empty)
   console.warn('[Chat] All Gemini models and API keys failed or exhausted, using rule-based fallback. Last model:', outcome.lastModel, '| Last error type:', outcome.lastErrorType, '| Last error:', outcome.lastError?.message?.slice(0, 200))
 
   // Fallback AI Rule Engine (when no API key or all keys fail)
-  return generateRuleBasedResponse(userMessage, products)
+  const fb = generateRuleBasedResponse(userMessage, products)
+  console.log(`[Chat] Rule-based fallback: msgLen=${fb.message.length}, products=${fb.products.length}`)
+  return { message: fb.message, products: fb.products }
 }
 
 // Helper: parse price string to VND for budget filtering
@@ -357,33 +421,38 @@ function parsePriceToVND(priceStr: string): number {
   return Infinity
 }
 
-// Rule-based response generation for offline/fallback mode
-function generateRuleBasedResponse(query: string, products: any[]): string {
+// Rule-based response generation for offline/fallback mode.
+// Returns DB-grounded products that exactly match what the text lists.
+export function generateRuleBasedResponse(query: string, products: any[]): { message: string; products: ChatProduct[] } {
   const q = query.toLowerCase()
+  const line = (p: any) => `- **${p.name}** (${p.brand.name}) — ${p.price}`
 
   // Match attack / smash
   if (q.includes('tấn công') || q.includes('smash') || q.includes('mạnh')) {
-    const matched = products.filter(p => p.balance?.includes('Nặng đầu') || p.playstyle?.toLowerCase().includes('smash'))
-    const list = matched.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`)
-      .join('\n') || '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
-    return `Đề xuất vợt **tấn công / smash**:\n${list}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`
+    const top = products.filter(p => p.balance?.includes('Nặng đầu') || p.playstyle?.toLowerCase().includes('smash')).slice(0, 3)
+    const list = top.map(line).join('\n') || '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
+    return { message: `Đề xuất vợt **tấn công / smash**:\n${list}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`, products: top.map(toChatProduct) }
   }
 
   // Match budget / price
   if (q.includes('giá') || q.includes('rẻ') || q.includes('dưới 2 triệu') || q.includes('triệu')) {
-    const list = products.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n') || '- Chưa có sản phẩm phù hợp trong phạm vi này'
-    return `Các mẫu vợt phổ biến:\n${list}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`
+    const top = products.slice(0, 3)
+    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp trong phạm vi này'
+    return { message: `Các mẫu vợt phổ biến:\n${list}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`, products: top.map(toChatProduct) }
   }
 
   // Match beginner / defense
   if (q.includes('mới') || q.includes('phòng thủ') || q.includes('dễ đánh') || q.includes('nhẹ')) {
-    const list = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U'))
-      .slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n')
-      || '- Chưa có sản phẩm phù hợp cho người mới'
-    return `Dành cho người mới / lối đánh **phòng thủ**:\n${list}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`
+    const top = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U')).slice(0, 3)
+    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp cho người mới'
+    return { message: `Dành cho người mới / lối đánh **phòng thủ**:\n${list}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`, products: top.map(toChatProduct) }
   }
 
   // Generic fallback
-  const top3 = products.slice(0, 3).map(p => `- **${p.name}** (${p.brand.name}) — ${p.price}`).join('\n')
-  return `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${top3}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`
+  const top = products.slice(0, 3)
+  const list = top.map(line).join('\n')
+  return {
+    message: `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${list}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`,
+    products: top.map(toChatProduct),
+  }
 }

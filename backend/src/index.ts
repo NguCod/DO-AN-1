@@ -189,6 +189,10 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
   }
   try {
     const response = await handleChatMessage(message, history, { budget: budget ? Number(budget) : undefined })
+    // Never send an empty 200 body to the frontend.
+    if (!response || typeof response.message !== 'string' || !response.message.trim()) {
+      return res.json({ message: 'Xin lỗi, không thể tạo câu trả lời lần này. Bạn vui lòng thử lại nhé.', products: [] })
+    }
     res.json(response)
   } catch (e: any) {
     res.status(500).json({ error: 'Lỗi khi xử lý yêu cầu AI' })

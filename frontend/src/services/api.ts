@@ -295,7 +295,16 @@ export async function fetchPublicStats(): Promise<{ totalProducts: number; total
   return res.json()
 }
 
-export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<{ message: string, products?: any[] }> {
+export interface ChatProduct {
+  id: number;
+  name: string;
+  brand: string;
+  price: string;
+  priceVnd: number | null;
+  imageUrl: string;
+}
+
+export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<{ message: string, products: ChatProduct[] }> {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), 30000)
 
@@ -307,8 +316,17 @@ export async function sendChatMessage(message: string, history: { role: string; 
       signal: controller.signal,
     })
     if (!res.ok) throw new Error('AI chat request failed')
-    const data = await res.json()
-    return { message: data.message, products: data.products }
+    const data: any = await res.json()
+    // Tolerate both backend contract versions:
+    // new: { message, products } — old: bare string or { message: string }
+    if (typeof data === 'string') return { message: data, products: [] }
+    if (typeof data?.message !== 'string' || !data.message.trim()) {
+      throw new Error('AI chat response missing message')
+    }
+    return {
+      message: data.message,
+      products: Array.isArray(data.products) ? data.products.filter((p: any) => p && typeof p.id === 'number') : [],
+    }
   } finally {
     clearTimeout(timeoutId)
   }
