@@ -5,9 +5,28 @@ import path from 'path'
 
 const prisma = new PrismaClient()
 
-// Initialize Gemini client if key exists, otherwise fallback to mock
-const apiKey = process.env.GEMINI_API_KEY
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null
+// Initialize Gemini client with multi-key support (GEMINI_API_KEYS takes priority, fallback to GEMINI_API_KEY)
+function parseApiKeys(): string[] {
+  const keysEnv = process.env.GEMINI_API_KEYS
+  const singleKey = process.env.GEMINI_API_KEY
+  if (keysEnv && keysEnv.trim()) {
+    return keysEnv.split(',').map(k => k.trim()).filter(Boolean)
+  }
+  if (singleKey && singleKey.trim()) {
+    return [singleKey.trim()]
+  }
+  return []
+}
+
+const apiKeys = parseApiKeys()
+let currentKeyIndex = 0
+
+function getNextGenAI(): GoogleGenerativeAI | null {
+  if (apiKeys.length === 0) return null
+  const key = apiKeys[currentKeyIndex]
+  currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length
+  return new GoogleGenerativeAI(key)
+}
 
 // Load system prompt from file (allows Tú to update prompt without code changes)
 // In ts-node-dev, cwd = backend/, project root is one level up
@@ -18,6 +37,9 @@ try {
 } catch (e) {
   console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
 }
+
+// Model from env, fallback to gemini-1.5-flash
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-1.5-flash'
 
 interface ChatOptions {
   budget?: number // max budget in VND
@@ -59,10 +81,17 @@ export async function handleChatMessage(
 
   const fullSystemPrompt = `${SYSTEM_PROMPT}\n\nDanh sách sản phẩm tham khảo tại Ace Badminton:\n${productContext}`
 
-  if (genAI) {
+  // Try each API key (up to all keys) with failover on retryable errors
+  const maxAttempts = apiKeys.length > 0 ? apiKeys.length : 1
+  let lastError: any = null
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const genAI = getNextGenAI()
+    if (!genAI) break
+
     try {
       const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
+        model: GEMINI_MODEL,
         safetySettings: [
           { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
           { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
@@ -90,14 +119,41 @@ export async function handleChatMessage(
       const result = await chat.sendMessage(prompt)
       const response = result.response.text()
 
-      return response || 'Xin lỗi, tôi không thể xử lý câu hỏi lúc này.'
+      if (response && response.trim()) {
+        console.log(`[Chat] Gemini responded successfully (model: ${GEMINI_MODEL}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length})`)
+        return response
+      }
+      console.warn('[Chat] Gemini returned empty response')
+      lastError = new Error('Empty response from Gemini')
     } catch (e: any) {
-      console.error('Gemini Error:', e)
-      // Fall through to smart rule-based fallback if Gemini call fails
+      lastError = e
+      const status = e?.response?.status || e?.status || e?.code
+      const message = e?.message || String(e)
+      const isRetryable = status === 429 || status === 503 || status === 500 || message.includes('quota') || message.includes('rate limit') || message.includes('timeout')
+      
+      console.error(`[Chat] Gemini error (attempt ${attempt + 1}/${maxAttempts}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length}):`, {
+        status,
+        message: message.slice(0, 200),
+        isRetryable,
+      })
+
+      // Only rotate to next key on retryable errors; on non-retryable (400, 403), stop trying other keys
+      if (!isRetryable) {
+        console.warn('[Chat] Non-retryable error, stopping key rotation')
+        break
+      }
+      // Otherwise continue loop to try next key
     }
   }
 
-  // Fallback AI Rule Engine (when GEMINI_API_KEY is missing or fails)
+  // All keys exhausted or no keys configured → fallback
+  if (apiKeys.length === 0) {
+    console.warn('[Chat] No Gemini API keys configured (checked GEMINI_API_KEYS and GEMINI_API_KEY), using rule-based fallback')
+  } else {
+    console.warn('[Chat] All Gemini API keys failed or exhausted, using rule-based fallback. Last error:', lastError?.message?.slice(0, 200))
+  }
+
+  // Fallback AI Rule Engine (when no API key or all keys fail)
   return generateRuleBasedResponse(userMessage, products)
 }
 
