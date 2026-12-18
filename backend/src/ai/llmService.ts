@@ -19,14 +19,6 @@ function parseApiKeys(): string[] {
 }
 
 const apiKeys = parseApiKeys()
-let currentKeyIndex = 0
-
-function getNextGenAI(): GoogleGenerativeAI | null {
-  if (apiKeys.length === 0) return null
-  const key = apiKeys[currentKeyIndex]
-  currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length
-  return new GoogleGenerativeAI(key)
-}
 
 // Load system prompt from file (allows Tú to update prompt without code changes)
 // In ts-node-dev, cwd = backend/, project root is one level up
@@ -38,13 +30,26 @@ try {
   console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
 }
 
-// Model from env, fallback to gemini-4-hydrogen (stable, Nov 2026).
-// gemini-1.5-flash is shut down (404); gemini-2.5-flash is deprecated (routes to gemini-3.5-flash-lite).
-// Override via GEMINI_MODEL env var on Render if a different model is preferred.
-// GEMINI_MODELS allows a comma-separated list of verified models for failover.
-// Only switch model on service-level errors (503, model not found), never on bad request (400).
-const GEMINI_MODELS = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || 'gemini-4-hydrogen')
-  .split(',').map(m => m.trim()).filter(Boolean)
+// Model config (reviewed 2026-12-18).
+// History: .env.example previously used gemini-3.5-flash (before commit 67b3468).
+// That model is now deprecated and auto-routes to gemini-3.6-flash, so we default to
+// its live successors. gemini-4-hydrogen and gemini-1.5-flash are intentionally NOT used
+// (4.x default removed; 1.5-flash shut down).
+// Default order — fastest/most stable first for a low-latency product chatbot:
+//   1) gemini-3.5-flash-lite — GA since 2026-07-21, Google: "fastest, most cost-effective
+//      3.5 model for high-throughput execution" (low latency, high volume).
+//   2) gemini-3.6-flash — GA since 2026-07-21, GA successor of the deprecated 3.5 Flash,
+//      improved efficiency / less output verbosity (fits grounded RAG answers).
+// Override with GEMINI_MODELS (comma-separated) or single-model GEMINI_MODEL.
+// Only switch model on service-level errors (503/500/429, model_not_found), never on 400.
+const DEFAULT_GEMINI_MODELS = 'gemini-3.5-flash-lite,gemini-3.6-flash'
+
+export function resolveGeminiModels(): string[] {
+  const raw = process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODELS
+  return raw.split(',').map((m) => m.trim()).filter(Boolean)
+}
+
+const GEMINI_MODELS = resolveGeminiModels()
 
 // Timeout for a single Gemini generateContent call (ms)
 const GEMINI_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS || '30000')
@@ -54,6 +59,85 @@ const GEMINI_BACKOFF_MS = Number(process.env.GEMINI_BACKOFF_MS || '1000')
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms))
+}
+const sleepFn = sleep
+
+// Outcome of attempting one (model, key) combination.
+type AttemptResult =
+  | { kind: 'success'; text: string }
+  | { kind: 'empty' }
+  | { kind: 'error'; error: any }
+
+export interface FailoverOutcome {
+  response: string | null
+  lastErrorType: string
+  lastError: any
+  lastModel: string
+  attempts: number
+}
+
+// Exported for unit testing the full failover loop without a real Gemini client.
+// - Tries each model, and within each model each API key.
+// - 503/500/429: backoff, then retry next key (same model); if all keys exhausted, next model.
+// - empty/invalid response: retry next key (same model).
+// - 404 model_not_found: skip this model, try next model (do NOT stop the whole chatbot).
+// - 400 bad_request / 403 forbidden / other non-retryable: stop all retries and let caller fall back.
+export async function runGeminiFailover(
+  models: string[],
+  keyCount: number,
+  attemptKey: (model: string, keyIndex: number) => Promise<AttemptResult>,
+  opts: { backoffMs?: number; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<FailoverOutcome> {
+  const backoffMs = opts.backoffMs ?? 1000
+  const sleep = opts.sleep ?? sleepFn
+  let lastError: any = null
+  let lastErrorType = 'unknown'
+  let lastModel = ''
+  let attempts = 0
+
+  for (const model of models) {
+    lastModel = model
+    let stopAll = false
+    for (let ki = 0; ki < keyCount; ki++) {
+      attempts++
+      let r: AttemptResult
+      try {
+        r = await attemptKey(model, ki)
+      } catch (e: any) {
+        r = { kind: 'error', error: e }
+      }
+
+      if (r.kind === 'success') {
+        return { response: r.text, lastErrorType: 'success', lastError: null, lastModel: model, attempts }
+      }
+
+      if (r.kind === 'empty') {
+        lastError = new Error('Empty or invalid response from Gemini')
+        lastErrorType = 'empty_response'
+        continue // try next key on this model
+      }
+
+      const { errorType, isRetryable } = classifyGeminiError(r.error)
+      lastError = r.error
+      lastErrorType = errorType
+
+      if (errorType === 'server_error' || errorType === 'rate_limit') {
+        await sleep(backoffMs)
+      }
+
+      if (!isRetryable) {
+        if (errorType === 'model_not_found') {
+          break // skip this model, try the next one
+        }
+        stopAll = true
+        break // 400/403/unknown/network: nothing else will help
+      }
+      // retryable (timeout, rate_limit, server_error): continue to next key
+    }
+    if (stopAll) break
+  }
+
+  return { response: null, lastErrorType, lastError, lastModel, attempts }
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -187,103 +271,69 @@ export async function handleChatMessage(
   // Try each verified model, and within each model try each API key.
   // Model is only switched on service-level errors (503, model not found).
   // Bad request (400) stops everything — it means the prompt/model combo is wrong, not a key issue.
-  const maxAttempts = apiKeys.length > 0 ? apiKeys.length : 1
-  let lastError: any = null
-  let lastErrorType: string = 'unknown'
-  let lastModel = ''
 
-  for (const model of GEMINI_MODELS) {
-    lastModel = model
+  // No API keys configured → skip Gemini entirely and use rule-based fallback.
+  if (apiKeys.length === 0) {
+    console.warn('[Chat] No Gemini API keys configured (checked GEMINI_API_KEYS and GEMINI_API_KEY), using rule-based fallback')
+    return generateRuleBasedResponse(userMessage, products)
+  }
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const genAI = getNextGenAI()
-      if (!genAI) break
+  // Full failover loop (model x key), extracted so it can be unit tested with mocks.
+  const outcome = await runGeminiFailover(
+    GEMINI_MODELS,
+    apiKeys.length,
+    async (model, keyIndex) => {
+      const genAI = new GoogleGenerativeAI(apiKeys[keyIndex])
+      const geminiModel = genAI.getGenerativeModel({
+        model,
+        safetySettings: [
+          { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+          { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+          { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+          { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+        ],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 500,
+        }
+      })
+
+      const chatHistory = history.map(h => ({
+        role: h.role === 'user' ? 'user' : 'model',
+        parts: [{ text: h.content }]
+      }))
+
+      const chat = geminiModel.startChat({ history: chatHistory })
+
+      // Combine system prompt with user message for the first turn
+      const prompt = history.length === 0
+        ? `${fullSystemPrompt}\n\nKhách hàng hỏi: ${userMessage}`
+        : userMessage
 
       try {
-        const geminiModel = genAI.getGenerativeModel({
-          model,
-          safetySettings: [
-            { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-            { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-            { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-            { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-          ],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 500,
-          }
-        })
-
-        const chatHistory = history.map(h => ({
-          role: h.role === 'user' ? 'user' : 'model',
-          parts: [{ text: h.content }]
-        }))
-
-        const chat = geminiModel.startChat({ history: chatHistory })
-
-        // Combine system prompt with user message for the first turn
-        const prompt = history.length === 0
-          ? `${fullSystemPrompt}\n\nKhách hàng hỏi: ${userMessage}`
-          : userMessage
-
         const result = await withTimeout(chat.sendMessage(prompt), GEMINI_TIMEOUT_MS)
-
-        // Inspect response: candidates and finishReason before trusting text()
-        const response = inspectGeminiResponse(result.response)
-        if (response && response.trim()) {
-          console.log(`[Chat] Gemini responded successfully (model: ${model}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length})`)
-          return response
-        }
-
-        // Empty / invalid response: treat as retryable, try next key (same model)
-        console.warn(`[Chat] Gemini returned empty or invalid response (model: ${model}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length})`)
-        lastError = new Error('Empty or invalid response from Gemini')
-        lastErrorType = 'empty_response'
-        continue
+        const text = inspectGeminiResponse(result.response)
+        if (text && text.trim()) return { kind: 'success', text }
+        return { kind: 'empty' }
       } catch (e: any) {
-        lastError = e
-        const { errorType, isRetryable } = classifyGeminiError(e)
-        lastErrorType = errorType
-
-        const message = e?.message || String(e)
-        const status = e?.response?.status || e?.status
-
-        console.error(`[Chat] Gemini error (model: ${model}, attempt ${attempt + 1}/${maxAttempts}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length}):`, {
-          errorType: lastErrorType,
-          status,
-          message: message.slice(0, 200),
-          isRetryable,
+        console.error(`[Chat] Gemini error (model: ${model}, key index: ${keyIndex}):`, {
+          errorType: classifyGeminiError(e).errorType,
+          status: e?.response?.status || e?.status,
+          message: (e?.message || String(e)).slice(0, 200),
         })
-
-        // Backoff before retry on 503 (service unavailable)
-        if (errorType === 'server_error') {
-          await sleep(GEMINI_BACKOFF_MS)
-        }
-
-        // Non-retryable (400 bad request, 403 forbidden, 404 model not found) -> stop entirely.
-        // Do not rotate keys or models on a bad request — it is not a key problem.
-        if (!isRetryable) {
-          console.warn(`[Chat] Non-retryable error (type: ${lastErrorType}, status: ${status}, model: ${model}), stopping all retries`)
-          break
-        }
-        // Timeout, rate limit, server error (503/500): retry with next key (same model).
-        // If all keys for this model are exhausted, the outer loop tries the next model.
+        return { kind: 'error', error: e }
       }
-    }
+    },
+    { backoffMs: GEMINI_BACKOFF_MS, sleep },
+  )
 
-    // If we broke out of the inner loop due to a non-retryable error (400/403/404),
-    // stop trying other models too — it is not a key or service problem.
-    if (lastErrorType === 'bad_request' || lastErrorType === 'forbidden' || lastErrorType === 'model_not_found') {
-      break
-    }
+  if (outcome.response) {
+    console.log(`[Chat] Gemini responded successfully (model: ${outcome.lastModel}, key index: ${outcome.attempts - 1})`)
+    return outcome.response
   }
 
   // All models and keys exhausted → fallback
-  if (apiKeys.length === 0) {
-    console.warn('[Chat] No Gemini API keys configured (checked GEMINI_API_KEYS and GEMINI_API_KEY), using rule-based fallback')
-  } else {
-    console.warn('[Chat] All Gemini models and API keys failed or exhausted, using rule-based fallback. Last model:', lastModel, '| Last error type:', lastErrorType, '| Last error:', lastError?.message?.slice(0, 200))
-  }
+  console.warn('[Chat] All Gemini models and API keys failed or exhausted, using rule-based fallback. Last model:', outcome.lastModel, '| Last error type:', outcome.lastErrorType, '| Last error:', outcome.lastError?.message?.slice(0, 200))
 
   // Fallback AI Rule Engine (when no API key or all keys fail)
   return generateRuleBasedResponse(userMessage, products)
