@@ -56,6 +56,60 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   })
 }
 
+// Classify a Gemini/SDK error into a stable type + retryable flag.
+// Pure function (no Prisma, no Gemini client) so it can be unit tested.
+// Never logs or returns API key values — only error type and status code.
+export function classifyGeminiError(e: any): { errorType: string; isRetryable: boolean } {
+  // HTTP status codes only — never treat e?.code (e.g. ETIMEDOUT) as a status.
+  const status = e?.response?.status || e?.status
+  const message = (e?.message || String(e) || '').toLowerCase()
+  const name = (e?.name || '').toLowerCase()
+  const code = (e?.code || '').toLowerCase()
+
+  // Timeout variants (case-insensitive), including Node ETIMEDOUT and DOM AbortError.
+  if (
+    message.includes('timeout') ||
+    message.includes('timed out') ||
+    message.includes('etimedout') ||
+    code === 'etimedout' ||
+    message.includes('aborterror') ||
+    name === 'aborterror'
+  ) {
+    return { errorType: 'timeout', isRetryable: true }
+  }
+
+  // HTTP status codes take precedence — they are unambiguous.
+  if (status === 429 || message.includes('quota') || message.includes('rate limit')) {
+    return { errorType: 'rate_limit', isRetryable: true }
+  }
+  if (status === 403) {
+    return { errorType: 'forbidden', isRetryable: false }
+  }
+  if (status === 404) {
+    return { errorType: 'model_not_found', isRetryable: false }
+  }
+  if (status === 400) {
+    return { errorType: 'bad_request', isRetryable: false }
+  }
+  if (status === 503 || status === 500) {
+    return { errorType: 'server_error', isRetryable: true }
+  }
+
+  // Network errors: no HTTP status, but has a known network error code/message.
+  const networkCodes = ['econnrefused', 'econnreset', 'enetunreachable', 'enotfound', 'ehostunreach']
+  if (!status && (networkCodes.includes(code) || message.includes('econnrefused') || message.includes('econnreset') || message.includes('enotfound'))) {
+    return { errorType: 'network_error', isRetryable: false }
+  }
+
+  // No status and not a recognized network/timeout error → unknown.
+  if (!status) {
+    return { errorType: 'unknown', isRetryable: false }
+  }
+
+  // Has an unrecognized HTTP status → unknown.
+  return { errorType: 'unknown', isRetryable: false }
+}
+
 interface ChatOptions {
   budget?: number // max budget in VND
 }
@@ -144,34 +198,11 @@ export async function handleChatMessage(
       lastErrorType = 'empty_response'
     } catch (e: any) {
       lastError = e
-      const status = e?.response?.status || e?.status || e?.code
+      const { errorType, isRetryable } = classifyGeminiError(e)
+      lastErrorType = errorType
+
       const message = e?.message || String(e)
-      const isTimeout = message.includes('timeout') || message.includes('Timed out')
-      const isRateLimit = status === 429 || message.includes('quota') || message.includes('rate limit')
-      const isForbidden = status === 403
-      const isModelNotFound = status === 404
-      const isBadRequest = status === 400
-      const isNetworkError = !status && !isTimeout
-
-      // Phân loại lỗi rõ ràng để log, không ghi API key (chỉ log key index)
-      if (isTimeout) {
-        lastErrorType = 'timeout'
-      } else if (isRateLimit) {
-        lastErrorType = 'rate_limit'
-      } else if (isForbidden) {
-        lastErrorType = 'forbidden'
-      } else if (isModelNotFound) {
-        lastErrorType = 'model_not_found'
-      } else if (isBadRequest) {
-        lastErrorType = 'bad_request'
-      } else if (isNetworkError) {
-        lastErrorType = 'network_error'
-      } else {
-        lastErrorType = 'unknown'
-      }
-
-      // Retryable: timeout, rate limit (429), server errors (5xx). Not retryable: 400, 403, 404.
-      const isRetryable = isTimeout || isRateLimit || status === 503 || status === 500
+      const status = e?.response?.status || e?.status || e?.code
 
       console.error(`[Chat] Gemini error (attempt ${attempt + 1}/${maxAttempts}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length}, model: ${GEMINI_MODEL}):`, {
         errorType: lastErrorType,
