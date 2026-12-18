@@ -38,9 +38,23 @@ try {
   console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
 }
 
-// Model from env, fallback to gemini-1.5-flash (stable, widely available)
-// Note: gemini-3.5-flash-lite and gemini-2.5-flash may not be available in all regions/tiers
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-1.5-flash'
+// Model from env, fallback to gemini-4-hydrogen (stable, Nov 2026).
+// gemini-1.5-flash is shut down (404); gemini-2.5-flash is deprecated (routes to gemini-3.5-flash-lite).
+// Override via GEMINI_MODEL env var on Render if a different model is preferred.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen'
+
+// Timeout for a single Gemini generateContent call (ms)
+const GEMINI_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS || '30000')
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | null = null
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Gemini request timed out after ${ms}ms`)), ms)
+  })
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timer) clearTimeout(timer)
+  })
+}
 
 interface ChatOptions {
   budget?: number // max budget in VND
@@ -117,7 +131,7 @@ export async function handleChatMessage(
         ? `${fullSystemPrompt}\n\nKhách hàng hỏi: ${userMessage}`
         : userMessage
 
-      const result = await chat.sendMessage(prompt)
+      const result = await withTimeout(chat.sendMessage(prompt), GEMINI_TIMEOUT_MS)
       const response = result.response.text()
 
       if (response && response.trim()) {

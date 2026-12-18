@@ -109,13 +109,13 @@ const upload = multer({
   },
 })
 
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173'
+const FRONTEND_URLS = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(u => u.trim()).filter(Boolean)
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || origin === FRONTEND_URL) {
-      callback(null, origin || FRONTEND_URL)
+    if (!origin || FRONTEND_URLS.includes(origin)) {
+      callback(null, origin || FRONTEND_URLS[0] || '*')
     } else {
-      console.warn('[CORS] Rejected origin:', origin, '| allowed:', FRONTEND_URL)
+      console.warn('[CORS] Rejected origin:', origin, '| allowed:', FRONTEND_URLS)
       callback(new Error('Not allowed by CORS'))
     }
   },
