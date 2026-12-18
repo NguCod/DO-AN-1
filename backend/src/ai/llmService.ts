@@ -99,6 +99,7 @@ export async function handleChatMessage(
   // Try each API key (up to all keys) with failover on retryable errors
   const maxAttempts = apiKeys.length > 0 ? apiKeys.length : 1
   let lastError: any = null
+  let lastErrorType: string = 'unknown'
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const genAI = getNextGenAI()
@@ -140,29 +141,52 @@ export async function handleChatMessage(
       }
       console.warn('[Chat] Gemini returned empty response')
       lastError = new Error('Empty response from Gemini')
+      lastErrorType = 'empty_response'
     } catch (e: any) {
       lastError = e
       const status = e?.response?.status || e?.status || e?.code
       const message = e?.message || String(e)
-      // 404 = model not found (non-retryable, don't rotate keys)
-      // 400 = bad request, 403 = auth/quota (non-retryable)
-      // 429 = rate limit, 503/500 = server errors, timeout = retryable
-      const isRetryable = status === 429 || status === 503 || status === 500 || message.includes('quota') || message.includes('rate limit') || message.includes('timeout')
+      const isTimeout = message.includes('timeout') || message.includes('Timed out')
+      const isRateLimit = status === 429 || message.includes('quota') || message.includes('rate limit')
+      const isForbidden = status === 403
       const isModelNotFound = status === 404
-      
+      const isBadRequest = status === 400
+      const isNetworkError = !status && !isTimeout
+
+      // Phân loại lỗi rõ ràng để log, không ghi API key (chỉ log key index)
+      if (isTimeout) {
+        lastErrorType = 'timeout'
+      } else if (isRateLimit) {
+        lastErrorType = 'rate_limit'
+      } else if (isForbidden) {
+        lastErrorType = 'forbidden'
+      } else if (isModelNotFound) {
+        lastErrorType = 'model_not_found'
+      } else if (isBadRequest) {
+        lastErrorType = 'bad_request'
+      } else if (isNetworkError) {
+        lastErrorType = 'network_error'
+      } else {
+        lastErrorType = 'unknown'
+      }
+
+      // Retryable: timeout, rate limit (429), server errors (5xx). Not retryable: 400, 403, 404.
+      const isRetryable = isTimeout || isRateLimit || status === 503 || status === 500
+
       console.error(`[Chat] Gemini error (attempt ${attempt + 1}/${maxAttempts}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length}, model: ${GEMINI_MODEL}):`, {
+        errorType: lastErrorType,
         status,
         message: message.slice(0, 200),
         isRetryable,
-        isModelNotFound,
       })
 
-      // Non-retryable: 400, 403, 404 (model not found) - stop trying other keys
-      if (!isRetryable || isModelNotFound) {
-        console.warn('[Chat] Non-retryable error (status:', status, '), stopping key rotation')
+      // Lỗi không retryable (400, 403, 404 model not found) -> dừng rotation, không thử key khác
+      // Timeout và rate limit là retryable -> tiếp tục thử key tiếp theo
+      if (!isRetryable) {
+        console.warn(`[Chat] Non-retryable error (type: ${lastErrorType}, status: ${status}), stopping key rotation`)
         break
       }
-      // Otherwise continue loop to try next key
+      // Ngược lại: tiếp tục vòng lặp để thử API key tiếp theo
     }
   }
 
@@ -170,7 +194,7 @@ export async function handleChatMessage(
   if (apiKeys.length === 0) {
     console.warn('[Chat] No Gemini API keys configured (checked GEMINI_API_KEYS and GEMINI_API_KEY), using rule-based fallback')
   } else {
-    console.warn('[Chat] All Gemini API keys failed or exhausted, using rule-based fallback. Last error:', lastError?.message?.slice(0, 200))
+    console.warn('[Chat] All Gemini API keys failed or exhausted, using rule-based fallback. Last error type:', lastErrorType, '| Last error:', lastError?.message?.slice(0, 200))
   }
 
   // Fallback AI Rule Engine (when no API key or all keys fail)
