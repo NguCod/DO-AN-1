@@ -32,6 +32,7 @@ function parsePrice(priceStr: string): number {
 }
 
 const app = express()
+app.set('trust proxy', 1) // Render uses a single proxy layer
 const prisma = new PrismaClient()
 const PORT = Number(process.env.PORT) || 3000
 const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me-' + Date.now()
@@ -114,6 +115,7 @@ app.use(cors({
     if (!origin || origin === FRONTEND_URL) {
       callback(null, origin || FRONTEND_URL)
     } else {
+      console.warn('[CORS] Rejected origin:', origin, '| allowed:', FRONTEND_URL)
       callback(new Error('Not allowed by CORS'))
     }
   },

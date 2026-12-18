@@ -38,7 +38,8 @@ try {
   console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
 }
 
-// Model from env, fallback to gemini-1.5-flash
+// Model from env, fallback to gemini-1.5-flash (stable, widely available)
+// Note: gemini-3.5-flash-lite and gemini-2.5-flash may not be available in all regions/tiers
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-1.5-flash'
 
 interface ChatOptions {
@@ -129,17 +130,22 @@ export async function handleChatMessage(
       lastError = e
       const status = e?.response?.status || e?.status || e?.code
       const message = e?.message || String(e)
+      // 404 = model not found (non-retryable, don't rotate keys)
+      // 400 = bad request, 403 = auth/quota (non-retryable)
+      // 429 = rate limit, 503/500 = server errors, timeout = retryable
       const isRetryable = status === 429 || status === 503 || status === 500 || message.includes('quota') || message.includes('rate limit') || message.includes('timeout')
+      const isModelNotFound = status === 404
       
-      console.error(`[Chat] Gemini error (attempt ${attempt + 1}/${maxAttempts}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length}):`, {
+      console.error(`[Chat] Gemini error (attempt ${attempt + 1}/${maxAttempts}, key index: ${(currentKeyIndex - 1 + apiKeys.length) % apiKeys.length}, model: ${GEMINI_MODEL}):`, {
         status,
         message: message.slice(0, 200),
         isRetryable,
+        isModelNotFound,
       })
 
-      // Only rotate to next key on retryable errors; on non-retryable (400, 403), stop trying other keys
-      if (!isRetryable) {
-        console.warn('[Chat] Non-retryable error, stopping key rotation')
+      // Non-retryable: 400, 403, 404 (model not found) - stop trying other keys
+      if (!isRetryable || isModelNotFound) {
+        console.warn('[Chat] Non-retryable error (status:', status, '), stopping key rotation')
         break
       }
       // Otherwise continue loop to try next key
