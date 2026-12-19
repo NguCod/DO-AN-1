@@ -1,41 +1,47 @@
-# Báo cáo kiểm thử — Badminton AI Shop
+# Báo cáo kiểm thử — Badminton AI Shop (Ace Badminton Shop)
 
-**Ngày:** 2026-11-29  
+**Ngày cập nhật:** 2026-12-19 (baseline kiểm thử: 2026-11-29)  
 **Kiểm thử viên:** Ngô Hữu Quốc (Senior Software Engineer)  
-**Dự án:** Website bán dụng cụ cầu lông tích hợp AI Chatbot  
-**Công nghệ:** React 19 + TypeScript + Vite / Express + Prisma + SQLite
+**Dự án:** Website bán dụng cụ cầu lông tích hợp AI Chatbot (`DO-AN-1`)  
+**Kho mã nguồn:** `https://github.com/NguCod/DO-AN-1.git`  
+**Mục tiêu deploy:** `https://ace-badminton-shop.vercel.app/` *(chưa xác minh trực tiếp qua trình duyệt/crawler)*  
+**Công nghệ:** React 19 + TypeScript + Vite / Express + Prisma 5.10 + SQLite (cần chuyển PostgreSQL + pooling khi prod; có `@neon/config`, `@neon/env` ở root)
 
 ---
 
-## 1. Tổng quan kiến trúc
+## 1. Tổng quan kiến trúc & cập nhật audit (19/12/2026)
 
-| Thành phần | Công nghệ | Trạng thái |
+| Thành phần | Công nghệ / Ghi nhận mới | Trạng thái |
 |---|---|---|
-| Frontend | React 19 + TypeScript + Vite + Tailwind CSS + Zustand | ✅ Build thành công |
-| Backend | Express + TypeScript + Prisma ORM + SQLite | ✅ Biên dịch thành công |
-| CSDL | SQLite (Prisma) — 193 vợt Yonex, 3 thương hiệu | ✅ Data đã seed |
-| AI Chatbot | Gemini API + fallback rule-based engine | ⚠️ Gemini model outdated, fallback hoạt động |
-| Xác thực | JWT (24h) cho khách hàng & admin | ✅ Đã cứng hóa bảo mật |
-| Git | Branch `main` đồng bộ với `origin/main` | ✅ Không có thay đổi chưa commit |
+| Frontend | React 19 + TypeScript + Vite + Tailwind CSS + Zustand (~340 KB tổng bundle) | Build thành công |
+| Backend | Express + TypeScript + Prisma 5.10 (single-file `index.ts` ~434 dòng, startup <100ms) | Biên dịch thành công |
+| CSDL & Migration | SQLite + Prisma schema & `migrations/20261117083756_init/`; cần `postgresql` + pooling cho prod | Cần đối chiếu |
+| Tài liệu & Audit | `PROJECT-AUDIT/` (11 báo cáo + `FRONTEND-REBUILD`); `docs/ARCHITECTURE.md` & `DATA_FLOW.md` ghi sai FastAPI/Python | Lệch tài liệu |
+| AI Chatbot | Gemini API + fallback rule-based (`gemini-1.5-flash` / `gemini-1.5-flash-latest` trả 404) | Fallback hoạt động |
+| Xác thực | JWT (24h) + bcrypt; CORS hiện mở wildcard (`*`), `multer` thiếu whitelist đuôi file | Cần siết bảo mật |
+| Git / Cleanup | Untracked 151 -> 107 (-44), dung lượng 21.05 MB -> ~18.6 MB; chờ duyệt R1–R8 | Chờ commit/push |
+| Deploy Vercel | `https://ace-badminton-shop.vercel.app/` | Chưa xác minh live |
 
 ---
 
-## 2. Lệnh kiểm thử đã thực hiện
+## 2. Lệnh kiểm thử & đối chiếu trước/sau dọn dẹp
 
-| Lệnh | Kết quả |
-|---|---|
-| `npm run build` (frontend) | ✅ 0 lỗi, bundle ~100KB |
-| `npx tsc --noEmit` (backend) | ✅ 0 lỗi |
-| Integration tests (12 cases) qua HTTP | ✅ **12/12 PASS** |
-| ESLint trên `frontend/src/` | Giảm từ 59 → 44 vấn đề |
+| Lệnh / Chỉ số | Trước dọn dẹp | Sau dọn dẹp / Hiện tại | Ghi chú |
+|---|---|---|---|
+| `npm run build` (frontend) | Clean | Clean (~340 KB tổng) | Baseline 2026-11-29 |
+| `npx tsc --noEmit` (backend) | Clean | Clean | Baseline 2026-11-29 |
+| Test pass rate | 28/28 | 28/28 | Cần rà lại số đếm 12 vs 19 dòng log |
+| Untracked files | 151 | 107 (-44) | Theo `TEST-AND-VERIFICATION-REPORT.md` |
+| Repo size (excl. `.git`, `node_modules`, `dist`) | 21.05 MB | ~18.6 MB (-2.45 MB) | Theo `TEST-AND-VERIFICATION-REPORT.md` |
+| ESLint (`frontend/src/`) | 59 vấn đề | 44 vấn đề (non-blocking) | `any`, hook deps |
 
 ---
 
-## 3. Bộ kiểm thử tích hợp (Integration Tests) — 12/12 PASS
+## 3. Bộ kiểm thử tích hợp (Integration Tests)
 
-Chạy trực tiếp lên backend đang chạy tại `http://localhost:3000`.
+Chạy trực tiếp lên backend tại `http://localhost:3000` (baseline 2026-11-29):
 
-```
+```text
 PASS | Products list (193)           | 193 sản phẩm được trả về
 PASS | Product detail /1              | Astrox 100ZZ Kurenai
 PASS | Brand filter Yonex             | 66 sản phẩm
@@ -55,11 +61,6 @@ PASS | Get cart                       | Cart ID = 11
 PASS | Place order                    | orderId=6, đơn hàng tạo thành công
 PASS | Order history                  | 1 đơn hàng hiển thị
 PASS | Chat responds                  | Phản hồi AI dài 266 ký tự
-```
-
-**Tất cả 12 test case đều đạt.**
-
----
 
 ## 4. Kiểm thử xác thực và ủy quyền
 
@@ -161,15 +162,9 @@ PASS | Chat responds                  | Phản hồi AI dài 266 ký tự
 
 ### 7.1. Chi tiết bcrypt migration
 
-```
 Existing plaintext user "test@test.com": "password" (raw)
-→ After fix: bcrypt.hash("password", 10) = $2b$10$BlfzInhxzutIDX1AElDwyeflwcRlFR/9K0cKm8N3IrZlV7foD1.T6
-→ comparePassword() fallback: pwd === hash (plaintext comparison) nếu bcrypt.compare throw
-```
-
-Migration đã áp dụng thành công — user `test@test.com` vẫn đăng nhập được với mật khẩu cũ.
-
----
+-> After fix: bcrypt.hash("password", 10) = $2b$10$BlfzInhxzutIDX1AElDwyeflwcRlFR/9K0cKm8N3IrZlV7foD1.T6
+-> comparePassword() fallback: cần gỡ plaintext fallback sau khi xác nhận toàn bộ user đã hash.
 
 ## 8. Kiểm thử Frontend Build & Typescript
 
@@ -196,6 +191,8 @@ Errors đã fix:
 - `Products.tsx`: duplicate eslint-disable comments → removed
 - `CartContext.tsx`: missing `loadCart` dependency → fixed
 
+Debt ghi nhận: trùng price parser ở 3 nơi (index.ts:13, api.ts:18, CartContext.tsx:26), hàm chết (buildProductPayload, buildWhere), backend đơn file 434 dòng, thiếu Vitest/Jest.
+
 Errors còn lại (pre-existing, không ảnh hưởng functionality):
 - `react-refresh/only-export-components` (UserContext, CartContext) — export hook bên cạnh component
 - `set-state-in-effect` (CartContext) — setState trong useEffect callback
@@ -221,20 +218,53 @@ Errors còn lại (pre-existing, không ảnh hưởng functionality):
 ---
 
 ## 10. Vấn đề tồn dư (chưa sửa)
+A. [High] GEMINI_API_KEY có trong git history
+- Nguồn / Lý do: Cần rotate key + cân nhắc BFG/filter-repo
+- Owner khuyến nghị: DevOps / Leader
 
-| # | Mức độ | Mô tả | Lý do chưa sửa | Owner khuyến nghị |
-|---|---|---|---|---|
-| A | 🟠 High | GEMINI_API_KEY có trong git history | Cần force-push để xóa — rủi ro phá lịch sử | DevOps/Leader |
-| B | 🟠 Medium | Model ID Gemini `gemini-1.5-flash-latest` 404 | Cần cập nhật model name đúng từ Google AI docs | AI Owner |
-| C | 🟡 Medium | Không có rate limiting trên auth endpoints | Cần middleware `express-rate-limit` — thêm dependency | Backend Owner |
-| D | 🟡 Medium | `priceVnd` column NULL trong hầu hết sản phẩm | Seed script chưa populate column này | Backend/Data Owner |
-| E | 🟢 Low | Admin form tạo/sửa không auto-compute `priceVnd` | Cùng nguyên nhân với D | Backend Owner |
-| F | 🟢 Low | Checkout không lưu shipping address vào đơn hàng | Backend endpoint không nhận field `address` | Backend Owner |
-| G | 🟢 Low | Không có automated test suite (vitest/pytest) | Chưa config framework | QA Owner |
-| H | 🟢 Low | Logo SVG path không resolution-independent | Ảnh SVG public/logo.svg | Frontend Owner |
+B. [Medium] Model ID Gemini gemini-1.5-flash / gemini-1.5-flash-latest trả 404
+- Nguồn / Lý do: llmService.ts / Google AI API cần cập nhật model name hiện hành
+- Owner khuyến nghị: AI Owner
 
----
+C. [Medium] Rate limiting & CORS wildcard trên API
+- Nguồn / Lý do: index.ts:72 mở mọi origin; cần đối soát rate limit auth & siết origin prod
+- Owner khuyến nghị: Backend Owner
 
+D. [Medium] priceVnd column NULL ở đa số sản phẩm
+- Nguồn / Lý do: Seed script chưa populate; ảnh hưởng lọc ngân sách AI
+- Owner khuyến nghị: Backend / Data
+
+E. [Low] Admin form tạo/sửa không auto-compute priceVnd
+- Nguồn / Lý do: Cùng nguyên nhân với D
+- Owner khuyến nghị: Backend Owner
+
+F. [Low] Checkout không lưu shipping address
+- Nguồn / Lý do: Backend chưa nhận field address
+- Owner khuyến nghị: Backend Owner
+
+G. [Low] Thiếu automated test suite (Vitest/Jest) & chưa có npm audit
+- Nguồn / Lý do: Chưa cấu hình runner cố định & CI audit
+- Owner khuyến nghị: QA Owner
+
+H. [Low] Logo SVG chưa tối ưu độ phân giải
+- Nguồn / Lý do: public/logo.svg
+- Owner khuyến nghị: Frontend Owner
+
+I. [High] Rủi ro deploy Vercel (Root Directory, SPA rewrite, env VITE_* & CORS)
+- Nguồn / Lý do: Repo tách frontend/ & backend/, chưa xác minh live
+- Owner khuyến nghị: DevOps / Frontend
+
+J. [Medium] Lưu file uploads/ cục bộ, thiếu whitelist multer & script admin/test
+- Nguồn / Lý do: Nguy cơ mất file trên serverless/restart, upload thiếu chặn đuôi file, thư mục rỗng backend/ClaudeWorkspaceDO/
+- Owner khuyến nghị: Backend Owner
+
+K. [Medium] Lệch nguồn dữ liệu & tài liệu (all_products.json, Prisma/SQLite vs PostgreSQL, docs FastAPI)
+- Nguồn / Lý do: Cần đồng bộ schema prod, seed và sửa tài liệu ARCHITECTURE.md/DATA_FLOW.md
+- Owner khuyến nghị: Backend / Data
+
+L. [Low] Các mục chờ duyệt commit/cleanup (R1-R8) & lỗi ghi nhận trong FILE-CLEANUP-REPORT.md
+- Nguồn / Lý do: 10 xóa staged, 2 sửa unstaged, 12 untracked; FILE-CLEANUP-REPORT.md ghi sai trạng thái graphify-out/
+- Owner khuyến nghị: DevOps / Leader
 ## 11a. Điểm khởi động hệ thống
 
 ```
@@ -247,6 +277,13 @@ Demo accounts:
 ```
 
 ---
+## 11a. Điểm khởi động hệ thống
+Backend port : 3000  -> http://localhost:3000/api/*
+Frontend port: 5173  -> http://localhost:5173
+
+Demo accounts (chỉ dùng cho môi trường dev/test):
+  Customer : test@test.com / password
+  Admin    : admin / ace2024
 ## 11b. Kiểm thử giao diện người dùng (UI Manual Test)
 
 - **Người thực hiện:** Ngô Hữu Quốc
@@ -265,3 +302,6 @@ Demo accounts:
 - **Cảnh báo**: 2 issue bảo mật cần hành động ngoài scope code (rotate key, update model name)
 - **Build status**: Cả frontend và backend compile/build thành công
 - **Git sync**: Local `main` trùng với `origin/main` — chưa push commit nào
+- **trạng thái thực tế (19/12/2026): Chưa sẵn sàng production do còn các rủi ro ở mục A–L (đặc biệt A, B, C, I, J, K) và repo đang có thay đổi chờ duyệt (R1–R8).
+- **Hành động ưu tiên: (1) Sửa câu ghi nhầm graphify-out/ trong FILE-CLEANUP-REPORT.md và quyết định R1–R8; (2) Siết CORS/multer, cấu hình PostgreSQL + pooling cho prod; (3) Cập nhật model Gemini và xác minh live https://ace-badminton-shop.vercel.app/.
+
