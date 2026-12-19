@@ -2,6 +2,9 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/ge
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 import path from 'path'
+import { parseBudget } from '../utils/budgetParser'
+import { filterProductsByBudget } from '../utils/productBudgetFilter'
+import { resolveBudget } from '../utils/budgetResolver'
 
 const prisma = new PrismaClient()
 
@@ -22,12 +25,12 @@ const apiKeys = parseApiKeys()
 
 // Load system prompt from file (allows Tú to update prompt without code changes)
 // In ts-node-dev, cwd = backend/, project root is one level up
-const SYSTEM_PROMPT_PATH = path.join(process.cwd(), '..', 'prompts', 'system_prompt_v1.md')
+const SYSTEM_PROMPT_PATH = path.join(process.cwd(), '..', 'prompts', 'system_prompt_v2.md')
 let SYSTEM_PROMPT = `Bạn là Chuyên gia Tư vấn Cầu lông của Ace Badminton Shop.`
 try {
   SYSTEM_PROMPT = fs.readFileSync(SYSTEM_PROMPT_PATH, 'utf-8')
 } catch (e) {
-  console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
+  console.warn('Could not load system_prompt_v2.md, using fallback prompt:', e)
 }
 
 // Model config (reviewed 2026-12-18).
@@ -262,7 +265,7 @@ function toChatProduct(p: any): ChatProduct {
 // {"message": "...", "recommendedIds": [id...]} (optionally fenced in ```json).
 // Returns null when the text is not valid JSON with the required fields,
 // so the caller falls back to the text-only answer. Only ids present in
-// `validIds` survive (AI can never invent ids), capped at 6.
+// `validIds` survive (AI can never invent ids), capped at 3.
 export function extractRecommendation(rawText: string, validIds: Set<number>): { message: string; ids: number[] } | null {
   if (!rawText || !rawText.trim()) return null
   const cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '')
@@ -273,7 +276,7 @@ export function extractRecommendation(rawText: string, validIds: Set<number>): {
     if (typeof parsed.message !== 'string' || !parsed.message.trim() || !Array.isArray(parsed.recommendedIds)) return null
     return {
       message: parsed.message.trim(),
-      ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 6),
+     ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 3),
     }
   } catch {
     return null
@@ -285,36 +288,90 @@ export async function handleChatMessage(
   history: { role: 'user' | 'assistant'; content: string }[] = [],
   options: ChatOptions = {}
 ): Promise<ChatResult> {
-  // Fetch products for context grounding
-  // If budget provided, use priceVnd for efficient DB-level filtering
-  let products: any[]
-  if (options.budget && options.budget > 0) {
-    products = await prisma.product.findMany({
-      where: { priceVnd: { lte: options.budget } },
-      take: 20,
-      include: { brand: true },
-      orderBy: { priceVnd: 'asc' },
-    })
-    // If too few after filtering, fall back to broader search
-    if (products.length < 3) {
-      console.warn(`Only ${products.length} products under budget ${options.budget}, falling back to broader search`)
-      products = await prisma.product.findMany({
-        take: 20,
-        include: { brand: true },
-      })
+
+  const budgetConstraint = resolveBudget(
+  userMessage,
+  history,
+  options.budget
+)
+
+
+
+let products: any[]
+let productsWithPriceWarning: any[] = []
+
+if (budgetConstraint) {
+  // Fetch products and filter using the tested budget utility.
+  const allProducts = await prisma.product.findMany({
+    include: { brand: true },
+  })
+
+  const filterResult = filterProductsByBudget(
+    allProducts,
+    budgetConstraint
+  )
+
+  products = filterResult.products.slice(0, 20)
+
+  productsWithPriceWarning = filterResult.productsWithPriceWarning
+    .filter(product => products.some(p => p.id === product.id))
+
+  console.log(
+    `[Chat] Budget filter: mode=${budgetConstraint.mode}, ` +
+    `max=${budgetConstraint.maxBudgetVnd}, matched=${products.length}, ` +
+    `warnings=${productsWithPriceWarning.length}`
+  )
+} else {
+  products = await prisma.product.findMany({
+    take: 20,
+    include: { brand: true },
+  })
+}
+
+
+
+
+
+  // Stop recommendation when no product matches the requested budget.
+  if (budgetConstraint && products.length === 0) {
+    return {
+      message: `Hiện tại cửa hàng chưa tìm thấy sản phẩm có giá phù hợp với ngân sách ${budgetConstraint.amountVnd.toLocaleString('vi-VN')} VND. Bạn có thể tăng ngân sách hoặc cho mình biết mức giá linh hoạt hơn nhé.`,
+      products: [],
     }
-  } else {
-    products = await prisma.product.findMany({
-      take: 20,
-      include: { brand: true },
-    })
   }
 
   const productContext = products.map(p =>
     `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
   ).join('\n')
 
-  const fullSystemPrompt = `${SYSTEM_PROMPT}\n\nDanh sách sản phẩm tham khảo tại Ace Badminton:\n${productContext}\n\nQUY TẮC ĐỀ XUẤT:\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách trên; tuyệt đối không tự bịa tên, giá hay id.\n2. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2]} — tối đa 6 id; nếu không có sản phẩm phù hợp thì recommendedIds: [].`
+
+
+const budgetInstruction = budgetConstraint
+  ? [
+      budgetConstraint.mode === 'hard'
+        ? `NGÂN SÁCH CỨNG: ${budgetConstraint.amountVnd.toLocaleString('vi-VN')} VND. Chỉ đề xuất sản phẩm có giá thấp nhất không vượt ngân sách.`
+        : `NGÂN SÁCH LINH HOẠT: khách tham khảo ${budgetConstraint.amountVnd.toLocaleString('vi-VN')} VND, chấp nhận khoảng ${budgetConstraint.minBudgetVnd.toLocaleString('vi-VN')}–${budgetConstraint.maxBudgetVnd.toLocaleString('vi-VN')} VND.`,
+
+      productsWithPriceWarning.length > 0
+        ? `CÁC SẢN PHẨM CẦN CẢNH BÁO GIÁ: ${productsWithPriceWarning.map(p => `[id ${p.id}] ${p.name}: ${p.price}`).join('; ')}. Nếu đề xuất sản phẩm trong danh sách này, bắt buộc thông báo giá thực tế có thể vượt mức ngân sách tham khảo của khách.`
+        : 'Không có sản phẩm nào trong danh sách hiện tại có khoảng giá vượt mức ngân sách tham khảo.',
+
+    ].join('\n')
+  : 'Khách chưa cung cấp ngân sách cụ thể. Không tự suy đoán ngân sách.'
+
+
+  const fullSystemPrompt = `${SYSTEM_PROMPT}
+
+Danh sách sản phẩm tham khảo tại Ace Badminton:
+${productContext}
+
+${budgetInstruction}
+
+QUY TẮC ĐỀ XUẤT:
+1. Chỉ đề xuất sản phẩm có [id ...] trong danh sách trên; tuyệt đối không tự bịa tên, giá hay id.
+2. Tuân thủ chính sách ngân sách và cảnh báo rõ nếu khoảng giá vượt mức khách tham khảo.
+3. Tối đa 3 sản phẩm trong toàn bộ câu trả lời.
+4. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2]}. Nếu không có sản phẩm phù hợp thì recommendedIds: [].`
 
   // Try each verified model, and within each model try each API key.
   // Model is only switched on service-level errors (503, model not found).
@@ -323,7 +380,11 @@ export async function handleChatMessage(
   // No API keys configured → skip Gemini entirely and use rule-based fallback.
   if (apiKeys.length === 0) {
     console.warn('[Chat] No Gemini API keys configured (checked GEMINI_API_KEYS and GEMINI_API_KEY), using rule-based fallback')
-    const fb = generateRuleBasedResponse(userMessage, products)
+    const fb = generateRuleBasedResponse(
+  userMessage,
+  products,
+  productsWithPriceWarning
+)
     return { message: fb.message, products: fb.products }
   }
 
@@ -354,10 +415,11 @@ export async function handleChatMessage(
 
       const chat = geminiModel.startChat({ history: chatHistory })
 
-      // Combine system prompt with user message for the first turn
-      const prompt = history.length === 0
-        ? `${fullSystemPrompt}\n\nKhách hàng hỏi: ${userMessage}`
-        : userMessage
+                  // Always include product context and business rules,
+      // including on follow-up messages.
+      const prompt = `${fullSystemPrompt}
+
+Khách hàng hỏi: ${userMessage}`
 
       try {
         const result = await withTimeout(chat.sendMessage(prompt), GEMINI_TIMEOUT_MS)
@@ -386,8 +448,19 @@ export async function handleChatMessage(
     const rec = extractRecommendation(outcome.response, validIds)
     if (rec) {
       const recProducts = rec.ids.map(id => toChatProduct(byId.get(id)))
+      const warningProducts = recProducts.filter(p =>
+  productsWithPriceWarning.some(w => w.id === p.id)
+)
+
+const priceWarningMessage = warningProducts.length > 0
+  ? '\n\n**Lưu ý về giá:** Khoảng giá của một số sản phẩm được đề xuất có thể vượt mức ngân sách bạn đưa ra: ' +
+    warningProducts.map(p => `${p.name} (${p.price})`).join('; ') +
+    '. Bạn nên kiểm tra giá cụ thể trước khi mua.'
+  : ''
+
+const finalMessage = rec.message + priceWarningMessage
       console.log(`[Chat] Gemini OK: model=${outcome.lastModel}, attempts=${outcome.attempts}, msgLen=${rec.message.length}, products=${recProducts.length}`)
-      return { message: rec.message, products: recProducts }
+      return { message: finalMessage, products: recProducts }
     }
     // Gemini answered but not in the JSON contract: keep the grounded raw text, no cards — never empty.
     console.warn('[Chat] Gemini response ignored the JSON contract; returning text-only answer, products=0')
@@ -398,61 +471,92 @@ export async function handleChatMessage(
   console.warn('[Chat] All Gemini models and API keys failed or exhausted, using rule-based fallback. Last model:', outcome.lastModel, '| Last error type:', outcome.lastErrorType, '| Last error:', outcome.lastError?.message?.slice(0, 200))
 
   // Fallback AI Rule Engine (when no API key or all keys fail)
-  const fb = generateRuleBasedResponse(userMessage, products)
+  const fb = generateRuleBasedResponse(
+  userMessage,
+  products,
+  productsWithPriceWarning
+)
   console.log(`[Chat] Rule-based fallback: msgLen=${fb.message.length}, products=${fb.products.length}`)
   return { message: fb.message, products: fb.products }
 }
 
-// Helper: parse price string to VND for budget filtering
-function parsePriceToVND(priceStr: string): number {
-  if (!priceStr) return Infinity
-  const map: Record<string, number> = { 'triệu': 1_000_000, 'tỷ': 1_000_000_000, 'nghìn': 1_000 }
-  const matches = [...priceStr.matchAll(/([\d,.]+)\s*([a-zà-ỹ]+)/gi)]
-  if (matches.length > 0) {
-    const lastMatch = matches[matches.length - 1]
-    const num = parseFloat(lastMatch[1].replace(',', '.'))
-    const unit = lastMatch[2].toLowerCase()
-    return num * (map[unit] || 1)
-  }
-  const nums = priceStr.match(/[\d,.]+/g)
-  if (nums && nums.length > 0) {
-    return parseFloat(nums[nums.length - 1].replace(',', '.'))
-  }
-  return Infinity
-}
 
 // Rule-based response generation for offline/fallback mode.
 // Returns DB-grounded products that exactly match what the text lists.
-export function generateRuleBasedResponse(query: string, products: any[]): { message: string; products: ChatProduct[] } {
+export function generateRuleBasedResponse(
+  query: string,
+  products: any[],
+  productsWithPriceWarning: any[] = []
+): { message: string; products: ChatProduct[] } {
   const q = query.toLowerCase()
-  const line = (p: any) => `- **${p.name}** (${p.brand.name}) — ${p.price}`
+
+  const line = (p: any) =>
+    `- **${p.name}** (${p.brand?.name || 'Chưa rõ hãng'}) — ${p.price || 'Chưa có giá'}`
+
+  const priceWarning = (top: any[]) => {
+    const warningProducts = top.filter(p =>
+      productsWithPriceWarning.some(w => w.id === p.id)
+    )
+
+    if (warningProducts.length === 0) return ''
+
+    return (
+      '\n\n**Lưu ý về giá:** Một số sản phẩm có khoảng giá có thể vượt mức ngân sách tham khảo: ' +
+      warningProducts.map(p => `${p.name} (${p.price})`).join('; ') +
+      '. Bạn nên kiểm tra giá cụ thể trước khi mua.'
+    )
+  }
 
   // Match attack / smash
   if (q.includes('tấn công') || q.includes('smash') || q.includes('mạnh')) {
-    const top = products.filter(p => p.balance?.includes('Nặng đầu') || p.playstyle?.toLowerCase().includes('smash')).slice(0, 3)
-    const list = top.map(line).join('\n') || '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
-    return { message: `Đề xuất vợt **tấn công / smash**:\n${list}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`, products: top.map(toChatProduct) }
+    const top = products.filter(p =>
+      p.balance?.includes('Nặng đầu') ||
+      p.playstyle?.toLowerCase().includes('smash')
+    ).slice(0, 3)
+
+    const list = top.map(line).join('\n') ||
+      '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
+
+    return {
+      message: `Đề xuất vợt **tấn công / smash**:\n${list}${priceWarning(top)}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`,
+      products: top.map(toChatProduct),
+    }
   }
 
   // Match budget / price
   if (q.includes('giá') || q.includes('rẻ') || q.includes('dưới 2 triệu') || q.includes('triệu')) {
     const top = products.slice(0, 3)
-    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp trong phạm vi này'
-    return { message: `Các mẫu vợt phổ biến:\n${list}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`, products: top.map(toChatProduct) }
+    const list = top.map(line).join('\n') ||
+      '- Chưa có sản phẩm phù hợp trong phạm vi này'
+
+    return {
+      message: `Các mẫu vợt phổ biến:\n${list}${priceWarning(top)}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`,
+      products: top.map(toChatProduct),
+    }
   }
 
   // Match beginner / defense
   if (q.includes('mới') || q.includes('phòng thủ') || q.includes('dễ đánh') || q.includes('nhẹ')) {
-    const top = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U')).slice(0, 3)
-    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp cho người mới'
-    return { message: `Dành cho người mới / lối đánh **phòng thủ**:\n${list}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`, products: top.map(toChatProduct) }
+    const top = products.filter(p =>
+      p.stiffness?.includes('Trung bình') ||
+      p.weight?.includes('4U')
+    ).slice(0, 3)
+
+    const list = top.map(line).join('\n') ||
+      '- Chưa có sản phẩm phù hợp cho người mới'
+
+    return {
+      message: `Dành cho người mới / lối đánh **phòng thủ**:\n${list}${priceWarning(top)}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`,
+      products: top.map(toChatProduct),
+    }
   }
 
   // Generic fallback
   const top = products.slice(0, 3)
   const list = top.map(line).join('\n')
+
   return {
-    message: `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${list}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`,
+    message: `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${list}${priceWarning(top)}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`,
     products: top.map(toChatProduct),
   }
 }

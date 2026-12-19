@@ -18,8 +18,10 @@ model Product {
   id         Int      @id @default(autoincrement())
   name       String
   series     String
-  price      String
-  priceVnd   Int?     // parsed price in VND for efficient budget filtering
+  price       String
+  priceVnd    Int?    // Backward-compatible: upper endpoint
+  minPriceVnd Int?    // Minimum price in VND
+  maxPriceVnd Int?    // Maximum price in VND
   weight     String
   stiffness  String
   balance    String
@@ -32,6 +34,9 @@ model Product {
   updatedAt  DateTime @updatedAt
   cartItems  CartItem[]
   orderItems OrderItem[]
+
+  @@index([minPriceVnd])
+  @@index([maxPriceVnd])
 }
 
 model User {
