@@ -24,12 +24,12 @@ const apiKeys = parseApiKeys()
 
 // Load system prompt from file (allows Tú to update prompt without code changes)
 // In ts-node-dev, cwd = backend/, project root is one level up
-const SYSTEM_PROMPT_PATH = path.join(process.cwd(), '..', 'prompts', 'system_prompt_v1.md')
+const SYSTEM_PROMPT_PATH = path.join(process.cwd(), '..', 'prompts', 'system_prompt_v2.md')
 let SYSTEM_PROMPT = `Bạn là Chuyên gia Tư vấn Cầu lông của Ace Badminton Shop.`
 try {
   SYSTEM_PROMPT = fs.readFileSync(SYSTEM_PROMPT_PATH, 'utf-8')
 } catch (e) {
-  console.warn('Could not load system_prompt_v1.md, using fallback prompt:', e)
+  console.warn('Could not load system_prompt_v2.md, using fallback prompt:', e)
 }
 
 // Model config (reviewed 2026-12-18).
@@ -264,7 +264,7 @@ function toChatProduct(p: any): ChatProduct {
 // {"message": "...", "recommendedIds": [id...]} (optionally fenced in ```json).
 // Returns null when the text is not valid JSON with the required fields,
 // so the caller falls back to the text-only answer. Only ids present in
-// `validIds` survive (AI can never invent ids), capped at 6.
+// `validIds` survive (AI can never invent ids), capped at 3.
 export function extractRecommendation(rawText: string, validIds: Set<number>): { message: string; ids: number[] } | null {
   if (!rawText || !rawText.trim()) return null
   const cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '')
@@ -275,7 +275,7 @@ export function extractRecommendation(rawText: string, validIds: Set<number>): {
     if (typeof parsed.message !== 'string' || !parsed.message.trim() || !Array.isArray(parsed.recommendedIds)) return null
     return {
       message: parsed.message.trim(),
-      ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 6),
+      ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 3),
     }
   } catch {
     return null
@@ -349,7 +349,7 @@ export async function handleChatMessage(
       ].join('\n')
     : 'Khách chưa cung cấp ngân sách cụ thể. Không tự suy đoán ngân sách.'
 
-  const jsonContractRule = `QUY TẮC ĐỀ XUẤT (BẮT BUỘC TRONG MỌI LƯỢT):\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách sản phẩm tham khảo phiên bản mới nhất; tuyệt đối không tự bịa tên, giá hay id.\n2. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2]} — tối đa 6 id; nếu không có sản phẩm phù hợp thì recommendedIds: [].`
+  const jsonContractRule = `QUY TẮC ĐỀ XUẤT (BẮT BUỘC TRONG MỌI LƯỢT):\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách sản phẩm tham khảo phiên bản mới nhất; tuyệt đối không tự bịa tên, giá hay id.\n2. Không suy luận hiệu suất, trình độ hoặc mức độ phù hợp của sản phẩm nếu dữ liệu không đủ căn cứ.\n3. Tối đa 3 sản phẩm trong toàn bộ câu trả lời.\n4. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2, id3]}. Nếu không có sản phẩm phù hợp thì recommendedIds: [].`
 
   const systemInstructionPrompt = `${SYSTEM_PROMPT}\n\n${jsonContractRule}`
 
@@ -449,32 +449,16 @@ export async function handleChatMessage(
   return { message: fb.message, products: fb.products }
 }
 
-// Helper: parse price string to VND for budget filtering
-function parsePriceToVND(priceStr: string): number {
-  if (!priceStr) return Infinity
-  const map: Record<string, number> = { 'triệu': 1_000_000, 'tỷ': 1_000_000_000, 'nghìn': 1_000 }
-  const matches = [...priceStr.matchAll(/([\d,.]+)\s*([a-zà-ỹ]+)/gi)]
-  if (matches.length > 0) {
-    const lastMatch = matches[matches.length - 1]
-    const num = parseFloat(lastMatch[1].replace(',', '.'))
-    const unit = lastMatch[2].toLowerCase()
-    return num * (map[unit] || 1)
-  }
-  const nums = priceStr.match(/[\d,.]+/g)
-  if (nums && nums.length > 0) {
-    return parseFloat(nums[nums.length - 1].replace(',', '.'))
-  }
-  return Infinity
-}
 
 // Rule-based response generation for offline/fallback mode.
-// Returns DB-grounded products that exactly match what the text lists.
+// Only returns grounded product data and never infers product suitability.
 export function generateRuleBasedResponse(
   query: string,
   products: any[],
   productsWithPriceWarning: any[] = []
 ): { message: string; products: ChatProduct[] } {
   const q = query.toLowerCase()
+
   const line = (p: any) =>
     `- **${p.name}** (${p.brand?.name || 'Chưa rõ hãng'}) — ${p.price || 'Chưa có giá'}`
 
@@ -482,7 +466,9 @@ export function generateRuleBasedResponse(
     const warningProducts = top.filter(p =>
       productsWithPriceWarning.some(w => w.id === p.id)
     )
+
     if (warningProducts.length === 0) return ''
+
     return (
       '\n\n**Lưu ý về giá:** Một số sản phẩm có khoảng giá có thể vượt mức ngân sách tham khảo: ' +
       warningProducts.map(p => `${p.name} (${p.price})`).join('; ') +
@@ -490,32 +476,44 @@ export function generateRuleBasedResponse(
     )
   }
 
-  // Match attack / smash
-  if (q.includes('tấn công') || q.includes('smash') || q.includes('mạnh')) {
-    const top = products.filter(p => p.balance?.includes('Nặng đầu') || p.playstyle?.toLowerCase().includes('smash')).slice(0, 3)
-    const list = top.map(line).join('\n') || '- Không có sản phẩm nặng đầu phù hợp trong dữ liệu hiện tại'
-    return { message: `Đề xuất vợt **tấn công / smash**:\n${list}${priceWarning(top)}\n\nNếu cần so sánh thêm thông số, bạn cứ hỏi.`, products: top.map(toChatProduct) }
+  // Do not infer racket suitability from isolated specifications.
+  const asksSuitability =
+    /tấn công|smash|phòng thủ|người mới|mới chơi|dễ đánh|lối chơi|phong cách chơi|đánh mạnh|cổ tay/i.test(q)
+
+  if (asksSuitability) {
+    return {
+      message:
+        'Mình chưa thể xác định cây vợt nào phù hợp với lối chơi hoặc trình độ của bạn chỉ từ các thông số hiện có. ' +
+        'Mình có thể giúp bạn so sánh những thông tin được cung cấp như trọng lượng, độ cứng, điểm cân bằng và giá. ' +
+        'Bạn có thể cho mình biết tiêu chí thông số hoặc ngân sách muốn ưu tiên nhé.',
+      products: [],
+    }
   }
 
-  // Match budget / price
-  if (q.includes('giá') || q.includes('rẻ') || q.includes('dưới 2 triệu') || q.includes('triệu')) {
+  // Match budget / price requests.
+  if (q.includes('giá') || q.includes('rẻ') || q.includes('triệu')) {
     const top = products.slice(0, 3)
-    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp trong phạm vi này'
-    return { message: `Các mẫu vợt phổ biến:\n${list}${priceWarning(top)}\n\nBạn muốn lọc theo mức giá hay thương hiệu nào không?`, products: top.map(toChatProduct) }
+    const list = top.map(line).join('\n') ||
+      '- Chưa có sản phẩm phù hợp trong dữ liệu hiện tại'
+
+    return {
+      message:
+        `Một số sản phẩm trong dữ liệu cửa hàng:\n${list}${priceWarning(top)}\n\n` +
+        'Bạn có thể cho mình biết mức ngân sách hoặc thương hiệu muốn tìm hiểu thêm.',
+      products: top.map(toChatProduct),
+    }
   }
 
-  // Match beginner / defense
-  if (q.includes('mới') || q.includes('phòng thủ') || q.includes('dễ đánh') || q.includes('nhẹ')) {
-    const top = products.filter(p => p.stiffness?.includes('Trung bình') || p.weight?.includes('4U')).slice(0, 3)
-    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp cho người mới'
-    return { message: `Dành cho người mới / lối đánh **phòng thủ**:\n${list}${priceWarning(top)}\n\nBạn có muốn xem chi tiết thông số một mẫu không?`, products: top.map(toChatProduct) }
-  }
-
-  // Generic fallback
+  // Generic fallback: show at most 3 products without unsupported claims.
   const top = products.slice(0, 3)
-  const list = top.map(line).join('\n')
+  const list = top.map(line).join('\n') ||
+    '- Chưa có sản phẩm phù hợp trong dữ liệu hiện tại'
+
   return {
-    message: `Hiểu rồi! Dưới đây là một vài gợi ý từ cửa hàng:\n${list}${priceWarning(top)}\n\nNếu bạn chưa chắc chắn, hãy chia sẻ thêm:\n- Ngân sách dự kiến\n- Trình độ (mới / phong trào / nâng cao)\n- Lối chơi (tấn công / phòng thủ / toàn diện)\nMình sẽ tư vấn sát nhất.`,
+    message:
+      `Mình tìm thấy một số thông tin sản phẩm trong dữ liệu cửa hàng:\n${list}${priceWarning(top)}\n\n` +
+      'Bạn có thể cho mình biết ngân sách, thương hiệu hoặc thông số muốn tìm hiểu. ' +
+      'Mình sẽ hỗ trợ so sánh dựa trên dữ liệu hiện có.',
     products: top.map(toChatProduct),
   }
 }

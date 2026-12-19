@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict'
+import assert from 'node:assert/strict'
 import { generateRuleBasedResponse } from '../src/ai/llmService'
 
 let passed = 0
@@ -67,37 +67,37 @@ const products = [
   },
 ]
 
-test('Nhận diện yêu cầu tấn công', () => {
+test('Không suy luận độ phù hợp khi khách thích tấn công', () => {
   const result = generateRuleBasedResponse('Tôi thích đánh tấn công', products)
-  assert.match(result.message, /tấn công/i)
-  assert.ok(result.products.length <= 3)
+  assert.equal(result.products.length, 0)
+  assert.match(result.message, /chưa thể xác định/i)
 })
 
-test('Nhận diện yêu cầu smash', () => {
+test('Không tự chọn vợt khi khách thích smash', () => {
   const result = generateRuleBasedResponse('Tôi thích smash', products)
-  assert.ok(result.products.length > 0)
-  assert.ok(result.products.every(p => p.id === 1 || p.id === 4))
+  assert.equal(result.products.length, 0)
+  assert.match(result.message, /thông số hiện có/i)
 })
 
-test('Nhận diện yêu cầu người mới', () => {
+test('Không suy luận độ phù hợp cho người mới', () => {
   const result = generateRuleBasedResponse('Tôi là người mới', products)
-  assert.match(result.message, /người mới/i)
-  assert.ok(result.products.length > 0)
+  assert.equal(result.products.length, 0)
+  assert.match(result.message, /trình độ/i)
 })
 
-test('Nhận diện yêu cầu phòng thủ', () => {
+test('Không tự chọn vợt khi khách thích phòng thủ', () => {
   const result = generateRuleBasedResponse('Tôi thích phòng thủ', products)
-  assert.ok(result.products.length > 0)
-  assert.ok(result.products.every(p => p.id === 2 || p.id === 3))
+  assert.equal(result.products.length, 0)
+  assert.match(result.message, /chưa thể xác định/i)
 })
 
-test('Nhận diện yêu cầu về giá', () => {
+test('Nhận diện yêu cầu về giá và trả tối đa 3 sản phẩm', () => {
   const result = generateRuleBasedResponse('Tôi muốn hỏi về giá', products)
-  assert.match(result.message, /phổ biến/i)
   assert.equal(result.products.length, 3)
+  assert.match(result.message, /Một số sản phẩm trong dữ liệu cửa hàng/i)
 })
 
-test('Giới hạn tối đa 3 sản phẩm', () => {
+test('Giới hạn tối đa 3 sản phẩm khi tư vấn chung', () => {
   const result = generateRuleBasedResponse('Xin tư vấn vợt', products)
   assert.equal(result.products.length, 3)
 })
@@ -130,9 +130,9 @@ test('Thiếu thương hiệu, giá và ảnh vẫn chuyển đổi được', (
   })
 })
 
-test('Cảnh báo khi sản phẩm được đề xuất có giá vượt ngân sách tham khảo', () => {
+test('Cảnh báo khi sản phẩm có thể vượt ngân sách tham khảo', () => {
   const result = generateRuleBasedResponse(
-    'Tôi thích smash',
+    'Tôi muốn hỏi về giá',
     products,
     [products[0]]
   )
@@ -141,11 +141,11 @@ test('Cảnh báo khi sản phẩm được đề xuất có giá vượt ngân 
   assert.match(result.message, /Vợt A/)
 })
 
-test('Không cảnh báo khi sản phẩm được đề xuất không vượt ngân sách', () => {
+test('Không cảnh báo khi không có sản phẩm vượt ngân sách tham khảo', () => {
   const result = generateRuleBasedResponse(
-    'Tôi thích phòng thủ',
+    'Tôi muốn hỏi về giá',
     products,
-    [products[0]]
+    []
   )
 
   assert.doesNotMatch(result.message, /Lưu ý về giá/i)

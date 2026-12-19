@@ -110,14 +110,13 @@ test('Loại bỏ ID không tồn tại', () => {
   )
 })
 
-test('Giới hạn tối đa 6 ID', () => {
-  const ids7 = new Set([1, 2, 3, 4, 5, 6, 7])
+test('Giới hạn tối đa 3 ID', () => {
   assert.deepStrictEqual(
     extractRecommendation(
-      '{"message":"Gợi ý","recommendedIds":[1,2,3,4,5,6,7]}',
-      ids7
+      '{"message":"Gợi ý","recommendedIds":[1,2,3,4,5]}',
+      validIds
     )?.ids,
-    [1, 2, 3, 4, 5, 6]
+    [1, 2, 3]
   )
 })
 
