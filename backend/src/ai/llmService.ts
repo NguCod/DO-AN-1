@@ -314,7 +314,9 @@ export async function handleChatMessage(
     `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
   ).join('\n')
 
-  const fullSystemPrompt = `${SYSTEM_PROMPT}\n\nDanh sách sản phẩm tham khảo tại Ace Badminton:\n${productContext}\n\nQUY TẮC ĐỀ XUẤT:\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách trên; tuyệt đối không tự bịa tên, giá hay id.\n2. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2]} — tối đa 6 id; nếu không có sản phẩm phù hợp thì recommendedIds: [].`
+  const jsonContractRule = `QUY TẮC ĐỀ XUẤT (BẮT BUỘC TRONG MỌI LƯỢT):\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách sản phẩm tham khảo phiên bản mới nhất; tuyệt đối không tự bịa tên, giá hay id.\n2. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2]} — tối đa 6 id; nếu không có sản phẩm phù hợp thì recommendedIds: [].`
+
+  const systemInstructionPrompt = `${SYSTEM_PROMPT}\n\n${jsonContractRule}`
 
   // Try each verified model, and within each model try each API key.
   // Model is only switched on service-level errors (503, model not found).
@@ -335,6 +337,7 @@ export async function handleChatMessage(
       const genAI = new GoogleGenerativeAI(apiKeys[keyIndex])
       const geminiModel = genAI.getGenerativeModel({
         model,
+        systemInstruction: systemInstructionPrompt,
         safetySettings: [
           { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
           { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
@@ -354,10 +357,8 @@ export async function handleChatMessage(
 
       const chat = geminiModel.startChat({ history: chatHistory })
 
-      // Combine system prompt with user message for the first turn
-      const prompt = history.length === 0
-        ? `${fullSystemPrompt}\n\nKhách hàng hỏi: ${userMessage}`
-        : userMessage
+      // Send per-turn dynamic RAG product context along with userMessage to ensure fresh data per turn
+      const prompt = `[DANH SÁCH SẢN PHẨM THAM KHẢO CHO LƯỢT NÀY]:\n${productContext}\n\nKhách hàng hỏi: ${userMessage}`
 
       try {
         const result = await withTimeout(chat.sendMessage(prompt), GEMINI_TIMEOUT_MS)
