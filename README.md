@@ -1,54 +1,54 @@
 # Ace Badminton Shop (DO-AN-1)
 
-E-commerce platform and AI-powered advisory system for authentic badminton rackets and accessories (Yonex, Victor, Lining).
+Nền tảng thương mại điện tử và hệ thống tư vấn tích hợp AI chuyên cung cấp vợt cầu lông và phụ kiện chính hãng (Yonex, Victor, Lining).
 
 ---
 
-## 🏸 About Ace Badminton Shop
-Ace Badminton Shop is a specialized e-commerce web application providing high-end, 100% authentic badminton rackets, shuttlecocks, and accessories. Built with a modern athletic editorial design system (Midnight Navy + Burnt Orange/Clay), it integrates an advanced **Gemini AI Chatbot** with database-grounded RAG (Retrieval-Augmented Generation) to help players find the perfect racket based on their playing style, weight preferences, stiffness, balance, and budget.
+## 🏸 Giới thiệu về Ace Badminton Shop
+Ace Badminton Shop là ứng dụng web thương mại điện tử chuyên nghiệp cung cấp các dòng vợt cầu lông, quả cầu lông và phụ kiện 100% chính hãng. Được xây dựng theo phong cách thiết kế thể thao hiện đại, cao cấp (Midnight Navy kết hợp Cam Đất/Clay), hệ thống tích hợp **Trợ lý AI Chatbot Gemini** sử dụng cơ chế RAG (Retrieval-Augmented Generation) kết nối trực tiếp với cơ sở dữ liệu để tư vấn và giúp người chơi tìm kiếm cây vợt phù hợp nhất dựa trên lối chơi, trọng lượng, độ cứng, điểm cân bằng và ngân sách.
 
 ---
 
-## ✨ Key Features
-- **Product Catalog & Advanced Filtering:** Browse rackets by brand (Yonex, Victor, Lining), series, price, weight (3U/4U/5U), and playstyle (Attack, Defence, All-round).
-- **Interactive AI Racket Advisor Chatbot:** 
-  - Multi-turn conversation support with dynamic per-turn RAG context injection.
-  - Interactive **Product Cards** rendered directly in chat messages with live links to product details, brand badges, and formatted VND pricing.
-  - 3-mode resizable chat frame (Normal, Expanded, Fullscreen).
-- **Customer Shopping Flows:** Secure customer registration, login, cart management, checkout with shipping address, and order history tracking.
-- **Admin Management Dashboard:** Complete product and brand CRUD operations, user management, and store statistics with Cloudinary image upload integration.
+## ✨ Tính năng chính
+- **Danh mục sản phẩm & Bộ lọc nâng cao:** Khám phá vợt theo thương hiệu (Yonex, Victor, Lining), dòng sản phẩm (series), khoảng giá, trọng lượng (3U/4U/5U) và lối chơi (Tấn công, Phòng thủ, Toàn diện).
+- **Chatbot AI Tư vấn Vợt Cầu Lông:** 
+- Hỗ trợ trò chuyện đa lượt (multi-turn conversation) với ngữ cảnh RAG động được cập nhật theo từng câu hỏi.
+  - Hiển thị trực quan các **Thẻ sản phẩm (Product Cards)** ngay trong khung chat kèm liên kết chi tiết, thương hiệu và định dạng giá tiền VND.
+  - Khung chat linh hoạt với 3 chế độ hiển thị (Bình thường, Mở rộng, Toàn màn hình).
+- **Luồng Mua hàng của Khách hàng:** Đăng ký, đăng nhập tài khoản bảo mật, quản lý giỏ hàng, thanh toán kèm địa chỉ giao hàng và theo dõi lịch sử đơn hàng.
+- **Trang Quản trị (Admin Dashboard):** Quản lý toàn bộ sản phẩm và thương hiệu (CRUD), quản lý người dùng và thống kê hệ thống với tích hợp tải ảnh lên Cloudinary.
 
 ---
 
-## 🛠 Tech Stack
+## 🛠 Công nghệ sử dụng
 
 ### Frontend
 - **Framework:** React 19 + TypeScript + Vite
-- **Routing:** React Router v6
-- **Styling:** Tailwind CSS v4 with custom design tokens (Midnight Navy & Burnt Orange/Clay athletic aesthetic)
-- **Icons:** Lucide React
+- **Điều hướng:** React Router v6
+- **Giao diện:** Tailwind CSS v4 với các design token tùy chỉnh (Phong cách thể thao Midnight Navy & Clay)
+- **Biểu tượng:** Lucide React
 
 ### Backend
-- **Runtime & Framework:** Node.js + Express + TypeScript
-- **Database ORM:** Prisma ORM with PostgreSQL (Neon Serverless)
-- **Authentication:** JWT (JSON Web Tokens) & bcrypt password hashing
-- **Media Storage:** Cloudinary integration for product image management
-- **AI Integration:** Google GenAI SDK (`@google/generative-ai`) utilizing `gemini-3.5-flash-lite` and `gemini-3.6-flash` with robust failover and dynamic RAG grounding.
+- **Môi trường & Framework:** Node.js + Express + TypeScript
+- **Database ORM:** Prisma ORM với PostgreSQL (Neon Serverless)
+- **Xác thực:** JWT (JSON Web Tokens) & mã hóa mật khẩu bcrypt
+- **Lưu trữ Media:** Tích hợp Cloudinary để quản lý ảnh sản phẩm
+- **Tích hợp AI:** Google GenAI SDK (`@google/generative-ai`) sử dụng `gemini-3.5-flash-lite` và `gemini-3.6-flash` với cơ chế dự phòng (failover) tự động và RAG grounding.
 
 ---
 
-## 🚀 Getting Started (Local Development)
+## 🚀 Hướng dẫn Cài đặt (Chạy ở Môi trường Local)
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- PostgreSQL database (or Neon connection string)
+### Yêu cầu hệ thống
+- Node.js (khuyến nghị phiên bản v18+)
+- Cơ sở dữ liệu PostgreSQL (hoặc chuỗi kết nối Neon)
 
-### 1. Clone Repository & Setup Environment
-Copy the example environment files and configure your database and API keys:
-- Backend `.env` (refer to `.env.example` in `backend/`)
-- Frontend `.env` (refer to `frontend/`)
+### 1. Sao chép Mã nguồn & Cấu hình Biến môi trường
+Tạo các file `.env` từ file mẫu:
+- Backend `.env` (tham khảo `.env.example` trong thư mục `backend/`)
+- Frontend `.env` (tham khảo cấu hình trong `frontend/`)
 
-### 2. Backend Setup
+### 2. Cài đặt và Chạy Backend
 ```bash
 cd backend
 npm install
@@ -58,7 +58,7 @@ npm run build
 npm run dev
 ```
 
-### 3. Frontend Setup
+### 3. Cài đặt và Chạy Frontend
 ```bash
 cd frontend
 npm install
@@ -68,7 +68,7 @@ npm run dev
 
 ---
 
-## 🔐 Environment Variables
+## 🔐 Biến Môi trường
 
 ### Backend (`backend/.env`)
 ```env
@@ -89,12 +89,12 @@ VITE_API_URL="http://localhost:3000/api"
 
 ---
 
-## 🧪 Testing & Quality Gates
-- **Backend Build:** `npm run build`
-- **Frontend Build:** `npm run build`
-- **Chat Contract Self-Tests:** `node chat-contract-test.cjs` (backend)
+## 🧪 Kiểm thử & Chất lượng Mã nguồn
+- **Build Backend:** `npm run build`
+- **Build Frontend:** `npm run build`
+- **Kiểm tra Hợp đồng Chat (Chat Contract Tests):** `node chat-contract-test.cjs` (trong thư mục `backend`)
 
 ---
 
-## 📄 License
-Project developed as part of DO-AN-1. All rights reserved.
+## 📄 Bản quyền
+Dự án được phát triển trong khuôn khổ học phần DO-AN-1. Bảo lưu mọi quyền.
