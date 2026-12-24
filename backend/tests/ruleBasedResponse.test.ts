@@ -126,6 +126,8 @@ test('Thiếu thương hiệu, giá và ảnh vẫn chuyển đổi được', (
     brand: 'Chưa rõ hãng',
     price: '',
     priceVnd: null,
+    minPriceVnd: null,
+    maxPriceVnd: null,
     imageUrl: '',
   })
 })
