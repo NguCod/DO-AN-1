@@ -2,6 +2,7 @@
 import {
   classifyGeminiError,
   runGeminiFailover,
+  toChatProduct,
 } from '../src/ai/llmService'
 
 let passed = 0
@@ -32,6 +33,38 @@ async function testAsync(name: string, callback: () => Promise<void>) {
 }
 
 async function main() {
+  // ===== CHAT PRODUCT MAPPING =====
+
+  test('toChatProduct truyền đúng khoảng giá sản phẩm', () => {
+    const product = toChatProduct({
+      id: 139,
+      name: 'HC 1200',
+      brand: { name: 'Lining' },
+      price: '500 nghìn - 900 nghìn',
+      priceVnd: 900000,
+      minPriceVnd: 500000,
+      maxPriceVnd: 900000,
+      imageUrl: '/hc1200.png',
+    })
+
+    assert.equal(product.minPriceVnd, 500000)
+    assert.equal(product.maxPriceVnd, 900000)
+    assert.equal(product.priceVnd, 900000)
+  })
+
+  test('toChatProduct trả null khi không có dữ liệu khoảng giá', () => {
+    const product = toChatProduct({
+      id: 140,
+      name: 'Test racket',
+      brand: { name: 'Lining' },
+      price: '500 nghìn',
+      priceVnd: 500000,
+      imageUrl: '/test.png',
+    })
+
+    assert.equal(product.minPriceVnd, null)
+    assert.equal(product.maxPriceVnd, null)
+  })
   // ===== CLASSIFY GEMINI ERROR =====
 
   test('HTTP 503 là server_error và được thử lại', () => {

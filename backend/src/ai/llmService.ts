@@ -241,6 +241,8 @@ export interface ChatProduct {
   brand: string
   price: string
   priceVnd: number | null
+  minPriceVnd: number | null
+  maxPriceVnd: number | null
   imageUrl: string
 }
 
@@ -249,13 +251,15 @@ export interface ChatResult {
   products: ChatProduct[]
 }
 
-function toChatProduct(p: any): ChatProduct {
+export function toChatProduct(p: any): ChatProduct {
   return {
     id: p.id,
     name: p.name,
     brand: p.brand?.name || 'Chưa rõ hãng',
     price: p.price || '',
     priceVnd: p.priceVnd ?? null,
+    minPriceVnd: p.minPriceVnd ?? null,
+    maxPriceVnd: p.maxPriceVnd ?? null,
     imageUrl: p.imageUrl || '',
   }
 }
