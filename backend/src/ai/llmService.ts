@@ -4,6 +4,7 @@ import fs from 'fs'
 import path from 'path'
 import { resolveBudget } from '../utils/budgetResolver'
 import { filterProductsByBudget } from '../utils/productBudgetFilter'
+import { classifyIntent } from './intentRouter'
 
 const prisma = new PrismaClient()
 
@@ -291,14 +292,25 @@ export async function handleChatMessage(
   history: { role: 'user' | 'assistant'; content: string }[] = [],
   options: ChatOptions = {}
 ): Promise<ChatResult> {
-  // Budget-aware product grounding: resolve the customer's budget intent
-  // (current message first, then most recent user turn, then explicit API budget),
-  // then narrow the RAG context to matching products via the tested filter.
-  const budgetConstraint = resolveBudget(userMessage, history, options.budget)
-  const isComparisonTurn = /so\s*sánh/i.test(userMessage)
+  // Classify the current question before deciding whether to query products.
+  const intentResult = classifyIntent(userMessage, { history })
+  const needsProducts = intentResult.needsProducts
 
-  let products: any[]
+  console.log(
+    `[Chat] Intent: ${intentResult.intent}, ` +
+    `needsProducts=${needsProducts}, confidence=${intentResult.confidence}`
+  )
+
+  // Only resolve budget for product-related requests.
+  const budgetConstraint = needsProducts
+    ? resolveBudget(userMessage, history, options.budget)
+    : null
+
+  const isComparisonTurn = intentResult.intent === 'product_comparison'
+
+  let products: any[] = []
   let productsWithPriceWarning: any[] = []
+
 
   if (budgetConstraint && !isComparisonTurn) {
     const allProducts = await prisma.product.findMany({
@@ -325,12 +337,18 @@ export async function handleChatMessage(
         products: [],
       }
     }
-  } else {
+
+  } else if (needsProducts) {
     products = await prisma.product.findMany({
       take: 20,
       include: { brand: true },
     })
+  } else {
+    // Knowledge, technique and small-talk questions do not need product RAG.
+    products = []
+    productsWithPriceWarning = []
   }
+
 
   const productContext = products.map(p =>
     `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
@@ -353,9 +371,24 @@ export async function handleChatMessage(
       ].join('\n')
     : 'Khách chưa cung cấp ngân sách cụ thể. Không tự suy đoán ngân sách.'
 
-  const jsonContractRule = `QUY TẮC ĐỀ XUẤT (BẮT BUỘC TRONG MỌI LƯỢT):\n1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách sản phẩm tham khảo phiên bản mới nhất; tuyệt đối không tự bịa tên, giá hay id.\n2. Không suy luận hiệu suất, trình độ hoặc mức độ phù hợp của sản phẩm nếu dữ liệu không đủ căn cứ.\n3. Tối đa 3 sản phẩm trong toàn bộ câu trả lời.\n4. Luôn trả lời bằng JSON: {"message": "tư vấn ngắn gọn, chuyên nghiệp, tiếng Việt", "recommendedIds": [id1, id2, id3]}. Nếu không có sản phẩm phù hợp thì recommendedIds: [].`
+  const jsonContractRule = needsProducts
+    ? `QUY TẮC TƯ VẤN SẢN PHẨM (BẮT BUỘC):
+1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách sản phẩm tham khảo phiên bản mới nhất.
+2. Không tự bịa tên, giá, id hoặc thông số sản phẩm.
+3. Không suy luận hiệu suất, trình độ hoặc mức độ phù hợp nếu dữ liệu không đủ căn cứ.
+4. Tối đa 3 sản phẩm.
+5. Luôn trả lời bằng JSON: {"message": "nội dung tư vấn tiếng Việt", "recommendedIds": [id1, id2, id3]}.
+6. Nếu không có sản phẩm phù hợp, recommendedIds phải là [].`
+    : `CHẾ ĐỘ TRẢ LỜI KIẾN THỨC:
+1. Trả lời trực tiếp câu hỏi bằng văn bản tiếng Việt tự nhiên, thân thiện và dễ hiểu.
+2. Không bắt buộc trả lời bằng JSON.
+3. Không đề xuất hoặc liệt kê sản phẩm nếu khách không hỏi về sản phẩm.
+4. Có thể giải thích luật cầu lông, kỹ thuật, cách tập luyện và kiến thức thông số thiết bị bằng kiến thức tổng quát chính xác.
+5. Không bịa thông tin về sản phẩm cụ thể của cửa hàng.
+6. Nếu câu hỏi chưa rõ, hãy hỏi lại ngắn gọn.`;
 
   const systemInstructionPrompt = `${SYSTEM_PROMPT}\n\n${jsonContractRule}`
+
 
   // Try each verified model, and within each model try each API key.
   // Model is only switched on service-level errors (503, model not found).
@@ -385,7 +418,7 @@ export async function handleChatMessage(
         ],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 500,
+          maxOutputTokens: 2048,
         }
       })
 
@@ -420,8 +453,22 @@ export async function handleChatMessage(
     { backoffMs: GEMINI_BACKOFF_MS, sleep },
   )
 
+
   if (outcome.response) {
+    // Knowledge questions: return Gemini's natural-language answer without product cards.
+    if (!needsProducts) {
+      console.log(
+        `[Chat] Gemini knowledge response: intent=${intentResult.intent}, products=0`
+      )
+      return {
+        message: outcome.response.trim(),
+        products: [],
+      }
+    }
+
+    // Product questions: validate every recommended ID against the database.
     const byId = new Map(products.map(p => [p.id, p]))
+
     const validIds = new Set(products.map(p => p.id))
     const rec = extractRecommendation(outcome.response, validIds)
     if (rec) {
@@ -462,6 +509,63 @@ export function generateRuleBasedResponse(
   productsWithPriceWarning: any[] = []
 ): { message: string; products: ChatProduct[] } {
   const q = query.toLowerCase()
+  // Non-product questions must never receive product cards in fallback mode.
+  const intent = classifyIntent(query)
+
+  if (!intent.needsProducts) {
+    switch (intent.intent) {
+      case 'small_talk':
+        return {
+          message: 'Chào bạn! Mình là trợ lý AI của Ace Badminton Shop. Bạn muốn tìm hiểu về cầu lông hay cần mình hỗ trợ điều gì?',
+          products: [],
+        }
+      case 'product_preference':
+        return {
+          message:
+            'Mình đã hiểu sở thích và lối chơi bạn vừa chia sẻ. Tuy nhiên, dựa trên thông số hiện có, mình chưa thể xác định chính xác cây vợt phù hợp chỉ từ sở thích tấn công, phòng thủ hoặc thích smash. ' +
+            'Bạn có thể cho mình biết thêm trình độ chơi, ngân sách hoặc yêu cầu về trọng lượng và điểm cân bằng để mình hỗ trợ tư vấn chính xác hơn nhé.',
+          products: [],
+        }
+      case 'equipment_knowledge':
+        return {
+          message:
+            'Mình có thể giải thích các thông số vợt như trọng lượng U, điểm cân bằng, độ cứng thân vợt và sức căng dây. ' +
+            'Bạn muốn tìm hiểu thông số nào?',
+          products: [],
+        }
+
+      case 'technique':
+        return {
+          message:
+            'Để cải thiện kỹ thuật cầu lông, bạn nên tập đúng động tác, tăng dần cường độ và chú ý di chuyển chân. ' +
+            'Bạn muốn tìm hiểu kỹ thuật nào cụ thể để mình hướng dẫn chi tiết hơn?',
+          products: [],
+        }
+
+      case 'badminton_knowledge':
+        return {
+          message:
+            'Mình có thể hỗ trợ giải thích luật chơi, cách tính điểm, vị trí thi đấu và các kiến thức cầu lông. ' +
+            'Bạn hãy cho mình biết nội dung cụ thể muốn tìm hiểu nhé.',
+          products: [],
+        }
+
+      case 'out_of_scope':
+        return {
+          message:
+            'Mình là trợ lý của Ace Badminton Shop, chuyên hỗ trợ các nội dung liên quan đến cầu lông và vợt cầu lông. ' +
+            'Bạn có câu hỏi nào về cầu lông không?',
+          products: [],
+        }
+
+      default:
+        return {
+          message: 'Bạn có thể nói rõ hơn điều muốn tìm hiểu để mình hỗ trợ chính xác nhé.',
+          products: [],
+        }
+    }
+  }
+
 
   const line = (p: any) =>
     `- **${p.name}** (${p.brand?.name || 'Chưa rõ hãng'}) — ${p.price || 'Chưa có giá'}`
