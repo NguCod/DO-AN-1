@@ -44,8 +44,19 @@ export function Products() {
       search: filters.search || undefined,
     }).then((data) => {
       let filtered = data;
-      if (filters.minPrice > 0) filtered = filtered.filter(p => formatPrice(p.price) >= filters.minPrice);
-      if (filters.maxPrice < 5_000_000) filtered = filtered.filter(p => formatPrice(p.price) <= filters.maxPrice);
+      if (filters.minPrice > 0) {
+  filtered = filtered.filter((p) => {
+    const productMax = p.maxPriceVnd ?? formatPrice(p.price);
+    return productMax >= filters.minPrice;
+  });
+}
+
+if (filters.maxPrice < 5_000_000) {
+  filtered = filtered.filter((p) => {
+    const productMin = p.minPriceVnd ?? formatPrice(p.price);
+    return productMin <= filters.maxPrice;
+  });
+}
       setProducts(filtered);
       setLoading(false);
     }).catch(() => setLoading(false));
@@ -230,7 +241,9 @@ export function Products() {
               name: p.name,
               brand: p.brand?.name || '',
               price: formatPrice(p.price),
-              description: p.playstyle || '',
+minPriceVnd: p.minPriceVnd ?? null,
+maxPriceVnd: p.maxPriceVnd ?? null,
+description: p.playstyle || '',
               category: p.series,
               imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,

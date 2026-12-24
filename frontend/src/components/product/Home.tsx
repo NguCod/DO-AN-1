@@ -205,7 +205,11 @@ export function Home() {
                           </p>
                           <h3 className="font-display text-lg font-bold text-white truncate">{p.name}</h3>
                           <p className="font-display text-xl font-bold text-clay-400 mt-1">
-                            {formatVND(typeof p.price === 'string' ? parsePrice(p.price) : p.priceVnd || p.price)}
+                            {p.minPriceVnd != null &&
+ p.maxPriceVnd != null &&
+ p.minPriceVnd !== p.maxPriceVnd
+  ? `${formatVND(p.minPriceVnd)} – ${formatVND(p.maxPriceVnd)}`
+  : formatVND(typeof p.price === 'string' ? parsePrice(p.price) : p.priceVnd || p.price)}
                           </p>
                         </div>
                       </Link>
@@ -395,7 +399,9 @@ export function Home() {
               name: p.name,
               brand: p.brand?.name || '',
               price: typeof p.price === 'string' ? parsePrice(p.price) : (p.priceVnd || p.price),
-              description: p.playstyle || '',
+minPriceVnd: p.minPriceVnd ?? null,
+maxPriceVnd: p.maxPriceVnd ?? null,
+description: p.playstyle || '',
               category: p.series,
               imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,
@@ -428,7 +434,9 @@ export function Home() {
               name: p.name,
               brand: p.brand?.name || '',
               price: typeof p.price === 'string' ? parsePrice(p.price) : (p.priceVnd || p.price),
-              description: p.playstyle || '',
+minPriceVnd: p.minPriceVnd ?? null,
+maxPriceVnd: p.maxPriceVnd ?? null,
+description: p.playstyle || '',
               category: p.series,
               imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,

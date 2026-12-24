@@ -73,7 +73,11 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
 
         <div className="flex items-baseline gap-2 mb-3">
           <span className="font-display text-xl font-bold text-clay-400">
-            {formatVND(priceNum)}
+            {product.minPriceVnd != null &&
+ product.maxPriceVnd != null &&
+ product.minPriceVnd !== product.maxPriceVnd
+  ? `${formatVND(product.minPriceVnd)} – ${formatVND(product.maxPriceVnd)}`
+  : formatVND(priceNum)}
           </span>
         </div>
 

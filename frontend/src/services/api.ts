@@ -6,6 +6,9 @@ interface ApiProduct {
   brand: string;
   series: string;
   price: string;
+  priceVnd: number | null;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
   weight: string;
   stiffness: string;
   balance: string;

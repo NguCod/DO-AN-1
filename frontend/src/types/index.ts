@@ -3,6 +3,8 @@ export interface Product {
   name: string;
   brand: string;
   price: number;
+  minPriceVnd?: number | null;
+  maxPriceVnd?: number | null;
   description: string;
   category: string;
   imageUrl: string;

@@ -16,6 +16,9 @@ interface ApiProduct {
   brand: any;
   series: string;
   price: string;
+  priceVnd: number | null;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
   weight: string;
   stiffness: string;
   balance: string;
@@ -202,7 +205,11 @@ export function ProductDetail() {
 
             <div className="flex items-baseline gap-4">
               <span className="font-display text-4xl font-bold text-clay-400">
-                {formatVND(priceNum)}
+                {product.minPriceVnd != null &&
+ product.maxPriceVnd != null &&
+ product.minPriceVnd !== product.maxPriceVnd
+  ? `${formatVND(product.minPriceVnd)} – ${formatVND(product.maxPriceVnd)}`
+  : formatVND(priceNum)}
               </span>
               <span className="text-zinc-400">VNĐ</span>
             </div>
@@ -341,7 +348,11 @@ export function ProductDetail() {
                     </p>
                     <h3 className="font-display text-base font-bold text-white truncate">{p.name}</h3>
                     <p className="font-display text-lg font-bold text-clay-400 mt-1">
-                      {formatVND(formatPrice(p.price))}
+                      {p.minPriceVnd != null &&
+ p.maxPriceVnd != null &&
+ p.minPriceVnd !== p.maxPriceVnd
+  ? `${formatVND(p.minPriceVnd)} – ${formatVND(p.maxPriceVnd)}`
+  : formatVND(formatPrice(p.price))}
                     </p>
                   </div>
                 </Link>
