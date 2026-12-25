@@ -53,7 +53,7 @@ export function Products() {
   });
 }
 
-if (filters.maxPrice < 5_000_000) {
+if (searchParams.has('maxPrice')) {
   filtered = filtered.filter((p) => {
     const productMin = p.minPriceVnd ?? formatPrice(p.price);
     return productMin <= filters.maxPrice;
@@ -218,7 +218,7 @@ if (filters.maxPrice < 5_000_000) {
                   <Input
                     type="number"
                     placeholder="Max"
-                    value={filters.maxPrice < 5_000_000 ? filters.maxPrice : ''}
+                    value={searchParams.has('maxPrice') ? filters.maxPrice : ''}
                     onChange={(e) => updateParam('maxPrice', e.target.value && Number(e.target.value) < 5_000_000 ? e.target.value : null)}
                     className="py-2 text-sm"
                   />

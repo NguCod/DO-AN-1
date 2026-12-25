@@ -341,8 +341,8 @@ export function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {[
-              { id: 'vot', name: 'Vợt cầu lông', imageUrl: '/category-vot.svg' },
-              { id: 'qua', name: 'Quả cầu lông', imageUrl: '/placeholder.svg' },
+              { id: 'vot', name: 'Vợt cầu lông', imageUrl: 'https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184113/ace_badminton_categories/ace_badminton_category_vot.jpg' },
+              { id: 'qua', name: 'Quả cầu lông', imageUrl: 'https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184114/ace_badminton_categories/ace_badminton_category_cau.jpg' },
             ].map((cat, i) => (
               <Link
                 key={cat.id}
