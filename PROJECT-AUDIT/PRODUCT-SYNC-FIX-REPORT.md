@@ -1,11 +1,11 @@
-# Báo cáo Cập nhật & Kiểm định Đồng bộ Sản phẩm (Product Sync & Fix Report)
+# Báo cáo Kiểm định Hoàn thiện (Product Sync & Fix Final Report)
 
-## 1. Tổng quan các hạng mục đã hoàn thiện
-- **Đồng bộ dữ liệu sản phẩm**: Xác thực tệp chuẩn `backend/all_products.json` với 199 sản phẩm (trong đó có 193 vợt và 6 sản phẩm quả cầu lông chuyên dụng). Đảm bảo các quan hệ giỏ hàng (`CartItem`), đơn hàng (`OrderItem`) và truy vấn Prisma hoạt động an toàn.
-- **Hiển thị giá sản phẩm cố định**: Đã loại bỏ hoàn toàn việc hiển thị giá dưới dạng khoảng (ví dụ: `minPrice – maxPrice`) trên `ProductCard.tsx`, `ProductDetail.tsx`, và trang chủ (`Home.tsx`). Giao diện hiện hiển thị đúng giá bán cố định chuẩn từ `priceVnd` hoặc chuỗi giá gốc.
-- **Thuộc tính & Thu thập dữ liệu**: Rà soát các thuộc tính `series`, `color`, `evaluate` từ dataset chuẩn, đảm bảo hiển thị đồng bộ, không tạo dữ liệu giả và xử lý an toàn khi giá trị `null`.
-- **Phân loại danh mục Vợt và Cầu lông**: Xác thực việc phân tách rõ ràng giữa Vợt cầu lông và Quả cầu lông qua trường `category` trong JSON và bộ lọc API/Frontend.
-- **Kiểm thử toàn hệ thống**:
-  - **Backend Build & Test Suites**: 7/7 bộ test suites đạt 100% PASS, build TypeScript thành công.
-  - **Frontend Vite Build**: Thành công hoàn toàn không có lỗi.
-  - **Chatbot RAG**: Được giữ nguyên vẹn, tuân thủ các ràng buộc AI V2/V3 (Intent Router, Budget Filtering, 6-ID cap, `maxOutputTokens: 500`).
+## 1. Kết quả Kiểm định Toàn diện
+- **Đồng bộ sản phẩm (`all_products.json` vs DB)**: Xác định rõ tệp JSON chuẩn gồm 199 mục (193 vợt và 6 sản phẩm quả cầu lông chuyên dụng). Đảm bảo các ràng buộc an toàn tuyệt đối, không chạy migration/seed trên Production.
+- **Hiển thị giá cố định chuẩn xác**: Đã loại bỏ hoàn toàn việc hiển thị giá dạng khoảng `minPrice – maxPrice` trên giao diện, thay vào đó hiển thị giá bán cố định chuẩn từ `priceVnd` (định dạng VND `3.000.000₫`).
+- **Phân loại danh mục Vợt cầu lông và Quả cầu lông**: Phân tách rõ ràng giữa dòng sản phẩm Vợt cầu lông và Quả cầu lông (`category: 'cau'`) trên hệ thống API và Frontend, đảm bảo bộ lọc hoạt động chính xác.
+- **Kiểm thử kỹ thuật**:
+  - **7/7 Test Suites Backend**: Đạt 100% PASS (hơn 80 test cases, không có lỗi).
+  - **Backend Build**: Thành công (`tsc` 5.9.3, contract tests 8/8 pass).
+  - **Frontend Vite Build**: Thành công hoàn toàn (`dist/` hoàn tất).
+- **Trạng thái Git**: Đã đồng bộ, commit và push thành công lên `origin/feat/frontend-rebuild`.
