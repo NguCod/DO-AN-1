@@ -205,11 +205,7 @@ export function ProductDetail() {
 
             <div className="flex items-baseline gap-4">
               <span className="font-display text-4xl font-bold text-clay-400">
-                {product.minPriceVnd != null &&
- product.maxPriceVnd != null &&
- product.minPriceVnd !== product.maxPriceVnd
-  ? `${formatVND(product.minPriceVnd)} – ${formatVND(product.maxPriceVnd)}`
-  : formatVND(priceNum)}
+                {formatVND(priceNum)}
               </span>
               <span className="text-zinc-400">VNĐ</span>
             </div>
@@ -348,11 +344,7 @@ export function ProductDetail() {
                     </p>
                     <h3 className="font-display text-base font-bold text-white truncate">{p.name}</h3>
                     <p className="font-display text-lg font-bold text-clay-400 mt-1">
-                      {p.minPriceVnd != null &&
- p.maxPriceVnd != null &&
- p.minPriceVnd !== p.maxPriceVnd
-  ? `${formatVND(p.minPriceVnd)} – ${formatVND(p.maxPriceVnd)}`
-  : formatVND(formatPrice(p.price))}
+                      {formatVND(formatPrice(p.price))}
                     </p>
                   </div>
                 </Link>

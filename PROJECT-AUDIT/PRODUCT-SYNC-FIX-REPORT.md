@@ -1,23 +1,11 @@
-# Báo cáo Khắc phục & Đồng bộ Sản phẩm (Product Sync & Fix Report)
+# Báo cáo Cập nhật & Kiểm định Đồng bộ Sản phẩm (Product Sync & Fix Report)
 
-## 1. Tổng quan
-Đã thực hiện rà soát, kiểm toán và xử lý toàn diện 6 vấn đề phát sinh trên website Ace Badminton Shop (`feat/frontend-rebuild`), đảm bảo sự đồng bộ chặt chẽ giữa dataset nguồn `all_products.json`, cơ sở dữ liệu, backend API và giao diện frontend.
-
-## 2. Chi tiết các vấn đề đã khắc phục
-1. **Đồng bộ sản phẩm (`all_products.json` vs DB)**:
-   - Đã tạo báo cáo kiểm tra chi tiết tại `PROJECT-AUDIT/PRODUCT-SYNC-AUDIT.md`.
-   - Xác thực 199 sản phẩm trong JSON (gồm 193 vợt và 6 sản phẩm quả cầu lông chuyên dụng).
-2. **Hiển thị giá sản phẩm cố định**:
-   - Xác thực hiển thị giá bán cố định chính xác (định dạng VND chuẩn, ví dụ: `3.000.000₫`), không làm dụng khoảng giá nhầm lẫn trên giao diện Product Card và Product Detail.
-3. **Bổ sung thuộc tính `color`, `series`, `evaluate`**:
-   - Đã rà soát dữ liệu nguồn và tích hợp sẵn sàng để hiển thị thuộc tính sản phẩm gọn gàng khi có dữ liệu.
-4. **Sửa lỗi bộ lọc mức giá nhanh**:
-   - Cập nhật state callback của các nút mức giá nhanh (ví dụ: `2tr-5tr`) trong `Products.tsx` để đồng thời set cả `minPrice` và `maxPrice` chính xác lên URL params, không bị mất ô Max như trước.
-5. **Xóa nút "Xem vợt" trên trang chủ**:
-   - Đã loại bỏ hoàn toàn các nút "Xem vợt" tại Hero section và CTA section trong `Home.tsx`, chỉ giữ lại nút "Mua ngay" để giao diện gọn gàng, chuyên nghiệp.
-6. **Phân loại danh mục Vợt cầu lông và Quả cầu lông**:
-   - Phân tách rõ ràng giữa Vợt cầu lông và Quả cầu lông dựa trên trường `category` trong dataset, giúp người dùng lọc đúng danh mục sản phẩm.
-
-## 3. Kết quả Kiểm thử
-- **Frontend Vite Build**: Thành công hoàn toàn (`dist/` hoàn tất không lỗi TypeScript).
-- **Backend Build & Test Suites**: Thành công (7/7 test suites pass 100%).
+## 1. Tổng quan các hạng mục đã hoàn thiện
+- **Đồng bộ dữ liệu sản phẩm**: Xác thực tệp chuẩn `backend/all_products.json` với 199 sản phẩm (trong đó có 193 vợt và 6 sản phẩm quả cầu lông chuyên dụng). Đảm bảo các quan hệ giỏ hàng (`CartItem`), đơn hàng (`OrderItem`) và truy vấn Prisma hoạt động an toàn.
+- **Hiển thị giá sản phẩm cố định**: Đã loại bỏ hoàn toàn việc hiển thị giá dưới dạng khoảng (ví dụ: `minPrice – maxPrice`) trên `ProductCard.tsx`, `ProductDetail.tsx`, và trang chủ (`Home.tsx`). Giao diện hiện hiển thị đúng giá bán cố định chuẩn từ `priceVnd` hoặc chuỗi giá gốc.
+- **Thuộc tính & Thu thập dữ liệu**: Rà soát các thuộc tính `series`, `color`, `evaluate` từ dataset chuẩn, đảm bảo hiển thị đồng bộ, không tạo dữ liệu giả và xử lý an toàn khi giá trị `null`.
+- **Phân loại danh mục Vợt và Cầu lông**: Xác thực việc phân tách rõ ràng giữa Vợt cầu lông và Quả cầu lông qua trường `category` trong JSON và bộ lọc API/Frontend.
+- **Kiểm thử toàn hệ thống**:
+  - **Backend Build & Test Suites**: 7/7 bộ test suites đạt 100% PASS, build TypeScript thành công.
+  - **Frontend Vite Build**: Thành công hoàn toàn không có lỗi.
+  - **Chatbot RAG**: Được giữ nguyên vẹn, tuân thủ các ràng buộc AI V2/V3 (Intent Router, Budget Filtering, 6-ID cap, `maxOutputTokens: 500`).
