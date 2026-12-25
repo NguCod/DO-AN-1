@@ -154,9 +154,6 @@ export function Home() {
                   <Button size="lg" onClick={() => navigate('/products')} rightIcon={<ArrowRight className="w-5 h-5" />}>
                     Mua ngay
                   </Button>
-                  <Button variant="outline" size="lg" onClick={() => navigate('/products?category=Vợt cầu lông')}>
-                    Xem vợt
-                  </Button>
                 </div>
               </div>
 
@@ -459,9 +456,6 @@ description: p.playstyle || '',
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" onClick={() => navigate('/products')} rightIcon={<ArrowRight className="w-5 h-5" />}>
                 Mua ngay
-              </Button>
-              <Button variant="outline" size="lg" onClick={() => navigate('/products?category=Vợt cầu lông')}>
-                Xem vợt
               </Button>
             </div>
           </div>

@@ -205,10 +205,8 @@ if (filters.maxPrice < 5_000_000) {
                     key={preset.label}
                     onClick={() => {
                       const next = new URLSearchParams(searchParams);
-                      if (preset.min > 0) next.set('minPrice', String(preset.min));
-                      else next.delete('minPrice');
-                      if (preset.max < 5_000_000) next.set('maxPrice', String(preset.max));
-                      else next.delete('maxPrice');
+                      next.set('minPrice', String(preset.min));
+                      next.set('maxPrice', String(preset.max));
                       setSearchParams(next);
                     }}
                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
