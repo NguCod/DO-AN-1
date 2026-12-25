@@ -9,7 +9,7 @@
     "stiffness": "Siêu Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
-    "image": "http://localhost:3000/uploads/yonex_1_astrox_100zz_kurenai.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182447/ace_badminton_products/ace_badminton_image15.png",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện."
   },
   {
@@ -21,7 +21,7 @@
     "stiffness": "Siêu Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
-    "image": "http://localhost:3000/uploads/yonex_2_astrox_100zz_navy.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182488/ace_badminton_products/ace_badminton_image32.png",
     "color": "Xanh dương | Đen | Cam",
     "evaluate": "3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -34,7 +34,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
-    "image": "http://localhost:3000/uploads/yonex_3_astrox_100tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182466/ace_badminton_products/ace_badminton_image177.png",
     "color": "Đen | Vàng",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -47,7 +47,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_4_astrox_100game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182501/ace_badminton_products/ace_badminton_image5.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -60,7 +60,7 @@
     "stiffness": "Siêu Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
-    "image": "http://localhost:3000/uploads/yonex_5_astrox_100zz_va.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182491/ace_badminton_products/ace_badminton_image36.png",
     "color": "Đỏ | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện. | 3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện."
   },
@@ -73,7 +73,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Smash uy lực, đòi hỏi kỹ thuật và lực cổ tay tốt.",
-    "image": "http://localhost:3000/uploads/yonex_6_astrox_100tour_va.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182466/ace_badminton_products/ace_badminton_image177.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -86,7 +86,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_7_astrox_100game_va.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182501/ace_badminton_products/ace_badminton_image5.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -99,7 +99,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công cuối sân, đập cầu mạnh.",
-    "image": "http://localhost:3000/uploads/yonex_8_astrox_99_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182529/ace_badminton_products/ace_badminton_image9.png",
     "color": "Xanh lá | Đen",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -112,7 +112,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công cuối sân, đập cầu mạnh.",
-    "image": "http://localhost:3000/uploads/yonex_9_astrox_99_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182479/ace_badminton_products/ace_badminton_image2.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -125,7 +125,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_10_astrox_99_game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182515/ace_badminton_products/ace_badminton_image7.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -138,7 +138,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_11_astrox_99_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182433/ace_badminton_products/ace_badminton_image13.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -151,7 +151,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Đánh đôi vị trí cầu sau, chuyên đập cầu.",
-    "image": "http://localhost:3000/uploads/yonex_12_astrox_88d_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182505/ace_badminton_products/ace_badminton_image55.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -164,7 +164,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Đánh đôi vị trí cầu sau, chuyên đập cầu.",
-    "image": "http://localhost:3000/uploads/yonex_13_astrox_88d_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182487/ace_badminton_products/ace_badminton_image30.png",
     "color": "Bạc | Đen",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -177,7 +177,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_14_astrox_88d_game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182509/ace_badminton_products/ace_badminton_image60.png",
     "color": "Cam | Đen",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -190,7 +190,7 @@
     "stiffness": "Cứng",
     "balance": "Hơi nặng đầu",
     "playstyle": "Đánh đôi vị trí cầu trước, tấn công nhanh và điều cầu.",
-    "image": "http://localhost:3000/uploads/yonex_15_astrox_88s_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182455/ace_badminton_products/ace_badminton_image16.png",
     "color": "Xanh ngọc | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -203,7 +203,7 @@
     "stiffness": "Cứng",
     "balance": "Hơi nặng đầu",
     "playstyle": "Đánh đôi vị trí cầu trước, tấn công nhanh và điều cầu.",
-    "image": "http://localhost:3000/uploads/yonex_16_astrox_88s_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182413/ace_badminton_products/ace_badminton_image10.png",
     "color": "Đen | Vàng",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -216,7 +216,7 @@
     "stiffness": "Trung bình",
     "balance": "Hơi nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_17_astrox_88s_game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182511/ace_badminton_products/ace_badminton_image63.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -229,7 +229,7 @@
     "stiffness": "Dẻo",
     "balance": "Hơi nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_18_astrox_88_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182490/ace_badminton_products/ace_badminton_image35.png",
     "color": "Đỏ | Đen",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -242,7 +242,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Công thủ cân đối nhưng vẫn thiên tấn công.",
-    "image": "http://localhost:3000/uploads/yonex_19_astrox_77_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182516/ace_badminton_products/ace_badminton_image70.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -255,7 +255,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_20_astrox_77_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182493/ace_badminton_products/ace_badminton_image39.png",
     "color": "Đỏ | Cam | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -268,7 +268,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_21_astrox_77_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182481/ace_badminton_products/ace_badminton_image22.png",
     "color": "Đỏ | Xanh dương | Trắng",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -281,7 +281,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_22_astrox_77_tour_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182493/ace_badminton_products/ace_badminton_image39.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -294,7 +294,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_23_astrox_77_play_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182481/ace_badminton_products/ace_badminton_image22.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -307,7 +307,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_24_astrox_nextage.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182492/ace_badminton_products/ace_badminton_image38.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -320,7 +320,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dễ tiếp cận hơn, phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_25_astrox_70.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182508/ace_badminton_products/ace_badminton_image59.png",
     "color": "Bạc | Đen",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -333,7 +333,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người mới chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_26_astrox_01_feel.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182500/ace_badminton_products/ace_badminton_image49.png",
     "color": "Cam | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -346,7 +346,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người mới chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_27_astrox_01_ability.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182510/ace_badminton_products/ace_badminton_image61.png",
     "color": "Xanh ngọc | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -359,7 +359,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người mới chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_28_astrox_01_clear.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182510/ace_badminton_products/ace_badminton_image62.png",
     "color": "Đen | Vàng",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -372,7 +372,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người mới chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_29_astrox_02_feel.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182513/ace_badminton_products/ace_badminton_image67.png",
     "color": "Xanh dương | Đen",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -385,7 +385,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người mới chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_30_astrox_02_ability.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182517/ace_badminton_products/ace_badminton_image73.png",
     "color": "Đỏ | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện."
   },
@@ -398,7 +398,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người mới chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_31_astrox_02_clear.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182513/ace_badminton_products/ace_badminton_image66.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -411,7 +411,7 @@
     "stiffness": "Siêu cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản tạt tốc độ cao, drive nhanh.",
-    "image": "http://localhost:3000/uploads/yonex_32_nanoflare_1000_z.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182529/ace_badminton_products/ace_badminton_image90.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -424,7 +424,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản tạt tốc độ cao, drive nhanh.",
-    "image": "http://localhost:3000/uploads/yonex_33_nanoflare_1000_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182511/ace_badminton_products/ace_badminton_image64.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -437,7 +437,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_34_nanoflare_1000_game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182522/ace_badminton_products/ace_badminton_image81.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -450,7 +450,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_35_nanoflare_1000_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182522/ace_badminton_products/ace_badminton_image80.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -463,7 +463,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản xạ nhanh, điều cầu và phòng thủ chủ động.",
-    "image": "http://localhost:3000/uploads/yonex_36_nanoflare_800_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182519/ace_badminton_products/ace_badminton_image76.png",
     "color": "Tím | Đen",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -476,7 +476,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản xạ nhanh, điều cầu và phòng thủ chủ động.",
-    "image": "http://localhost:3000/uploads/yonex_37_nanoflare_800_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182514/ace_badminton_products/ace_badminton_image69.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -489,7 +489,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_38_nanoflare_800_game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182524/ace_badminton_products/ace_badminton_image83.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -502,7 +502,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_39_nanoflare_800_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182527/ace_badminton_products/ace_badminton_image88.png",
     "color": "Bạc | Đen",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -515,7 +515,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Tốc độ và công thủ linh hoạt.",
-    "image": "http://localhost:3000/uploads/yonex_40_nanoflare_700_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182521/ace_badminton_products/ace_badminton_image79.png",
     "color": "Cam | Đen",
     "evaluate": "3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -528,7 +528,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Tốc độ và công thủ linh hoạt.",
-    "image": "http://localhost:3000/uploads/yonex_41_nanoflare_700_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182523/ace_badminton_products/ace_badminton_image82.png",
     "color": "Xanh ngọc | Đen",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -541,7 +541,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_42_nanoflare_700_game.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182528/ace_badminton_products/ace_badminton_image89.png",
     "color": "Đen | Vàng",
     "evaluate": "3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -554,7 +554,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_43_nanoflare_700_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182518/ace_badminton_products/ace_badminton_image75.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -567,7 +567,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp đánh đôi, phản tạt và điều cầu.",
-    "image": "http://localhost:3000/uploads/yonex_44_nanoflare_nextage.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182534/ace_badminton_products/ace_badminton_image98.png",
     "color": "Đỏ | Đen",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -580,7 +580,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Tốc độ và công thủ linh hoạt.",
-    "image": "http://localhost:3000/uploads/yonex_45_nanoflare_70.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182521/ace_badminton_products/ace_badminton_image79.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -593,7 +593,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Tốc độ và công thủ linh hoạt.",
-    "image": "http://localhost:3000/uploads/yonex_46_nanoflare_700_tour_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182523/ace_badminton_products/ace_badminton_image82.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -606,7 +606,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_47_nanoflare_700_game_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182528/ace_badminton_products/ace_badminton_image89.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -619,7 +619,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_48_nanoflare_700_play_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182518/ace_badminton_products/ace_badminton_image75.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -632,7 +632,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_49_nanoflare_001_ability.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182533/ace_badminton_products/ace_badminton_image97.png",
     "color": "Vàng | Trắng",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -645,7 +645,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_50_nanoflare_001_feel.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182428/ace_badminton_products/ace_badminton_image121.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -658,7 +658,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_51_nanoflare_001_clear.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182479/ace_badminton_products/ace_badminton_image195.png",
     "color": "Bạc | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -671,7 +671,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_52_nanoflare_002_ability.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182422/ace_badminton_products/ace_badminton_image113.png",
     "color": "Cam | Đen",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -684,7 +684,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_53_nanoflare_002_feel.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182432/ace_badminton_products/ace_badminton_image129.png",
     "color": "Xanh ngọc | Đen",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -697,7 +697,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "http://localhost:3000/uploads/yonex_54_nanoflare_002_clear.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182456/ace_badminton_products/ace_badminton_image162.png",
     "color": "Đen | Vàng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -710,7 +710,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Kiểm soát toàn diện, điều cầu, phản tạt và tấn công có tính toán.",
-    "image": "http://localhost:3000/uploads/yonex_55_arcsaber_11_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182426/ace_badminton_products/ace_badminton_image119.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -723,7 +723,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện, phù hợp người chơi khá.",
-    "image": "http://localhost:3000/uploads/yonex_56_arcsaber_11_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182424/ace_badminton_products/ace_badminton_image116.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -736,7 +736,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Người mới và người chơi phong trào cần cây vợt dễ làm quen.",
-    "image": "http://localhost:3000/uploads/yonex_57_arcsaber_11_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182432/ace_badminton_products/ace_badminton_image128.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -749,7 +749,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Điều cầu, phòng thủ, phản tạt và kiểm soát nhịp độ.",
-    "image": "http://localhost:3000/uploads/yonex_58_arcsaber_7_pro.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182427/ace_badminton_products/ace_badminton_image120.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -762,7 +762,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Công thủ cân bằng, dễ tiếp cận hơn bản Pro.",
-    "image": "http://localhost:3000/uploads/yonex_59_arcsaber_7_tour.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182441/ace_badminton_products/ace_badminton_image141.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -775,7 +775,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Người mới và người chơi phong trào cần cây vợt dễ làm quen.",
-    "image": "http://localhost:3000/uploads/yonex_60_arcsaber_7_play.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182441/ace_badminton_products/ace_badminton_image142.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -788,7 +788,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Công thủ cân bằng, dễ tiếp cận hơn bản Pro.",
-    "image": "http://localhost:3000/uploads/yonex_61_arcsaber_7_tour_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182441/ace_badminton_products/ace_badminton_image141.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -801,7 +801,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Người mới và người chơi phong trào cần cây vợt dễ làm quen.",
-    "image": "http://localhost:3000/uploads/yonex_62_arcsaber_7_play_lmt.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182441/ace_badminton_products/ace_badminton_image142.png",
     "color": "Đỏ | Đen",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -814,7 +814,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Người mới và người chơi phong trào cần cây vợt dễ làm quen.",
-    "image": "http://localhost:3000/uploads/yonex_63_arcsaber_2_ability.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182467/ace_badminton_products/ace_badminton_image179.png",
     "color": "Cam | Trắng",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện."
   },
@@ -827,7 +827,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Người mới và người chơi phong trào cần cây vợt dễ làm quen.",
-    "image": "http://localhost:3000/uploads/yonex_64_arcsaber_2_clear.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182435/ace_badminton_products/ace_badminton_image132.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -840,7 +840,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Người mới và người chơi phong trào cần cây vợt dễ làm quen.",
-    "image": "http://localhost:3000/uploads/yonex_65_arcsaber_2_feel.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182424/ace_badminton_products/ace_badminton_image115.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -853,7 +853,7 @@
     "stiffness": "Siêu cứng",
     "balance": "Cân bằng",
     "playstyle": "Tấn công kết hợp kiểm soát, dành cho người chơi trình độ cao.",
-    "image": "http://localhost:3000/uploads/yonex_66_duora_z_strike.png",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182440/ace_badminton_products/ace_badminton_image140.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -866,7 +866,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công mạnh, smash uy lực, phù hợp người chơi trình độ cao.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182480/ace_badminton_products/ace_badminton_image21.png",
     "color": "Cam | Vàng | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -879,7 +879,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công mạnh, smash uy lực, phù hợp người chơi trình độ cao.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182480/ace_badminton_products/ace_badminton_image21.png",
     "color": "Đen | Vàng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -892,7 +892,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Thiên công, đánh đơn và đập cầu cuối sân.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182461/ace_badminton_products/ace_badminton_image17.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -905,7 +905,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Công thủ linh hoạt hơn trong nhóm Axforce 90.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182504/ace_badminton_products/ace_badminton_image54.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -918,7 +918,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Công thủ linh hoạt, tấn công nhanh",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182489/ace_badminton_products/ace_badminton_image34.png",
     "color": "Đỏ | Đen",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -931,7 +931,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công mạnh nhưng vẫn giữ khả năng xoay trở.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182461/ace_badminton_products/ace_badminton_image17.png",
     "color": "Tím | Xanh dương",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -944,7 +944,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công mạnh nhưng vẫn giữ khả năng xoay trở.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182461/ace_badminton_products/ace_badminton_image17.png",
     "color": "Hồng | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -957,7 +957,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công phong trào, đập cầu và phản công",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182468/ace_badminton_products/ace_badminton_image18.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện."
   },
@@ -970,7 +970,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công phong trào, đập cầu và phản công",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182475/ace_badminton_products/ace_badminton_image19.png",
     "color": "Bạc | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -983,7 +983,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Dành cho người thích thiên công nhưng không muốn dùng vợt quá khó.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182506/ace_badminton_products/ace_badminton_image56.png",
     "color": "Vàng | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -996,7 +996,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dành cho người thích thiên công nhưng không muốn dùng vợt quá khó.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182502/ace_badminton_products/ace_badminton_image52.png",
     "color": "Cam | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -1009,7 +1009,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Dành cho người thích thiên công nhưng không muốn dùng vợt quá khó.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182485/ace_badminton_products/ace_badminton_image29.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1022,7 +1022,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Người chơi phong trào và người mới muốn làm quen lối chơi tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182463/ace_badminton_products/ace_badminton_image173.png",
     "color": "Đen | Đỏ",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -1035,7 +1035,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Người chơi phong trào và người mới muốn làm quen lối chơi tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182480/ace_badminton_products/ace_badminton_image21.png",
     "color": "Xanh ngọc | Tím",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1048,7 +1048,7 @@
     "stiffness": "Dẻo",
     "balance": "Nặng đầu",
     "playstyle": "Người chơi phong trào và người mới muốn làm quen lối chơi tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182461/ace_badminton_products/ace_badminton_image17.png",
     "color": "Chưa xác minh",
     "evaluate": "Chưa có dữ liệu đánh giá tương ứng trong CSDL."
   },
@@ -1061,7 +1061,7 @@
     "stiffness": "Dẻo",
     "balance": "Nặng đầu",
     "playstyle": "Người chơi phong trào và người mới muốn làm quen lối chơi tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182489/ace_badminton_products/ace_badminton_image33.png",
     "color": "Đen | Vàng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1074,7 +1074,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Người chơi phong trào và người mới muốn làm quen lối chơi tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182533/ace_badminton_products/ace_badminton_image96.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1087,7 +1087,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Kiểm soát, điều cầu, phản tạt và công thủ toàn diện.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182494/ace_badminton_products/ace_badminton_image41.png",
     "color": "Đỏ | Đen",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1100,7 +1100,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng, hơi nặng đầu",
     "playstyle": "Tăng khả năng tấn công, phù hợp người chơi khá và giỏi.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182494/ace_badminton_products/ace_badminton_image41.png",
     "color": "Tím | Xanh dương",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1113,7 +1113,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Kiểm soát nhịp độ trận đấu, phản công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182514/ace_badminton_products/ace_badminton_image68.png",
     "color": "Cam | Xanh dương | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -1126,7 +1126,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Đánh đôi linh hoạt, điều cầu chính xác.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182498/ace_badminton_products/ace_badminton_image47.png",
     "color": "Hồng | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -1139,7 +1139,7 @@
     "stiffness": "Trung bình – cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Đánh đôi linh hoạt, điều cầu chính xác.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182518/ace_badminton_products/ace_badminton_image74.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -1152,7 +1152,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp phong trào, ưu tiên sự ổn định.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182413/ace_badminton_products/ace_badminton_image100.png",
     "color": "Bạc | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1165,7 +1165,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp phong trào, ưu tiên sự ổn định.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182433/ace_badminton_products/ace_badminton_image130.png",
     "color": "Cam | Trắng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1178,7 +1178,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp phong trào, ưu tiên sự ổn định.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182526/ace_badminton_products/ace_badminton_image86.png",
     "color": "Đen | Đỏ",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -1191,7 +1191,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp phong trào, ưu tiên sự ổn định.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182503/ace_badminton_products/ace_badminton_image53.png",
     "color": "Xanh ngọc | Tím",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1204,7 +1204,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản tạt nhanh, phòng thủ chủ động.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182464/ace_badminton_products/ace_badminton_image175.png",
     "color": "Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1217,7 +1217,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản xạ nhanh, tốc độ và độ chính xác.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182532/ace_badminton_products/ace_badminton_image94.png",
     "color": "Đen | Vàng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -1230,7 +1230,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Drive, bắt lưới, phản công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182534/ace_badminton_products/ace_badminton_image99.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1243,7 +1243,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "Đánh đôi tốc độ cao.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182414/ace_badminton_products/ace_badminton_image101.png",
     "color": "Đỏ | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1256,7 +1256,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Công thủ nhanh, dễ xoay chuyển.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182428/ace_badminton_products/ace_badminton_image122.png",
     "color": "Tím | Xanh dương",
     "evaluate": "3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1269,7 +1269,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Công thủ nhanh, dễ xoay chuyển.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182430/ace_badminton_products/ace_badminton_image125.png",
     "color": "Hồng | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1282,7 +1282,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nhẹ đầu",
     "playstyle": "Người chơi thích vợt nhẹ, nữ và người có lực cổ tay hạn chế.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182519/ace_badminton_products/ace_badminton_image77.png",
     "color": "Vàng | Trắng",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -1295,7 +1295,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng, hơi nhẹ đầu",
     "playstyle": "Phong trào, đánh đôi và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182465/ace_badminton_products/ace_badminton_image176.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1308,7 +1308,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phong trào, đánh đôi và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182475/ace_badminton_products/ace_badminton_image190.png",
     "color": "Bạc | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1321,7 +1321,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phong trào, đánh đôi và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182415/ace_badminton_products/ace_badminton_image102.png",
     "color": "Đỏ | Trắng",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1334,7 +1334,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện, kiểm soát và tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182470/ace_badminton_products/ace_badminton_image182.png",
     "color": "Đỏ | Xanh dương | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1347,7 +1347,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Tấn công kết hợp điều cầu.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182425/ace_badminton_products/ace_badminton_image118.png",
     "color": "Cam | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -1360,7 +1360,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Thiên kiểm soát.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182425/ace_badminton_products/ace_badminton_image117.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -1373,7 +1373,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Thiên tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182417/ace_badminton_products/ace_badminton_image105.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1386,7 +1386,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Phòng thủ, điều cầu và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182467/ace_badminton_products/ace_badminton_image178.png",
     "color": "Đen | Đỏ",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -1399,7 +1399,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Phòng thủ, điều cầu và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182429/ace_badminton_products/ace_badminton_image124.png",
     "color": "Xanh ngọc | Tím",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1412,7 +1412,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phong trào, công thủ đa dạng.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182436/ace_badminton_products/ace_badminton_image134.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1425,7 +1425,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phong trào, công thủ đa dạng.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182436/ace_badminton_products/ace_badminton_image135.png",
     "color": "Xanh dương | Đỏ | Trắng",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1438,7 +1438,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182442/ace_badminton_products/ace_badminton_image143.png",
     "color": "Đen | Vàng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -1451,7 +1451,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công mạnh, đánh cuối sân.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182438/ace_badminton_products/ace_badminton_image138.png",
     "color": "Xanh lá | Vàng | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1464,7 +1464,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Kiểm soát và điều cầu.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182458/ace_badminton_products/ace_badminton_image166.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1477,7 +1477,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Smash, ép sân và tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182451/ace_badminton_products/ace_badminton_image153.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1490,7 +1490,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182446/ace_badminton_products/ace_badminton_image149.png",
     "color": "Cam | Đỏ | Trắng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -1503,7 +1503,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Phòng thủ và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182443/ace_badminton_products/ace_badminton_image145.png",
     "color": "Đỏ | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -1516,7 +1516,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Thiên công, thích hợp đánh đôi vị trí cầu sau.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182453/ace_badminton_products/ace_badminton_image158.png",
     "color": "Tím | Xanh dương",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -1529,7 +1529,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Người chơi phong trào, dễ tiếp cận hơn.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182470/ace_badminton_products/ace_badminton_image183.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1542,7 +1542,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Người chơi phong trào, dễ tiếp cận hơn.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182439/ace_badminton_products/ace_badminton_image139.png",
     "color": "Hồng | Đen",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1555,7 +1555,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Người chơi phong trào, dễ tiếp cận hơn.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182443/ace_badminton_products/ace_badminton_image144.png",
     "color": "Cam | Trắng",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -1568,7 +1568,7 @@
     "stiffness": "Trung bình",
     "balance": "Nhẹ đầu",
     "playstyle": "Người chơi phong trào, dễ tiếp cận hơn.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182443/ace_badminton_products/ace_badminton_image144.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1581,7 +1581,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "Tấn công, smash và ép sân.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182444/ace_badminton_products/ace_badminton_image147.png",
     "color": "Bạc | Đen",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -1594,7 +1594,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện, phản công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182464/ace_badminton_products/ace_badminton_image174.png",
     "color": "Cam | Trắng",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -1607,7 +1607,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện, phản công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182464/ace_badminton_products/ace_badminton_image174.png",
     "color": "Đen | Đỏ",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1620,7 +1620,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Tấn công, smash và ép sân.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182469/ace_badminton_products/ace_badminton_image181.png",
     "color": "Cam | Vàng | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1633,7 +1633,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phong trào, thiên về sự ổn định.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182446/ace_badminton_products/ace_badminton_image148.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1646,7 +1646,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Người mới chơi.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182453/ace_badminton_products/ace_badminton_image157.png",
     "color": "Vàng | Trắng",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1659,7 +1659,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Cân bằng",
     "playstyle": "Phản tạt, phòng thủ và đánh đôi.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182456/ace_badminton_products/ace_badminton_image161.png",
     "color": "Xanh ngọc | Tím",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1672,7 +1672,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Hơi nặng đầu",
     "playstyle": "Nhẹ nhưng thiên công hơn.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182456/ace_badminton_products/ace_badminton_image161.png",
     "color": "Đen | Vàng",
     "evaluate": "3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1685,7 +1685,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản xạ và xoay vợt nhanh.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182456/ace_badminton_products/ace_badminton_image161.png",
     "color": "Xanh dương | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1698,7 +1698,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Phù hợp người chơi phong trào.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182462/ace_badminton_products/ace_badminton_image171.png",
     "color": "Đỏ | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1711,7 +1711,7 @@
     "stiffness": "Dẻo",
     "balance": "Nhẹ đầu",
     "playstyle": "Phản xạ và xoay vợt nhanh.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182452/ace_badminton_products/ace_badminton_image156.png",
     "color": "Tím | Xanh dương",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1724,7 +1724,7 @@
     "stiffness": "Dẻo vừa",
     "balance": "Nặng đầu",
     "playstyle": "Người thích vợt nhẹ nhưng vẫn muốn trợ lực tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182457/ace_badminton_products/ace_badminton_image163.png",
     "color": "Hồng | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -1737,7 +1737,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "Đánh đôi, phản công và thiên tấn công.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182455/ace_badminton_products/ace_badminton_image160.png",
     "color": "Trắng",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -1750,7 +1750,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182462/ace_badminton_products/ace_badminton_image172.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1763,7 +1763,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "Thiên tấn công, đập cầu.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182450/ace_badminton_products/ace_badminton_image152.png",
     "color": "Bạc | Đen",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1776,7 +1776,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Công thủ toàn diện.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182460/ace_badminton_products/ace_badminton_image168.png",
     "color": "Cam | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1789,7 +1789,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "Thiên tấn công, đập cầu.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182454/ace_badminton_products/ace_badminton_image159.png",
     "color": "Xanh dương | Xanh ngọc | Cyan | Trắng",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -1802,7 +1802,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Đánh cơ bản, dễ làm quen, phù hợp người mới.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182457/ace_badminton_products/ace_badminton_image164.png",
     "color": "Vàng | Trắng",
     "evaluate": "3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -1815,7 +1815,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Đánh cơ bản, dễ làm quen, phù hợp người mới.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182471/ace_badminton_products/ace_badminton_image184.png",
     "color": "Cam | Đỏ | Trắng",
     "evaluate": "3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện. | 3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1828,7 +1828,7 @@
     "stiffness": "Dẻo",
     "balance": "Cân bằng",
     "playstyle": "Đánh cơ bản, dễ làm quen, phù hợp người mới.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182451/ace_badminton_products/ace_badminton_image154.png",
     "color": "Đen | Đỏ",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -1841,7 +1841,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phong trào, điều cầu và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182461/ace_badminton_products/ace_badminton_image170.png",
     "color": "Xanh ngọc | Tím",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -1854,7 +1854,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "Phong trào, điều cầu và phản tạt.",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182459/ace_badminton_products/ace_badminton_image167.png",
     "color": "Xanh lá | Trắng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -1867,7 +1867,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182473/ace_badminton_products/ace_badminton_image188.png",
     "color": "Đen | Đỏ",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -1880,7 +1880,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182473/ace_badminton_products/ace_badminton_image188.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -1893,7 +1893,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182478/ace_badminton_products/ace_badminton_image193.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1906,7 +1906,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182478/ace_badminton_products/ace_badminton_image193.png",
     "color": "Tím | Đen",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện."
   },
@@ -1919,7 +1919,7 @@
     "stiffness": "Trung bình – cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182427/ace_badminton_products/ace_badminton_image12.png",
     "color": "Đỏ | Trắng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -1932,7 +1932,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182482/ace_badminton_products/ace_badminton_image23.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -1945,7 +1945,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182412/ace_badminton_products/ace_badminton_image1.png",
     "color": "Vàng | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -1958,7 +1958,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182412/ace_badminton_products/ace_badminton_image1.png",
     "color": "Hồng | Trắng",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -1971,7 +1971,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182494/ace_badminton_products/ace_badminton_image40.png",
     "color": "Bạc | Xanh dương",
     "evaluate": "3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -1984,7 +1984,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182480/ace_badminton_products/ace_badminton_image20.png",
     "color": "Cam | Đen",
     "evaluate": "4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -1997,7 +1997,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182482/ace_badminton_products/ace_badminton_image24.png",
     "color": "Đen | Đỏ",
     "evaluate": "4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện."
   },
@@ -2010,7 +2010,7 @@
     "stiffness": "Cứng",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182472/ace_badminton_products/ace_badminton_image186.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -2023,7 +2023,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182471/ace_badminton_products/ace_badminton_image185.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -2036,7 +2036,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182497/ace_badminton_products/ace_badminton_image45.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 3/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Một vài điểm vẫn có thể cải thiện."
   },
@@ -2049,7 +2049,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182508/ace_badminton_products/ace_badminton_image6.png",
     "color": "Đỏ | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -2062,7 +2062,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182508/ace_badminton_products/ace_badminton_image6.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -2075,7 +2075,7 @@
     "stiffness": "Trung bình",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182507/ace_badminton_products/ace_badminton_image58.png",
     "color": "Vàng | Đen",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -2088,7 +2088,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng – hơi nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182472/ace_badminton_products/ace_badminton_image187.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -2101,7 +2101,7 @@
     "stiffness": "Trung bình – cứng vừa",
     "balance": "Nặng đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182524/ace_badminton_products/ace_badminton_image84.png",
     "color": "Bạc | Xanh dương",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -2114,7 +2114,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182497/ace_badminton_products/ace_badminton_image46.png",
     "color": "Cam | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -2127,7 +2127,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182497/ace_badminton_products/ace_badminton_image46.png",
     "color": "Đen | Đỏ",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -2140,7 +2140,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng – hơi nhẹ đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182501/ace_badminton_products/ace_badminton_image50.png",
     "color": "Xanh dương | Đen",
     "evaluate": "3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -2153,7 +2153,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182506/ace_badminton_products/ace_badminton_image57.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -2166,7 +2166,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nhẹ đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182477/ace_badminton_products/ace_badminton_image192.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -2179,7 +2179,7 @@
     "stiffness": "Cứng",
     "balance": "Nhẹ đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182526/ace_badminton_products/ace_badminton_image87.png",
     "color": "Đỏ | Trắng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng."
   },
@@ -2192,7 +2192,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182532/ace_badminton_products/ace_badminton_image95.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -2205,7 +2205,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182525/ace_badminton_products/ace_badminton_image85.png",
     "color": "Vàng | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -2218,7 +2218,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nhẹ đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182517/ace_badminton_products/ace_badminton_image72.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -2231,7 +2231,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Nhẹ đầu",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182476/ace_badminton_products/ace_badminton_image191.png",
     "color": "Bạc | Xanh dương",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -2244,7 +2244,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182474/ace_badminton_products/ace_badminton_image189.png",
     "color": "Cam | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -2257,7 +2257,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182531/ace_badminton_products/ace_badminton_image93.png",
     "color": "Đen | Đỏ",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -2270,7 +2270,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182423/ace_badminton_products/ace_badminton_image114.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -2283,7 +2283,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182530/ace_badminton_products/ace_badminton_image92.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -2296,7 +2296,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182532/ace_badminton_products/ace_badminton_image95.png",
     "color": "Tím | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -2309,7 +2309,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182416/ace_badminton_products/ace_badminton_image103.png",
     "color": "Đỏ | Trắng",
     "evaluate": "3/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Một vài điểm vẫn có thể cải thiện. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện."
   },
@@ -2322,7 +2322,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182420/ace_badminton_products/ace_badminton_image110.png",
     "color": "Xanh lá | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -2335,7 +2335,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182501/ace_badminton_products/ace_badminton_image50.png",
     "color": "Vàng | Đen",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -2348,7 +2348,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182418/ace_badminton_products/ace_badminton_image107.png",
     "color": "Hồng | Trắng",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 4/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm."
   },
@@ -2361,7 +2361,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182418/ace_badminton_products/ace_badminton_image107.png",
     "color": "Bạc | Xanh dương",
     "evaluate": "3/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Một vài điểm vẫn có thể cải thiện. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng."
   },
@@ -2374,7 +2374,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182418/ace_badminton_products/ace_badminton_image107.png",
     "color": "Cam | Đen",
     "evaluate": "3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng."
   },
@@ -2387,7 +2387,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182448/ace_badminton_products/ace_badminton_image150.png",
     "color": "Đen | Đỏ",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 4/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt."
   },
@@ -2400,7 +2400,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182419/ace_badminton_products/ace_badminton_image109.png",
     "color": "Xanh dương | Đen",
     "evaluate": "5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng."
   },
@@ -2413,7 +2413,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182419/ace_badminton_products/ace_badminton_image109.png",
     "color": "Trắng | Xanh dương",
     "evaluate": "4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -2426,7 +2426,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182429/ace_badminton_products/ace_badminton_image123.png",
     "color": "Tím | Đen",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 3/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Một vài điểm vẫn có thể cải thiện."
   },
@@ -2439,7 +2439,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182429/ace_badminton_products/ace_badminton_image123.png",
     "color": "Đỏ | Trắng",
     "evaluate": "5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 3/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Một vài điểm vẫn có thể cải thiện. | 5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng."
   },
@@ -2452,7 +2452,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182429/ace_badminton_products/ace_badminton_image123.png",
     "color": "Xanh lá | Đen",
     "evaluate": "4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -2465,7 +2465,7 @@
     "stiffness": "Cứng vừa",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182437/ace_badminton_products/ace_badminton_image136.png",
     "color": "Vàng | Đen",
     "evaluate": "5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -2478,7 +2478,7 @@
     "stiffness": "Cứng",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182478/ace_badminton_products/ace_badminton_image194.png",
     "color": "Hồng | Trắng",
     "evaluate": "4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. | 5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 4/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng."
   },
@@ -2491,7 +2491,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182444/ace_badminton_products/ace_badminton_image146.png",
     "color": "Bạc | Xanh dương",
     "evaluate": "5/5: Độ hoàn thiện ổn trong tầm giá, sẽ tiếp tục sử dụng để đánh giá thêm. Mình khá hài lòng. | 5/5: Lực đánh tốt, nhưng cần thời gian làm quen với độ cân bằng của vợt. Mình khá hài lòng. | 5/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen. Mình khá hài lòng. | 4/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình."
   },
@@ -2504,7 +2504,7 @@
     "stiffness": "Trung bình",
     "balance": "Cân bằng",
     "playstyle": "",
-    "image": "",
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182438/ace_badminton_products/ace_badminton_image137.png",
     "color": "Cam | Đen",
     "evaluate": "5/5: Đóng gói cẩn thận, sản phẩm đúng mô tả. Trải nghiệm ban đầu khá hài lòng. Mình khá hài lòng. | 5/5: Thiết kế đẹp, cầm chắc tay; phù hợp với nhu cầu tập luyện của mình. Mình khá hài lòng. | 4/5: Vợt cho cảm giác đánh khá ổn, kiểm soát cầu tốt sau vài buổi làm quen."
   },
@@ -2515,7 +2515,7 @@
     "price": 210000,
     "weight": null,
     "playstyle": "Đánh phong trào, tập luyện",
-    "image": null,
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182496/ace_badminton_products/ace_badminton_image43.png",
     "color": "Trắng",
     "evaluate": "5/5: Cầu bay tương đối ổn định, phù hợp cho các buổi tập thông thường. Mình khá hài lòng. | 5/5: Chất lượng sử dụng khá tốt, tốc độ bay đáp ứng nhu cầu chơi phong trào. Mình khá hài lòng. | 5/5: Độ bền ở mức khá, cảm giác đánh tương đối ổn định. Mình khá hài lòng. | Tổng hợp: Bay đầm, độ bền ổn trong tầm giá phong trào.",
     "category": "cau",
@@ -2536,7 +2536,7 @@
     "price": 255000,
     "weight": null,
     "playstyle": "Thi đấu phong trào, đánh sân kín",
-    "image": null,
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182493/ace_badminton_products/ace_badminton_image4.png",
     "color": "Trắng",
     "evaluate": "4/5: Đóng gói chắc chắn, sản phẩm dùng ổn trong những buổi chơi gần đây. | 4/5: Cầu bay tương đối ổn định, phù hợp cho các buổi tập thông thường. | 4/5: Cầu bay tương đối ổn định, phù hợp cho các buổi tập thông thường. | Tổng hợp: Đường bay ổn định, ít gãy lông khi đập mạnh.",
     "category": "cau",
@@ -2557,7 +2557,7 @@
     "price": 225000,
     "weight": null,
     "playstyle": "Tập luyện, giao lưu nhẹ",
-    "image": null,
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182468/ace_badminton_products/ace_badminton_image180.png",
     "color": "Trắng",
     "evaluate": "5/5: Đóng gói chắc chắn, sản phẩm dùng ổn trong những buổi chơi gần đây. Mình khá hài lòng. | 5/5: Độ bền ở mức khá, cảm giác đánh tương đối ổn định. Mình khá hài lòng. | Tổng hợp: Dễ điều khiển, giá hợp lý cho sinh viên.",
     "category": "cau",
@@ -2578,7 +2578,7 @@
     "price": 240000,
     "weight": null,
     "playstyle": "Chơi ngoài trời, mới tập",
-    "image": null,
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182484/ace_badminton_products/ace_badminton_image26.png",
     "color": "Vàng, Trắng",
     "evaluate": "4/5: Chất lượng sử dụng khá tốt, tốc độ bay đáp ứng nhu cầu chơi phong trào. | 4/5: Độ bền ở mức khá, cảm giác đánh tương đối ổn định. | Tổng hợp: Siêu bền, không tưa lông, hợp đánh ngoài trời.",
     "category": "cau",
@@ -2599,7 +2599,7 @@
     "price": 195000,
     "weight": null,
     "playstyle": "Tập luyện cơ bản, sinh viên",
-    "image": null,
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182485/ace_badminton_products/ace_badminton_image28.png",
     "color": "Trắng",
     "evaluate": "5/5: Đóng gói chắc chắn, sản phẩm dùng ổn trong những buổi chơi gần đây. Mình khá hài lòng. | 5/5: Cầu bay tương đối ổn định, phù hợp cho các buổi tập thông thường. Mình khá hài lòng. | 5/5: Chất lượng sử dụng khá tốt, tốc độ bay đáp ứng nhu cầu chơi phong trào. Mình khá hài lòng. | Tổng hợp: Giá mềm, bay tạm ổn cho buổi tập đông.",
     "category": "cau",
@@ -2620,7 +2620,7 @@
     "price": 360000,
     "weight": null,
     "playstyle": "Đánh giải, người chơi nâng cao",
-    "image": null,
+    "image": "https://res.cloudinary.com/kuxjgbe4/image/upload/v1798182516/ace_badminton_products/ace_badminton_image71.png",
     "color": "Trắng",
     "evaluate": "5/5: Đóng gói chắc chắn, sản phẩm dùng ổn trong những buổi chơi gần đây. Mình khá hài lòng. | 5/5: Cầu bay tương đối ổn định, phù hợp cho các buổi tập thông thường. Mình khá hài lòng. | 5/5: Đóng gói chắc chắn, sản phẩm dùng ổn trong những buổi chơi gần đây. Mình khá hài lòng. | 4/5: Đóng gói chắc chắn, sản phẩm dùng ổn trong những buổi chơi gần đây. | Tổng hợp: Cảm giác đánh cực tốt, quỹ đạo chuẩn thi đấu.",
     "category": "cau",

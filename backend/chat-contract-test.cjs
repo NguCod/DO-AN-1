@@ -66,7 +66,7 @@ ok('5. rule-based fallback (smash query) -> message + products', () => {
   assert.ok(r.products.every(p => typeof p.id === 'number' && p.name && p.price !== undefined))
 })
 ok('5b. rule-based fallback (generic query) -> message + top3 products', () => {
-  const r = generateRuleBasedResponse('chào bạn', dbProducts)
+  const r = generateRuleBasedResponse('tìm vợt', dbProducts)
   assert.ok(r.message.length > 0 && r.products.length === 2)
 })
 

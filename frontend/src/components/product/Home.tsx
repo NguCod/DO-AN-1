@@ -154,9 +154,6 @@ export function Home() {
                   <Button size="lg" onClick={() => navigate('/products')} rightIcon={<ArrowRight className="w-5 h-5" />}>
                     Mua ngay
                   </Button>
-                  <Button variant="outline" size="lg" onClick={() => navigate('/products?category=Vợt cầu lông')}>
-                    Xem vợt
-                  </Button>
                 </div>
               </div>
 
@@ -205,11 +202,7 @@ export function Home() {
                           </p>
                           <h3 className="font-display text-lg font-bold text-white truncate">{p.name}</h3>
                           <p className="font-display text-xl font-bold text-clay-400 mt-1">
-                            {p.minPriceVnd != null &&
- p.maxPriceVnd != null &&
- p.minPriceVnd !== p.maxPriceVnd
-  ? `${formatVND(p.minPriceVnd)} – ${formatVND(p.maxPriceVnd)}`
-  : formatVND(typeof p.price === 'string' ? parsePrice(p.price) : p.priceVnd || p.price)}
+                            {formatVND(typeof p.price === 'string' ? parsePrice(p.price) : p.priceVnd || p.price)}
                           </p>
                         </div>
                       </Link>
@@ -348,8 +341,8 @@ export function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {[
-              { id: 'vot', name: 'Vợt cầu lông', imageUrl: '/category-vot.svg' },
-              { id: 'qua', name: 'Quả cầu lông', imageUrl: '/placeholder.svg' },
+              { id: 'vot', name: 'Vợt cầu lông', imageUrl: 'https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184113/ace_badminton_categories/ace_badminton_category_vot.jpg' },
+              { id: 'qua', name: 'Quả cầu lông', imageUrl: 'https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184114/ace_badminton_categories/ace_badminton_category_cau.jpg' },
             ].map((cat, i) => (
               <Link
                 key={cat.id}
@@ -459,9 +452,6 @@ description: p.playstyle || '',
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" onClick={() => navigate('/products')} rightIcon={<ArrowRight className="w-5 h-5" />}>
                 Mua ngay
-              </Button>
-              <Button variant="outline" size="lg" onClick={() => navigate('/products?category=Vợt cầu lông')}>
-                Xem vợt
               </Button>
             </div>
           </div>

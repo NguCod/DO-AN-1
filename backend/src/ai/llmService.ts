@@ -781,13 +781,13 @@ export function generateRuleBasedResponse(
     /tấn công|smash|phòng thủ|người mới|mới chơi|dễ đánh|lối chơi|phong cách chơi|đánh mạnh|cổ tay/i.test(q)
 
   if (asksSuitability) {
-    return {
-      message:
-        'Mình chưa thể xác định cây vợt nào phù hợp với lối chơi hoặc trình độ của bạn chỉ từ các thông số hiện có. ' +
-        'Mình có thể giúp bạn so sánh những thông tin được cung cấp như trọng lượng, độ cứng, điểm cân bằng và giá. ' +
-        'Bạn có thể cho mình biết tiêu chí thông số hoặc ngân sách muốn ưu tiên nhé.',
-      products: [],
-    }
+   return {
+    message:
+      'Mình chưa thể xác định cây vợt nào phù hợp với lối chơi hoặc trình độ của bạn chỉ từ các thông số hiện có. ' +
+      'Mình có thể giúp bạn so sánh những thông tin được cung cấp như trọng lượng, độ cứng, điểm cân bằng và giá. ' +
+      'Bạn có thể cho mình biết tiêu chí thông số hoặc ngân sách muốn ưu tiên nhé.',
+    products: [],
+   }
   }
 
   // Match budget / price requests.

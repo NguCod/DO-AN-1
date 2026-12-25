@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { ProductList } from './ProductList';
 import { Filter, X } from 'lucide-react';
 import { fetchProducts, fetchBrands, formatPrice } from '../../services/api';
@@ -18,14 +18,16 @@ interface FilterState {
 
 export function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const [products, setProducts] = useState<any[]>([]);
   const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Read filters from URL params directly
+  // Read filters from URL params or pathname directly
+  const pathnameCategory = location.pathname === '/vot' ? 'Vợt cầu lông' : location.pathname === '/qua' ? 'Quả cầu lông' : '';
   const filters: FilterState = {
-    category: searchParams.get('category') || '',
+    category: pathnameCategory || searchParams.get('category') || '',
     brand: searchParams.get('brand') || 'all',
     search: searchParams.get('search') || '',
     minPrice: Number(searchParams.get('minPrice')) || 0,
@@ -51,7 +53,7 @@ export function Products() {
   });
 }
 
-if (filters.maxPrice < 5_000_000) {
+if (searchParams.has('maxPrice')) {
   filtered = filtered.filter((p) => {
     const productMin = p.minPriceVnd ?? formatPrice(p.price);
     return productMin <= filters.maxPrice;
@@ -87,6 +89,40 @@ if (filters.maxPrice < 5_000_000) {
     <div className={pageContainer}>
       {/* Page Header */}
       <header className={sectionSpacing} style={{ paddingTop: '4rem' }}>
+        {/* Category Cover Image Banner */}
+        {filters.category === 'Vợt cầu lông' && (
+          <div className="relative w-full h-48 sm:h-64 md:h-72 rounded-2xl overflow-hidden mb-8 shadow-2xl border border-zinc-800">
+            <img 
+              src="https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184113/ace_badminton_categories/ace_badminton_category_vot.jpg" 
+              alt="Danh mục Vợt cầu lông" 
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/30 to-transparent flex items-end p-6 sm:p-8">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-clay-400 bg-clay-500/20 px-3 py-1 rounded-full border border-clay-500/30">Danh mục chính hãng</span>
+                <h2 className="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Vợt Cầu Lông Cao Cấp</h2>
+                <p className="text-zinc-300 text-sm sm:text-base mt-1 max-w-2xl">Khám phá các dòng vợt chính hãng Yonex, Lining, Victor với độ bền vượt trội và uy lực tối đa.</p>
+              </div>
+            </div>
+          </div>
+        )}
+        {filters.category === 'Quả cầu lông' && (
+          <div className="relative w-full h-48 sm:h-64 md:h-72 rounded-2xl overflow-hidden mb-8 shadow-2xl border border-zinc-800">
+            <img 
+              src="https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184114/ace_badminton_categories/ace_badminton_category_cau.jpg" 
+              alt="Danh mục Quả cầu lông" 
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/30 to-transparent flex items-end p-6 sm:p-8">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-clay-400 bg-clay-500/20 px-3 py-1 rounded-full border border-clay-500/30">Danh mục tiêu chuẩn</span>
+                <h2 className="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Quả Cầu Lông Thi Đấu</h2>
+                <p className="text-zinc-300 text-sm sm:text-base mt-1 max-w-2xl">Quả cầu lông chất lượng cao, độ bay ổn định, chịu lực tốt cho mọi trận đấu.</p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
@@ -182,7 +218,7 @@ if (filters.maxPrice < 5_000_000) {
                   <Input
                     type="number"
                     placeholder="Max"
-                    value={filters.maxPrice < 5_000_000 ? filters.maxPrice : ''}
+                    value={searchParams.has('maxPrice') ? filters.maxPrice : ''}
                     onChange={(e) => updateParam('maxPrice', e.target.value && Number(e.target.value) < 5_000_000 ? e.target.value : null)}
                     className="py-2 text-sm"
                   />
@@ -205,10 +241,8 @@ if (filters.maxPrice < 5_000_000) {
                     key={preset.label}
                     onClick={() => {
                       const next = new URLSearchParams(searchParams);
-                      if (preset.min > 0) next.set('minPrice', String(preset.min));
-                      else next.delete('minPrice');
-                      if (preset.max < 5_000_000) next.set('maxPrice', String(preset.max));
-                      else next.delete('maxPrice');
+                      next.set('minPrice', String(preset.min));
+                      next.set('maxPrice', String(preset.max));
                       setSearchParams(next);
                     }}
                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
