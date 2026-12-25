@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { ProductList } from './ProductList';
 import { Filter, X } from 'lucide-react';
 import { fetchProducts, fetchBrands, formatPrice } from '../../services/api';
@@ -18,14 +18,16 @@ interface FilterState {
 
 export function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const [products, setProducts] = useState<any[]>([]);
   const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Read filters from URL params directly
+  // Read filters from URL params or pathname directly
+  const pathnameCategory = location.pathname === '/vot' ? 'Vợt cầu lông' : location.pathname === '/qua' ? 'Quả cầu lông' : '';
   const filters: FilterState = {
-    category: searchParams.get('category') || '',
+    category: pathnameCategory || searchParams.get('category') || '',
     brand: searchParams.get('brand') || 'all',
     search: searchParams.get('search') || '',
     minPrice: Number(searchParams.get('minPrice')) || 0,
