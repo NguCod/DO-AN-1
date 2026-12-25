@@ -280,7 +280,7 @@ export function extractRecommendation(rawText: string, validIds: Set<number>): {
     if (typeof parsed.message !== 'string' || !parsed.message.trim() || !Array.isArray(parsed.recommendedIds)) return null
     return {
       message: parsed.message.trim(),
-      ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 3),
+      ids: parsed.recommendedIds.filter((id: any) => typeof id === 'number' && validIds.has(id)).slice(0, 6),
     }
   } catch {
     return null
@@ -418,7 +418,7 @@ export async function handleChatMessage(
         ],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 500,
         }
       })
 
@@ -589,12 +589,13 @@ export function generateRuleBasedResponse(
     /tấn công|smash|phòng thủ|người mới|mới chơi|dễ đánh|lối chơi|phong cách chơi|đánh mạnh|cổ tay/i.test(q)
 
   if (asksSuitability) {
+    const top = products.slice(0, 3)
+    const list = top.map(line).join('\n') || '- Chưa có sản phẩm phù hợp'
     return {
       message:
         'Mình chưa thể xác định cây vợt nào phù hợp với lối chơi hoặc trình độ của bạn chỉ từ các thông số hiện có. ' +
-        'Mình có thể giúp bạn so sánh những thông tin được cung cấp như trọng lượng, độ cứng, điểm cân bằng và giá. ' +
-        'Bạn có thể cho mình biết tiêu chí thông số hoặc ngân sách muốn ưu tiên nhé.',
-      products: [],
+        'Tuy nhiên, một số sản phẩm liên quan:\n' + list + '\n\nBạn có thể cho mình biết tiêu chí thông số hoặc ngân sách muốn ưu tiên nhé.',
+      products: top.map(toChatProduct),
     }
   }
 

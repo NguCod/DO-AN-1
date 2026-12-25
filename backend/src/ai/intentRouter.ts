@@ -108,7 +108,11 @@ if (
   return result('product_preference')
 }
 
-  // 7. Badminton techniques
+  // 7. Badminton techniques or racket product recommendation with playstyle
+  if (/\bvot\b/.test(q) && /\b(smash|dap cau|tan cong|phong thu)\b/.test(q)) {
+    return result('product_recommendation')
+  }
+
   if (
     /\b(smash|dap cau|phong thu|phat cau|bo nho|bo cao|phan xa|ky thuat|tap luyen|di chuyen)\b/.test(q)
   ) {
