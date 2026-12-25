@@ -66,11 +66,15 @@ if (
 }
 
   // 2. Budget search
-  const hasBudget =
-    /\b(duoi|tren|toi da|tam|khoang|ngan sach|kinh phi)\b/.test(q) &&
-    /\d/.test(q)
+const hasBudgetCue =
+  /\b(duoi|tren|toi da|tam|khoang|ngan sach|kinh phi|toi co|minh co|em co|anh co|chi co)\b/.test(q)
 
-  if (hasBudget) return result('budget_search')
+const hasMoneyAmount =
+  /\b\d+(?:[.,]\d+)?\s*(trieu|tr|cu|nghin|nghin dong|ngan|k|vnd|dong)\b/.test(q)
+
+if (hasBudgetCue && hasMoneyAmount) {
+  return result('budget_search')
+}
 
   // 3. Product comparison
   if (
@@ -129,15 +133,49 @@ if (
   }
 
   // 10. Contextual follow-up
-  const followUp =
-    /\b(con|the|cay kia|loai do|san pham do|no|chung|vay con|the nao)\b/.test(q)
+const lastAssistantMessage = [...(context.history || [])]
+  .reverse()
+  .find(h => h.role === 'assistant')
 
-  if (followUp && context.history?.some(h =>
-    h.role === 'assistant' &&
-    /\b(vot|san pham|ngan sach|gia)\b/i.test(normalize(h.content))
-  )) {
-    return result('product_lookup', 'medium')
-  }
+const previousQuestion = lastAssistantMessage
+  ? normalize(lastAssistantMessage.content)
+  : ''
+// Detect a reply to the assistant asking which product version
+// should be used in a comparison.
+const assistantAskedToChooseComparisonVersion =
+  /\b(so sanh voi phien ban nao|chon phien ban nao|ban muon minh so sanh)\b/.test(previousQuestion)
+
+if (assistantAskedToChooseComparisonVersion) {
+  return result('product_comparison', 'medium')
+}
+
+const isShortAnswer =
+  /^(chua|co|khong|roi|chua co|khong co|co roi|minh chua|minh co|em co|em chua|\d+(?:[.,]\d+)?\s*(trieu|tr|cu|nghin|ngan|k|vnd|dong))$/.test(q)
+
+const assistantAskedAboutBudget =
+  /\b(ngan sach|kinh phi|bao nhieu tien|muc gia|tam gia)\b/.test(previousQuestion)
+
+const assistantAskedAboutBrand =
+  /\b(thuong hieu|hang vot|yonex|lining|victor|mizuno|apacs)\b/.test(previousQuestion)
+
+if (isShortAnswer && assistantAskedAboutBudget) {
+  return result('budget_search', 'medium')
+}
+
+if (isShortAnswer && assistantAskedAboutBrand) {
+  return result('product_preference', 'medium')
+}
+
+// Contextual product follow-up
+const followUp =
+  /\b(con|the|cay kia|loai do|san pham do|no|chung|vay con|the nao)\b/.test(q)
+
+if (
+  followUp &&
+  /\b(vot|san pham|ngan sach|gia)\b/.test(previousQuestion)
+) {
+  return result('product_lookup', 'medium')
+}
 
   // 11. Out of scope
   return result('out_of_scope', 'medium')

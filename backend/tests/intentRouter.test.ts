@@ -9,10 +9,11 @@ function test(
   name: string,
   message: string,
   expectedIntent: string,
-  expectedNeedsProducts: boolean
+  expectedNeedsProducts: boolean,
+  history: { role: 'user' | 'assistant'; content: string }[] = []
 ) {
   try {
-    const result = classifyIntent(message)
+    const result = classifyIntent(message, { history })
 
     assert.equal(result.intent, expectedIntent)
     assert.equal(result.needsProducts, expectedNeedsProducts)
@@ -107,6 +108,26 @@ test(
   'budget_search',
   true
 )
+test(
+  'Ngân sách 2 tr',
+  'Tôi có 2 tr',
+  'budget_search',
+  true
+)
+
+test(
+  'Ngân sách 2tr',
+  'Tôi có 2tr',
+  'budget_search',
+  true
+)
+
+test(
+  'Ngân sách 2 triệu',
+  'Tôi có 2 triệu',
+  'budget_search',
+  true
+)
 
 // ===== OUT OF SCOPE =====
 
@@ -139,7 +160,31 @@ try {
   console.error(error)
   failed++
 }
+test(
+  'Trả lời chưa khi được hỏi thương hiệu',
+  'chưa',
+  'product_preference',
+  false,
+  [
+    {
+      role: 'assistant',
+      content: 'Bạn có thương hiệu vợt nào yêu thích không?',
+    },
+  ]
+)
 
+test(
+  'Trả lời 2tr khi được hỏi ngân sách',
+  '2tr',
+  'budget_search',
+  true,
+  [
+    {
+      role: 'assistant',
+      content: 'Ngân sách của bạn khoảng bao nhiêu tiền?',
+    },
+  ]
+)
 // ===== TEST SUMMARY =====
 
 console.log('\n===== INTENT ROUTER TEST SUMMARY =====')

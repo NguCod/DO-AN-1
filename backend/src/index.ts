@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import express, { Request } from 'express'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'

@@ -195,7 +195,13 @@ export function ChatInterface({ onClose, isOpen = true }: ChatInterfaceProps) {
                         <p className="text-[10px] uppercase tracking-wider text-clay-400 truncate">{p.brand}</p>
                         <p className="text-xs text-zinc-200 leading-snug line-clamp-2">{p.name}</p>
                         <p className="text-xs font-semibold text-clay-400">
-                          {p.priceVnd != null ? formatVND(p.priceVnd) : p.price}
+                          {p.minPriceVnd != null &&
+p.maxPriceVnd != null &&
+p.minPriceVnd !== p.maxPriceVnd
+  ? `${formatVND(p.minPriceVnd)} – ${formatVND(p.maxPriceVnd)}`
+  : p.priceVnd != null
+    ? formatVND(p.priceVnd)
+    : p.price}
                         </p>
                       </div>
                     </Link>

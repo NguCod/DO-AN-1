@@ -304,12 +304,14 @@ export interface ChatProduct {
   brand: string;
   price: string;
   priceVnd: number | null;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
   imageUrl: string;
 }
 
 export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<{ message: string, products: ChatProduct[] }> {
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 30000)
+  const timeoutId = setTimeout(() => controller.abort(), 90000)
 
   try {
     const res = await fetch(`${API}/chat`, {

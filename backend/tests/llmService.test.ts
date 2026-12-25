@@ -3,6 +3,9 @@ import {
   classifyGeminiError,
   runGeminiFailover,
   toChatProduct,
+  findMentionedProducts,
+  findMentionedProductCandidates,
+  normalizeProductText,
 } from '../src/ai/llmService'
 
 let passed = 0
@@ -33,6 +36,95 @@ async function testAsync(name: string, callback: () => Promise<void>) {
 }
 
 async function main() {
+  // ===== PRODUCT NAME MATCHING =====
+
+  test('Chuẩn hóa tên sản phẩm không dấu và không phân biệt hoa thường', () => {
+    assert.equal(normalizeProductText('AXFORCE 9'), 'axforce 9')
+    assert.equal(normalizeProductText('Vợt cầu lông'), 'vot cau long')
+  })
+
+  test('Nhận diện chính xác Axforce 9 và Bladex Spiral', () => {
+    const products = [
+      { id: 81, name: 'Axforce 9' },
+      { id: 101, name: 'Bladex Spiral' },
+      { id: 80, name: 'Axforce 10' },
+    ]
+
+    const result = findMentionedProducts(
+      'So sánh Axforce 9 và Bladex Spiral về thông số kỹ thuật.',
+      products,
+    )
+
+    assert.deepStrictEqual(
+      result.map(p => p.id),
+      [81, 101],
+    )
+  })
+
+  test('Không nhầm Axforce 9 với Axforce 90', () => {
+    const products = [
+      { id: 81, name: 'Axforce 9' },
+      { id: 70, name: 'Axforce 90 Tiger Max' },
+    ]
+
+    const result = findMentionedProducts('So sánh Axforce 90', products)
+
+    assert.deepStrictEqual(
+      result.map(p => p.id),
+      [70],
+    )
+  })
+
+  test('Nhận diện tên sản phẩm không dấu', () => {
+    const products = [
+      { id: 81, name: 'Axforce 9' },
+      { id: 101, name: 'Bladex Spiral' },
+    ]
+
+    const result = findMentionedProducts(
+      'So sanh AXFORCE 9 va bladex spiral',
+      products,
+    )
+
+    assert.deepStrictEqual(
+      result.map(p => p.id),
+      [81, 101],
+    )
+  })
+
+  test('Không tự chọn sản phẩm khi không có tên khớp', () => {
+    const products = [
+      { id: 81, name: 'Axforce 9' },
+      { id: 101, name: 'Bladex Spiral' },
+    ]
+
+    const result = findMentionedProducts('So sánh hai cây vợt này', products)
+
+    assert.deepStrictEqual(result, [])
+  })
+    test('Phân biệt sản phẩm chính xác và các phiên bản tên gần giống', () => {
+    const products = [
+      { id: 81, name: 'Axforce 9' },
+      { id: 69, name: 'Axforce 90 Dragon Max' },
+      { id: 70, name: 'Axforce 90 Tiger Max' },
+      { id: 71, name: 'Axforce 90 LKY' },
+    ]
+
+    const result = findMentionedProductCandidates(
+      'So sánh Axforce 9 và Axforce 90 về thông số kỹ thuật',
+      products,
+    )
+
+    assert.deepStrictEqual(
+      result.matchedProducts.map(p => p.id),
+      [81],
+    )
+
+    assert.deepStrictEqual(
+      result.ambiguousProducts.map(p => p.id),
+      [69, 70, 71],
+    )
+  })
   // ===== CHAT PRODUCT MAPPING =====
 
   test('toChatProduct truyền đúng khoảng giá sản phẩm', () => {

@@ -7,7 +7,118 @@ import { filterProductsByBudget } from '../utils/productBudgetFilter'
 import { classifyIntent } from './intentRouter'
 
 const prisma = new PrismaClient()
+/**
+ * Normalize text for matching product names.
+ * Supports uppercase/lowercase and Vietnamese text without accents.
+ */
+export function normalizeProductText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
 
+/**
+ * Find products explicitly mentioned in the customer's message.
+ * Only matches complete normalized product names.
+ */
+
+type ProductMatchResult<T> = {
+  matchedProducts: T[]
+  ambiguousProducts: T[]
+}
+
+function matchProductCandidates<T extends { name: string }>(
+  message: string,
+  allProducts: T[],
+): ProductMatchResult<T> {
+  const messageTokens = normalizeProductText(message)
+    .split(' ')
+    .filter(Boolean)
+
+  const exactMatches: T[] = []
+  const partialGroups = new Map<string, T[]>()
+
+  for (const product of allProducts) {
+    const nameTokens = normalizeProductText(product.name)
+      .split(' ')
+      .filter(Boolean)
+
+    if (nameTokens.length === 0) continue
+
+    let bestMatchCount = 0
+
+    for (let start = 0; start < messageTokens.length; start++) {
+      let count = 0
+
+      while (
+        count < nameTokens.length &&
+        start + count < messageTokens.length &&
+        messageTokens[start + count] === nameTokens[count]
+      ) {
+        count++
+      }
+
+      bestMatchCount = Math.max(bestMatchCount, count)
+    }
+
+    if (bestMatchCount === nameTokens.length) {
+      exactMatches.push(product)
+    } else if (bestMatchCount >= 2) {
+      const prefix = nameTokens.slice(0, bestMatchCount).join(' ')
+      const group = partialGroups.get(prefix) ?? []
+
+      group.push(product)
+      partialGroups.set(prefix, group)
+    }
+  }
+
+  const matchedProducts = [
+    ...exactMatches,
+    ...Array.from(partialGroups.values())
+      .filter(group => group.length === 1)
+      .map(group => group[0]),
+  ]
+
+  const ambiguousProducts = Array.from(partialGroups.entries())
+    .filter(([prefix, group]) =>
+      group.length > 1 &&
+      !exactMatches.some(product =>
+        normalizeProductText(product.name).startsWith(`${prefix} `)
+      )
+    )
+    .flatMap(([, group]) => group)
+
+  return {
+    matchedProducts,
+    ambiguousProducts,
+  }
+}
+
+export function findMentionedProducts<T extends { name: string }>(
+  message: string,
+  allProducts: T[],
+): T[] {
+  const result = matchProductCandidates(message, allProducts)
+
+  if (result.matchedProducts.length > 0) {
+    return result.matchedProducts
+  }
+
+  return result.ambiguousProducts.length === 1
+    ? result.ambiguousProducts
+    : []
+}
+
+export function findMentionedProductCandidates<T extends { name: string }>(
+  message: string,
+  allProducts: T[],
+): ProductMatchResult<T> {
+  return matchProductCandidates(message, allProducts)
+}
 // Initialize Gemini client with multi-key support (GEMINI_API_KEYS takes priority, fallback to GEMINI_API_KEY)
 function parseApiKeys(): string[] {
   const keysEnv = process.env.GEMINI_API_KEYS
@@ -338,6 +449,68 @@ export async function handleChatMessage(
       }
     }
 
+      } else if (needsProducts && isComparisonTurn) {
+    const allProducts = await prisma.product.findMany({
+      include: { brand: true },
+    })
+
+   const originalComparisonMessage = [...history]
+  .reverse()
+  .find(
+    h =>
+      h.role === 'user' &&
+      /\b(so sánh|khác nhau|tốt hơn|nên chọn cái nào)\b/i.test(h.content)
+  )?.content ?? ''
+
+const comparisonQuery = `${originalComparisonMessage} ${userMessage}`
+
+const candidates = findMentionedProductCandidates(
+  comparisonQuery,
+  allProducts,
+)
+
+    products = [
+      ...candidates.matchedProducts,
+      ...candidates.ambiguousProducts,
+    ].filter(
+      (product, index, self) =>
+        self.findIndex(p => p.id === product.id) === index
+    )
+
+    console.log(
+      `[Chat] Comparison products matched: ${
+        candidates.matchedProducts.map(p => `${p.name} (id=${p.id})`).join(', ') || 'none'
+      }`
+    )
+
+    console.log(
+      `[Chat] Ambiguous products: ${
+        candidates.ambiguousProducts.map(p => `${p.name} (id=${p.id})`).join(', ') || 'none'
+      }`
+    )
+
+    if (candidates.ambiguousProducts.length > 0) {
+      const ambiguousNames = candidates.ambiguousProducts
+        .map(p => `- ${p.name}`)
+        .join('\n')
+
+      return {
+        message:
+          `Mình đã tìm thấy ${candidates.matchedProducts.map(p => p.name).join(', ') || 'sản phẩm bạn nhắc đến'}. ` +
+          `Tuy nhiên, tên sản phẩm còn lại có nhiều phiên bản:\n${ambiguousNames}\n\n` +
+          'Bạn muốn mình so sánh với phiên bản nào?',
+        products: products.map(toChatProduct),
+      }
+    }
+
+    if (candidates.matchedProducts.length < 2) {
+      return {
+        message: candidates.matchedProducts.length === 0
+          ? 'Mình chưa tìm thấy sản phẩm được nhắc đến trong dữ liệu cửa hàng. Bạn kiểm tra lại tên sản phẩm giúp mình nhé.'
+          : `Mình tìm thấy ${candidates.matchedProducts[0].name}, nhưng chưa xác định được sản phẩm còn lại. Bạn cho mình biết tên mẫu vợt thứ hai nhé.`,
+        products: products.map(toChatProduct),
+      }
+    }
   } else if (needsProducts) {
     products = await prisma.product.findMany({
       take: 20,
@@ -430,7 +603,24 @@ export async function handleChatMessage(
       const chat = geminiModel.startChat({ history: chatHistory })
 
       // Send per-turn dynamic RAG product context + budget context along with userMessage to ensure fresh data per turn
-      const prompt = `[DANH SÁCH SẢN PHẨM THAM KHẢO CHO LƯỢT NÀY]:\n${productContext}\n\n${budgetInstruction}\n\nKhách hàng hỏi: ${userMessage}`
+      const comparisonInstruction = isComparisonTurn
+  ? `YÊU CẦU SO SÁNH BẮT BUỘC:
+1. Khách hàng đang yêu cầu so sánh các sản phẩm trong danh sách tham khảo.
+2. Phải so sánh TẤT CẢ sản phẩm có trong danh sách, không được bỏ sót sản phẩm nào.
+3. Phân tích điểm giống và khác nhau dựa trên dữ liệu thực tế: giá, trọng lượng, độ cứng, điểm cân bằng và lối chơi.
+4. Không chỉ giới thiệu riêng sản phẩm được nhắc đến ở tin nhắn cuối.
+5. Không tự bịa thông số còn thiếu.
+6. recommendedIds phải chứa ID của TẤT CẢ sản phẩm đang được so sánh.`
+  : ''
+
+const prompt = `[DANH SÁCH SẢN PHẨM THAM KHẢO CHO LƯỢT NÀY]:
+${productContext}
+
+${budgetInstruction}
+
+${comparisonInstruction}
+
+Khách hàng hỏi: ${userMessage}`
 
       try {
         const result = await withTimeout(chat.sendMessage(prompt), GEMINI_TIMEOUT_MS)
@@ -472,7 +662,9 @@ export async function handleChatMessage(
     const validIds = new Set(products.map(p => p.id))
     const rec = extractRecommendation(outcome.response, validIds)
     if (rec) {
-      const recProducts = rec.ids.map(id => toChatProduct(byId.get(id)))
+      const recProducts = isComparisonTurn
+  ? products.map(p => toChatProduct(p))
+  : rec.ids.map(id => toChatProduct(byId.get(id)))
       const warningProducts = recProducts.filter(p =>
         productsWithPriceWarning.some(w => w.id === p.id)
       )
