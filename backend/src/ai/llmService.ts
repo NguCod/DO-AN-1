@@ -5,7 +5,7 @@ import path from 'path'
 import { resolveBudget } from '../utils/budgetResolver'
 import { filterProductsByBudget } from '../utils/productBudgetFilter'
 import { classifyIntent } from './intentRouter'
-
+import { retrieveProductsByVector } from './retrievalService'
 const prisma = new PrismaClient()
 /**
  * Normalize text for matching product names.
@@ -511,11 +511,27 @@ const candidates = findMentionedProductCandidates(
         products: products.map(toChatProduct),
       }
     }
-  } else if (needsProducts) {
-    products = await prisma.product.findMany({
-      take: 20,
-      include: { brand: true },
-    })
+    } else if (needsProducts) {
+    try {
+      const retrievedProducts = await retrieveProductsByVector(userMessage, 8)
+
+      products = retrievedProducts.map(item => item.product)
+
+      console.log(`[Chat] RAG retrieval: found ${products.length} relevant products`)
+    } catch (error) {
+      console.error('[Chat] RAG retrieval failed, using database fallback:', error)
+      products = []
+    }
+
+    // Nếu RAG không tìm được sản phẩm, dùng truy vấn database thông thường.
+    if (products.length === 0) {
+      products = await prisma.product.findMany({
+        take: 20,
+        include: { brand: true },
+      })
+
+      console.log(`[Chat] Database fallback: ${products.length} products`)
+    }
   } else {
     // Knowledge, technique and small-talk questions do not need product RAG.
     products = []
