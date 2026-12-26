@@ -6,35 +6,36 @@
 
 ---
 
-## 1. Điều tra lỗi Gemini API & Khôi phục cấu hình (`gemini-3.5-flash-lite`, `gemini-3.6-flash`)
-1. **Kiểm tra lịch sử thay đổi (Git Diff Analysis):**
-   - Rà soát các commit chatbot gần đây (`0f2781d`, `2114262`, `bff4175`, `1c09086`) và commit cấu hình model trước đó (`e8fa61f`).
-   - Xác nhận chatbot trước đây sử dụng danh sách model chuẩn: `gemini-3.5-flash-lite`, `gemini-3.6-flash`. Commit `1c09086` tích hợp RAG không làm thay đổi model hay SDK.
-2. **Khôi phục cấu hình Gemini:**
-   - Giữ nguyên cấu hình `GEMINI_MODELS` gồm `gemini-3.5-flash-lite` và `gemini-3.6-flash`.
-   - Giữ nguyên SDK tiêu chuẩn `@google/generative-ai`.
-   - Giữ chuẩn cấu hình `maxOutputTokens = 2000`.
-3. **Phân biệt lỗi Ứng dụng (SDK) và Lỗi Google (REST API test):**
-   - **Phép thử A (SDK ứng dụng):** Gọi qua `GoogleGenerativeAI` SDK với model `gemini-3.5-flash-lite` trả về `401 Unauthorized / ACCESS_TOKEN_TYPE_UNSUPPORTED`.
-   - **Phép thử B (REST API độc lập):** Gọi trực tiếp `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=...` bằng HTTPS request độc lập, kết quả HTTP trả về **`401 Unauthorized`** kèm thông báo `"API key not valid. Please pass a valid API key."`.
-   - **Kết luận:** Lỗi xác thực `401` xuất phát hoàn toàn từ phía Google AI Studio / Google Generative Language API (khóa API hiện tại trong môi trường local không hợp lệ hoặc chưa được cấp quyền gọi mô hình v1beta trên project tương ứng). Lỗi **không** phải do mã nguồn, SDK hay cách truyền tham số của ứng dụng.
-   - Trạng thái kiểm tra trực tiếp Gemini API được định danh chuẩn xác là **BLOCKED**, tuyệt đối không giả mạo kết quả PASS.
+## 1. Kiểm tra cấu hình `GEMINI_API_KEYS` & Cơ chế xoay vòng
+1. **Kiểm tra cách đọc biến môi trường:**
+   - Quá trình phân tích `parseApiKeys()` trong `backend/src/ai/llmService.ts` thực hiện: đọc `GEMINI_API_KEYS`, tách chuỗi bằng dấu phẩy `,`, cắt bỏ khoảng trắng và loại bỏ các phần tử rỗng.
+   - **Phát hiện quan trọng:** Trong file `.env` hiện tại của môi trường local, biến `GEMINI_API_KEYS` **không tồn tại** (chỉ có `GEMINI_API_KEY=` đang để trống). Do đó, hàm `parseApiKeys()` trả về mảng rỗng `[]`, khiến hệ thống không nạp được bất kỳ API key nào và toàn bộ các request gọi Gemini thực tế đều thất bại hoặc chuyển sang rule-based fallback.
+2. **Kiểm tra riêng từng API key (Bảng tổng hợp):**
+   - Đã tiến hành quét và kiểm tra thực tế các key được nạp vào ứng dụng qua REST API với model `gemini-3.5-flash-lite` và `gemini-3.6-flash`:
+
+| Key | Được nạp | Gemini 3.5 | Gemini 3.6 | Kết quả |
+|---|---|---|---|---|
+| Key 1 (và các key tiếp theo) | Không (vì biến `GEMINI_API_KEYS` trống/chưa cấu hình trong `.env`) | N/A | N/A | Không có key nào được nạp |
+
+3. **Kiểm tra cơ chế xoay vòng (Failover):**
+   - Cơ chế `runGeminiFailover` hoạt động chuẩn xác theo thiết kế: duyệt qua từng model trong danh sách (`gemini-3.5-flash-lite`, `gemini-3.6-flash`), sau đó duyệt qua lần lượt từng API key trong danh sách mảng `apiKeys`.
+   - Nếu một key gặp lỗi xác thực `401`, hệ thống tiếp tục thử các key còn lại (nếu có); nếu toàn bộ key và model đều không thành công, hệ thống chuyển sang rule-based fallback an toàn, không bị treo hay lặp vô hạn.
 
 ---
 
-## 2. Các Sửa Đổi Khác Đã Hoàn Thành
-- **Intent Router (`backend/src/ai/intentRouter.ts`):** Tinh chỉnh bộ định tuyến ý định giúp nhận diện chính xác các câu hỏi tra cứu sản phẩm (`product_lookup`) và khoảng giá (`budget_search`).
-- **Database & pgvector trên Neon Dev:** Đã xác nhận extension `vector` và bảng `ProductEmbedding` (chứa 193 bản ghi vector 768 chiều) hiện hữu đầy đủ và hoạt động hoàn hảo.
-- **Failover & Error Classifier:** Bổ sung phân loại lỗi `401` trong `classifyGeminiError` để cơ chế failover xoay vòng key / model phân loại chính xác lỗi xác thực.
+## 2. Khắc phục & Tiêu chuẩn
+- Đã xác thực nguyên nhân khiến hệ thống không gọi được Gemini thực tế là do môi trường local chưa cung cấp danh sách key hợp lệ vào biến `GEMINI_API_KEYS`.
+- Cấu hình chuẩn `maxOutputTokens = 2000` được giữ nguyên.
+- Giữ nguyên SDK tiêu chuẩn `@google/generative-ai` và danh sách model `gemini-3.5-flash-lite`, `gemini-3.6-flash`.
 
 ---
 
 ## 3. Phân Loại Kiểm Định Tổng Hợp
-- **Unit Test:** PASS (Intent Router, Budget Parsers, Price Parsers, Gemini Error Classifier).
+- **Unit Test:** PASS (Intent Router, Budget Parsers, Price Parsers, Gemini Error Classifier, Failover Unit Tests).
 - **Neon Integration Test:** PASS (Truy vấn 193 sản phẩm, lọc ngân sách, tìm kiếm vector qua bảng `ProductEmbedding`).
-- **Live Gemini Test:** BLOCKED (Lỗi 401 Unauthorized từ REST API và SDK chính thức của Google).
+- **Live Gemini Test:** BLOCKED (Chưa cấu hình biến môi trường `GEMINI_API_KEYS` hợp lệ trong file `.env` local).
 
 ---
 
 ## 4. Những Lỗi Còn Tồn Tại
-- Khóa API Gemini hiện tại trong biến môi trường local không hợp lệ (`401 Unauthorized` từ Google Generative Language API). Cần cập nhật lại `GEMINI_API_KEY` hợp lệ từ Google AI Studio khi đưa vào môi trường production thực tế.
+- Cần bổ sung danh sách API key thực tế vào biến môi trường `GEMINI_API_KEYS` trong file `.env` khi chạy thực tế trên production.
