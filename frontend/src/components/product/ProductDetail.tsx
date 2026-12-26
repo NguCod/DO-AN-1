@@ -116,6 +116,7 @@ export function ProductDetail() {
       category: product.series || '',
       imageUrl: product.imageUrl || '/placeholder.svg',
       stock: 99,
+      rating: product.rating ?? undefined,
       attributes: {
         weight: product.weight,
         balance: product.balance,

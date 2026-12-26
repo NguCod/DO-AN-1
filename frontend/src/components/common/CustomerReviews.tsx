@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Star, Quote, ChevronRight } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Star, Quote } from 'lucide-react';
 import { animations, pageContainer, sectionSpacing } from '../../lib/design';
 import { Card } from '../ui/Card';
 
@@ -22,13 +22,6 @@ interface ProductReview {
   date: string;
   verifiedPurchase?: boolean;
   avatar?: string;
-}
-
-interface ProductReviewResponse {
-  reviews: ProductReview[];
-  averageRating: number;
-  totalReviews: number;
-  ratingDistribution: Record<number, number>;
 }
 
 const DEV_SHOP_REVIEWS: ShopReview[] = [
