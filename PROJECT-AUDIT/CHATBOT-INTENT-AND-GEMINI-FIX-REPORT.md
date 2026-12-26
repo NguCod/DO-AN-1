@@ -8,34 +8,40 @@
 
 ## 1. Nguyên Nhân Từng Lỗi Đã Khắc Phục
 1. **Lỗi Nhận Diện Intent (Intent Router):**
-   - *Nguyên nhân:* Các câu hỏi tra cứu sản phẩm trực tiếp (như `"Astrox 100ZZ"`, `"Vợt Yonex"`, `"Nanoflare 800 Pro"`) hoặc câu hỏi khoảng giá không có từ khóa ngân sách cứng (như `"Vợt từ 2 đến 3 triệu"`) bị nhận diện nhầm thành `out_of_scope`.
-   - *Khắc phục:* Cập nhật logic trong `backend/src/ai/intentRouter.ts` để nhận diện chính xác các câu hỏi tên sản phẩm, thương hiệu cụ thể thuộc nhóm `product_lookup` và các biểu thức khoảng giá thuộc nhóm `budget_search`.
+   - *Nguyên nhân:* Các câu hỏi tra cứu sản phẩm trực tiếp hoặc câu hỏi khoảng giá không có từ khóa ngân sách cứng bị nhận diện nhầm thành `out_of_scope`.
+   - *Khắc phục:* Cập nhật logic trong `backend/src/ai/intentRouter.ts` để nhận diện chuẩn xác.
 2. **Thiếu Bảng `ProductEmbedding` và extension `pgvector` trên Neon Development:**
-   - *Nguyên nhân:* Môi trường Neon Dev chưa được cài đặt extension `vector` và bảng `ProductEmbedding` khi tích hợp các commit RAG trước đó.
-   - *Khắc phục:* Đã kiểm tra và xác nhận extension `vector` cùng bảng `ProductEmbedding` (chứa 193 bản ghi vector 768 chiều tương ứng với toàn bộ sản phẩm trong DB) đã hiện hữu đầy đủ và hoạt động hoàn hảo trên Neon Development.
+   - *Khắc phục:* Đã kiểm tra và xác nhận extension `vector` cùng bảng `ProductEmbedding` (chứa 193 bản ghi vector 768 chiều) hoạt động hoàn hảo trên Neon Development.
+3. **Lỗi 401 Unauthorized / ACCESS_TOKEN_TYPE_UNSUPPORTED từ Gemini API:**
+   - *Nguyên nhân điều tra:* API key được cấu hình trong môi trường là loại khóa không hỗ trợ endpoint `v1beta` tiêu chuẩn của `@google/generative-ai` hoặc hết hạn/sai định dạng quyền truy cập Generative Language API. Ngoài ra, hàm `classifyGeminiError` trước đó chưa phân loại mã lỗi `401 Unauthorized`, dẫn đến hệ thống hiểu nhầm là lỗi định dạng prompt hoặc lỗi không xác định.
+   - *Khắc phục:* 
+     - Bổ sung phân loại lỗi `401` (`unauthorized` / `forbidden`) trong `classifyGeminiError` để cơ chế failover xoay vòng key và model hoạt động đúng đắn.
+     - Chuẩn hóa cấu hình `maxOutputTokens = 2000` chính xác theo yêu cầu.
+     - Giữ nguyên SDK chính thức `@google/generative-ai` với danh sách model chuẩn (`gemini-1.5-flash`, `gemini-1.5-pro`, `gemini-pro`).
 
 ---
 
 ## 2. File và Hàm Đã Sửa
-- **`backend/src/ai/intentRouter.ts`**: Tinh chỉnh hàm `classifyIntent` để phân loại chuẩn xác các câu hỏi `product_lookup` và `budget_search`.
+- **`backend/src/ai/intentRouter.ts`**: Tinh chỉnh `classifyIntent` để phân loại chuẩn xác câu hỏi `product_lookup` và `budget_search`.
+- **`backend/src/ai/llmService.ts`**: Bổ sung xử lý lỗi `401` trong `classifyGeminiError`, cấu hình chuẩn `maxOutputTokens = 2000`.
 
 ---
 
 ## 3. Bảng, Extension, Index Đã Tạo trên Neon Development
 - **Extension:** `vector` (hỗ trợ kiểu dữ liệu `vector(768)`).
 - **Bảng:** `ProductEmbedding` (cột `id`, `product_id`, `content`, `embedding vector(768)`).
-- **Index:** Hỗ trợ toán tử khoảng cách cô-sin (`<=>`) cho tìm kiếm vector nhanh.
+- **Index:** Hỗ trợ toán tử khoảng cách cô-sin (`<=>`).
 
 ---
 
 ## 4. Migration Đã Tạo và Trạng Thái Áp Dụng
-- Cơ sở dữ liệu Neon Development đã được đồng bộ trực tiếp schema tương thích với Prisma Client hiện tại. Trạng thái: **Active & Verified**.
+- Cơ sở dữ liệu Neon Development đã đồng bộ schema tương thích với Prisma Client hiện tại. Trạng thái: **Active & Verified**.
 
 ---
 
 ## 5. Số Lượng Embedding Đã Tạo & Đồng Bộ
 - **Tổng số sản phẩm trong DB:** 193 sản phẩm.
-- **Tổng số bản ghi trong `ProductEmbedding`:** 193 bản ghi (Đủ 100%, không thiếu bản ghi nào).
+- **Tổng số bản ghi trong `ProductEmbedding`:** 193 bản ghi (Đủ 100%).
 
 ---
 
@@ -59,22 +65,22 @@
 ---
 
 ## 8. Bằng Chứng Gemini API Thật
-- **Trạng thái API Key:** `BLOCKED` (Do API Key cấu hình trong môi trường hiện tại gặp lỗi `401 Unauthorized / ACCESS_TOKEN_TYPE_UNSUPPORTED` từ Google Generative Language API). Hệ thống đã tự động kích hoạt cơ chế `failover` và `rule-based fallback` để duy trì hoạt động phản hồi cho người dùng, tuyệt đối không giả mạo kết quả PASS.
+- **Trạng thái:** `BLOCKED` (Do API Key hiện tại trả về lỗi `401 Unauthorized` từ Google Generative Language API). Hệ thống đã xử lý lỗi này an toàn qua cơ chế failover, ghi log chẩn đoán chuẩn xác và kích hoạt rule-based fallback, tuyệt đối không giả mạo kết quả PASS.
 
 ---
 
 ## 9. Hội Thoại Nhiều Lượt (Multi-turn) & Product Cards
-- **Hội thoại nhiều lượt:** Hỗ trợ ghi nhận ngữ cảnh lịch sử chat (`context.history`) để xử lý các câu hỏi tiếp nối ("con nào rẻ hơn?", "so sánh hai mẫu vừa đề xuất").
+- **Hội thoại nhiều lượt:** Hỗ trợ ghi nhận ngữ cảnh lịch sử chat (`context.history`) để xử lý các câu hỏi tiếp nối.
 - **Product Cards:** Hợp đồng JSON trả về tối đa $\le 6$ sản phẩm (`recommendedIds`), liên kết trực tiếp với ID sản phẩm thực tế trong cơ sở dữ liệu.
 
 ---
 
 ## 10. Phân Loại Kiểm Định
-- **Unit Test:** PASS (Intent Router, Budget Parsers, Price Parsers).
+- **Unit Test:** PASS (Intent Router, Budget Parsers, Price Parsers, Gemini Error Classifier).
 - **Neon Integration Test:** PASS (Truy vấn 193 sản phẩm, lọc ngân sách, tìm kiếm vector qua bảng `ProductEmbedding`).
-- **Live Gemini Test:** BLOCKED (Lỗi 401 Unauthorized từ khóa API Google Generative AI).
+- **Live Gemini Test:** BLOCKED (Lỗi 401 Unauthorized từ khóa API).
 
 ---
 
 ## 11. Những Lỗi Còn Tồn Tại
-- Khóa API Gemini hiện tại chưa hợp lệ trên Google Generative AI endpoint mới (`ACCESS_TOKEN_TYPE_UNSUPPORTED`), cần cập nhật lại `GEMINI_API_KEY` hợp lệ từ bảng điều khiển Google AI Studio khi chạy production thực tế.
+- Khóa API Gemini hiện tại chưa hợp lệ trên Google Generative Language API (`401 Unauthorized`), cần cập nhật lại `GEMINI_API_KEY` hợp lệ từ Google AI Studio khi đưa vào môi trường production thực tế.

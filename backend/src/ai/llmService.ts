@@ -243,6 +243,11 @@ export async function runGeminiFailover(
         if (errorType === 'model_not_found') {
           break // skip this model, try the next one
         }
+        if (errorType === 'forbidden') {
+          // If the API key is unauthorized/forbidden, trying other models with the same invalid key is useless,
+          // but trying the next API key in the rotation might succeed if other keys are valid!
+          continue
+        }
         stopAll = true
         break // 400/403/unknown/network: nothing else will help
       }
@@ -290,7 +295,7 @@ export function classifyGeminiError(e: any): { errorType: string; isRetryable: b
   if (status === 429 || message.includes('quota') || message.includes('rate limit')) {
     return { errorType: 'rate_limit', isRetryable: true }
   }
-  if (status === 403) {
+  if (status === 403 || status === 401 || message.includes('unauthorized') || message.includes('api key not valid')) {
     return { errorType: 'forbidden', isRetryable: false }
   }
   if (status === 404) {
@@ -607,7 +612,7 @@ const candidates = findMentionedProductCandidates(
         ],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 2000,
         }
       })
 
