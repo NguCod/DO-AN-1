@@ -157,15 +157,15 @@ export function parseBudget(
     return {
       mode: 'flexible',
       amountVnd,
-      minBudgetVnd: Math.round(amountVnd * 0.9),
+      minBudgetVnd: Math.round(amountVnd * 0.8),
       maxBudgetVnd: Math.round(amountVnd * 1.3),
     }
   }
 
   return {
-    mode: 'hard',
+    mode: 'flexible',
     amountVnd,
-    minBudgetVnd: 0,
-    maxBudgetVnd: amountVnd,
+    minBudgetVnd: Math.round(amountVnd * 0.85),
+    maxBudgetVnd: Math.round(amountVnd * 1.25),
   }
 }
