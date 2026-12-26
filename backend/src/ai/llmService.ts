@@ -119,20 +119,21 @@ export function findMentionedProductCandidates<T extends { name: string }>(
 ): ProductMatchResult<T> {
   return matchProductCandidates(message, allProducts)
 }
-// Initialize Gemini client with robust multi-key support
+// Initialize Gemini client with robust multi-key support (handles GEMINI_API_KEYS, GEMINI_API_KEY, and comma-separated GEMINI_API_KEY)
 export function parseApiKeys(env: NodeJS.ProcessEnv = process.env): string[] {
   const keysEnv = env.GEMINI_API_KEYS
   const singleKey = env.GEMINI_API_KEY
 
-  let rawKeys: string[] = []
+  const targetEnvVar = (keysEnv && typeof keysEnv === 'string' && keysEnv.trim())
+    ? keysEnv
+    : (singleKey && typeof singleKey === 'string' && singleKey.trim()) ? singleKey : ''
 
-  if (keysEnv && typeof keysEnv === 'string' && keysEnv.trim()) {
-    rawKeys = keysEnv.split(',')
-  } else if (singleKey && typeof singleKey === 'string' && singleKey.trim()) {
-    rawKeys = [singleKey]
+  if (!targetEnvVar) {
+    return []
   }
 
-  return rawKeys
+  return targetEnvVar
+    .split(',')
     .map(k => (typeof k === 'string' ? k.trim().replace(/^["']|["']$/g, '') : ''))
     .filter(Boolean)
 }
