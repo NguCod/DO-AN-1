@@ -555,7 +555,7 @@ const candidates = findMentionedProductCandidates(
 
 
   const productContext = products.map(p =>
-    `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight}, Độ cứng ${p.stiffness}, Cân bằng ${p.balance}, Lối chơi: ${p.playstyle}`
+    `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight || 'N/A'}, Độ cứng ${p.stiffness || 'N/A'}, Cân bằng ${p.balance || 'N/A'}, Màu sắc ${p.color || 'N/A'}, Đánh giá ${p.rating ? `${p.rating}/5 (${p.reviewCount || 0} reviews)` : 'Chưa có đánh giá'}, Lối chơi: ${p.playstyle || 'N/A'}`
   ).join('\n')
 
   // Dynamic per-turn budget instruction (stays out of the static systemInstruction).

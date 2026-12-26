@@ -25,7 +25,7 @@ export function Products() {
   const [showFilters, setShowFilters] = useState(false);
 
   // Read filters from URL params or pathname directly
-  const pathnameCategory = location.pathname === '/vot' ? 'Vợt cầu lông' : location.pathname === '/qua' ? 'Quả cầu lông' : '';
+  const pathnameCategory = location.pathname === '/vot' ? 'vot' : location.pathname === '/qua' ? 'cau' : '';
   const filters: FilterState = {
     category: pathnameCategory || searchParams.get('category') || '',
     brand: searchParams.get('brand') || 'all',
@@ -90,7 +90,7 @@ if (searchParams.has('maxPrice')) {
       {/* Page Header */}
       <header className={sectionSpacing} style={{ paddingTop: '4rem' }}>
         {/* Category Cover Image Banner */}
-        {filters.category === 'Vợt cầu lông' && (
+        {filters.category === 'vot' && (
           <div className="relative w-full h-48 sm:h-64 md:h-72 rounded-2xl overflow-hidden mb-8 shadow-2xl border border-zinc-800">
             <img 
               src="https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184113/ace_badminton_categories/ace_badminton_category_vot.jpg" 
@@ -106,7 +106,7 @@ if (searchParams.has('maxPrice')) {
             </div>
           </div>
         )}
-        {filters.category === 'Quả cầu lông' && (
+        {filters.category === 'cau' && (
           <div className="relative w-full h-48 sm:h-64 md:h-72 rounded-2xl overflow-hidden mb-8 shadow-2xl border border-zinc-800">
             <img 
               src="https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184114/ace_badminton_categories/ace_badminton_category_cau.jpg" 
@@ -126,7 +126,7 @@ if (searchParams.has('maxPrice')) {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              {filters.category === 'Vợt cầu lông' ? 'Vợt cầu lông' : filters.category === 'Quả cầu lông' ? 'Quả cầu lông' : 'Tất cả sản phẩm'}
+              {filters.category === 'vot' ? 'Vợt cầu lông' : filters.category === 'cau' ? 'Quả cầu lông' : 'Tất cả sản phẩm'}
             </h1>
             <p className="text-zinc-400 mt-1">
               {loading ? 'Đang tải...' : `${products.length} sản phẩm phù hợp`}
