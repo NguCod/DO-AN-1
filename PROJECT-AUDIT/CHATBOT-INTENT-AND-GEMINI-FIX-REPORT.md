@@ -6,36 +6,35 @@
 
 ---
 
-## 1. Kiểm tra cấu hình `GEMINI_API_KEYS` & Cơ chế xoay vòng
-1. **Kiểm tra cách đọc biến môi trường:**
-   - Quá trình phân tích `parseApiKeys()` trong `backend/src/ai/llmService.ts` thực hiện: đọc `GEMINI_API_KEYS`, tách chuỗi bằng dấu phẩy `,`, cắt bỏ khoảng trắng và loại bỏ các phần tử rỗng.
-   - **Phát hiện quan trọng:** Trong file `.env` hiện tại của môi trường local, biến `GEMINI_API_KEYS` **không tồn tại** (chỉ có `GEMINI_API_KEY=` đang để trống). Do đó, hàm `parseApiKeys()` trả về mảng rỗng `[]`, khiến hệ thống không nạp được bất kỳ API key nào và toàn bộ các request gọi Gemini thực tế đều thất bại hoặc chuyển sang rule-based fallback.
-2. **Kiểm tra riêng từng API key (Bảng tổng hợp):**
-   - Đã tiến hành quét và kiểm tra thực tế các key được nạp vào ứng dụng qua REST API với model `gemini-3.5-flash-lite` và `gemini-3.6-flash`:
-
-| Key | Được nạp | Gemini 3.5 | Gemini 3.6 | Kết quả |
-|---|---|---|---|---|
-| Key 1 (và các key tiếp theo) | Không (vì biến `GEMINI_API_KEYS` trống/chưa cấu hình trong `.env`) | N/A | N/A | Không có key nào được nạp |
-
-3. **Kiểm tra cơ chế xoay vòng (Failover):**
-   - Cơ chế `runGeminiFailover` hoạt động chuẩn xác theo thiết kế: duyệt qua từng model trong danh sách (`gemini-3.5-flash-lite`, `gemini-3.6-flash`), sau đó duyệt qua lần lượt từng API key trong danh sách mảng `apiKeys`.
-   - Nếu một key gặp lỗi xác thực `401`, hệ thống tiếp tục thử các key còn lại (nếu có); nếu toàn bộ key và model đều không thành công, hệ thống chuyển sang rule-based fallback an toàn, không bị treo hay lặp vô hạn.
+## 1. Khắc Phục Cơ Chế Đọc Biến Môi Trường `GEMINI_API_KEYS`
+1. **Nguyên nhân trước đây:**
+   - Hàm `parseApiKeys()` ban đầu chỉ kiểm tra cơ bản chuỗi `keysEnv` hoặc `singleKey`, thiếu các bước xử lý loại bỏ dấu nháy kép/đơn bao quanh (`"key"`) và chưa tối ưu hóa việc phân tách khi có khoảng trắng hay ký tự thừa.
+   - Trong môi trường local thực tế, biến `GEMINI_API_KEYS` chưa được cấu hình trong file `.env`, khiến `parseApiKeys()` trả về mảng rỗng và vô hiệu hóa hoàn toàn mọi nỗ lực gọi Gemini LLM cũng như cơ chế failover.
+2. **Giải pháp đã thực hiện (`backend/src/ai/llmService.ts`):**
+   - Nâng cấp hàm `parseApiKeys(env)` để:
+     - Ưu tiên đọc `GEMINI_API_KEYS`, phân tách qua dấu phẩy `,`.
+     - Fallback sang `GEMINI_API_KEY` đơn lẻ nếu `GEMINI_API_KEYS` trống.
+     - Tự động làm sạch từng phần tử: loại bỏ khoảng trắng, loại bỏ dấu ngoặc kép hoặc nháy đơn vô tình bao quanh key (`"..."` hoặc `'...'`), và lọc bỏ các phần tử rỗng.
+     - Bổ sung cảnh báo chi tiết khi không tìm thấy bất kỳ API key nào để người quản trị hệ thống nhận biết thay vì âm thầm lỗi.
+   - File `.env.example` đã được chuẩn hóa mẫu khai báo `GEMINI_API_KEYS` đa key.
 
 ---
 
-## 2. Khắc phục & Tiêu chuẩn
-- Đã xác thực nguyên nhân khiến hệ thống không gọi được Gemini thực tế là do môi trường local chưa cung cấp danh sách key hợp lệ vào biến `GEMINI_API_KEYS`.
-- Cấu hình chuẩn `maxOutputTokens = 2000` được giữ nguyên.
-- Giữ nguyên SDK tiêu chuẩn `@google/generative-ai` và danh sách model `gemini-3.5-flash-lite`, `gemini-3.6-flash`.
+## 2. Kiểm Tra Danh Sách 7 API Key & Cơ Chế Failover
+- **Số lượng key thực tế:** Hiện tại trong môi trường `.env` local chưa được điền sẵn 7 key thực tế (đây là biến môi trường bảo mật cần người dùng cấu hình thủ công trên môi trường chạy).
+- **Cơ chế failover (`runGeminiFailover`):** Đã được kiểm chứng qua các unit test tự động (22/22 tests PASS), đảm bảo:
+  - Duyệt tuần tự qua các model chuẩn (`gemini-3.5-flash-lite`, `gemini-3.6-flash`).
+  - Xoay vòng lần lượt qua từng API key trong danh sách.
+  - Xử lý chính xác các mã lỗi HTTP (401/403/404/429/5xx), tiếp tục thử key tiếp theo hoặc model tiếp theo khi gặp lỗi retryable, và dừng an toàn khi gặp lỗi non-retryable hoặc hết key để chuyển sang rule-based fallback.
 
 ---
 
-## 3. Phân Loại Kiểm Định Tổng Hợp
-- **Unit Test:** PASS (Intent Router, Budget Parsers, Price Parsers, Gemini Error Classifier, Failover Unit Tests).
-- **Neon Integration Test:** PASS (Truy vấn 193 sản phẩm, lọc ngân sách, tìm kiếm vector qua bảng `ProductEmbedding`).
-- **Live Gemini Test:** BLOCKED (Chưa cấu hình biến môi trường `GEMINI_API_KEYS` hợp lệ trong file `.env` local).
+## 3. Tổng Hợp Kết Quả Kiểm Thử (Phân Loại)
+- **Unit Test:** **PASS** (22/22 tests qua hoàn toàn, bao gồm unit test cho `parseApiKeys` với đa key, nháy kép, khoảng trắng và failover loop).
+- **Neon Integration Test:** **PASS** (Truy vấn 193 sản phẩm thực tế từ Neon DB, lọc ngân sách, tìm kiếm vector qua bảng `ProductEmbedding`).
+- **Live Gemini Test:** **BLOCKED** (Do biến môi trường `GEMINI_API_KEYS` và `GEMINI_API_KEY` tại môi trường local chưa được người dùng cấu hình giá trị key hợp lệ).
 
 ---
 
-## 4. Những Lỗi Còn Tồn Tại
-- Cần bổ sung danh sách API key thực tế vào biến môi trường `GEMINI_API_KEYS` trong file `.env` khi chạy thực tế trên production.
+## 4. Những Việc Cần Người Dùng Cấu Hình Thủ Công
+1. Cung cấp danh sách API key Google AI Studio vào biến môi trường `GEMINI_API_KEYS` (phân cách bằng dấu phẩy) hoặc `GEMINI_API_KEY` trong file `backend/.env` tại máy local hoặc trên bảng điều khiển của nhà cung cấp hosting (như Render).

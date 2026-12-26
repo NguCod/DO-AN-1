@@ -119,20 +119,29 @@ export function findMentionedProductCandidates<T extends { name: string }>(
 ): ProductMatchResult<T> {
   return matchProductCandidates(message, allProducts)
 }
-// Initialize Gemini client with multi-key support (GEMINI_API_KEYS takes priority, fallback to GEMINI_API_KEY)
-function parseApiKeys(): string[] {
-  const keysEnv = process.env.GEMINI_API_KEYS
-  const singleKey = process.env.GEMINI_API_KEY
-  if (keysEnv && keysEnv.trim()) {
-    return keysEnv.split(',').map(k => k.trim()).filter(Boolean)
+// Initialize Gemini client with robust multi-key support
+export function parseApiKeys(env: NodeJS.ProcessEnv = process.env): string[] {
+  const keysEnv = env.GEMINI_API_KEYS
+  const singleKey = env.GEMINI_API_KEY
+
+  let rawKeys: string[] = []
+
+  if (keysEnv && typeof keysEnv === 'string' && keysEnv.trim()) {
+    rawKeys = keysEnv.split(',')
+  } else if (singleKey && typeof singleKey === 'string' && singleKey.trim()) {
+    rawKeys = [singleKey]
   }
-  if (singleKey && singleKey.trim()) {
-    return [singleKey.trim()]
-  }
-  return []
+
+  return rawKeys
+    .map(k => (typeof k === 'string' ? k.trim().replace(/^["']|["']$/g, '') : ''))
+    .filter(Boolean)
 }
 
 const apiKeys = parseApiKeys()
+
+if (apiKeys.length === 0) {
+  console.warn('[Chat Warning] GEMINI_API_KEYS and GEMINI_API_KEY are both empty. Gemini LLM features will fall back to rule-based responses.')
+}
 
 // Load system prompt from file (allows Tú to update prompt without code changes)
 // In ts-node-dev, cwd = backend/, project root is one level up
