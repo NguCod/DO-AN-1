@@ -60,7 +60,41 @@ test('Khoảng giá đảo ngược trả về null', () => {
 })
 
 // ===== BUDGET PARSER =====
+test('Khoảng ngân sách 1,5-2,5 triệu', () => {
+  assert.deepStrictEqual(parseBudget('tìm vợt trong khoảng 1,5-2,5 triệu'), {
+    mode: 'range',
+    amountVnd: 2_500_000,
+    minBudgetVnd: 1_500_000,
+    maxBudgetVnd: 2_500_000,
+  })
+})
 
+test('Khoảng ngân sách từ 1,5 đến 2,5 triệu', () => {
+  assert.deepStrictEqual(parseBudget('từ 1,5 đến 2,5 triệu'), {
+    mode: 'range',
+    amountVnd: 2_500_000,
+    minBudgetVnd: 1_500_000,
+    maxBudgetVnd: 2_500_000,
+  })
+})
+
+test('Khoảng ngân sách khác đơn vị', () => {
+  assert.deepStrictEqual(parseBudget('từ 900 nghìn - 1,5 triệu'), {
+    mode: 'range',
+    amountVnd: 1_500_000,
+    minBudgetVnd: 900_000,
+    maxBudgetVnd: 1_500_000,
+  })
+})
+
+test('X đến Y không có từ hoặc khoảng vẫn là ngân sách cứng', () => {
+  assert.deepStrictEqual(parseBudget('ngân sách 1,5 đến 2,5 triệu'), {
+    mode: 'hard',
+    amountVnd: 2_500_000,
+    minBudgetVnd: 0,
+    maxBudgetVnd: 2_500_000,
+  })
+})
 test('Ngân sách 2 triệu là ngân sách cứng', () => {
   assert.deepStrictEqual(parseBudget('ngân sách 2 triệu'), {
     mode: 'hard',

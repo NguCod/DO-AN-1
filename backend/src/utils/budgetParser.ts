@@ -9,8 +9,8 @@ export interface BudgetConstraint {
   maxBudgetVnd: number | null
 }
 
-const UNIT_RE = '(tỷ|triệu|tr|nghìn|ngàn|k|vnd|đồng|đ)'
-const NUM_RE = '(\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?)'
+const UNIT_RE = '(?:tỷ|triệu|nghìn|ngàn|đồng|vnd|tr|k|đ)'
+const NUM_RE = '(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?)'
 
 function toVnd(rawNumber: string, unit?: string | null): number | null {
   const isGroupedNumber = /^\d{1,3}(?:[.,]\d{3})+$/.test(rawNumber)
@@ -60,12 +60,13 @@ export function parseBudget(
 
   const lowerUnit = (u?: string | null) => (u || '').toLowerCase()
 
-  // Range: "từ 2 đến 4 triệu", "từ 900 nghìn - 1,5 triệu".
-  // "X đến Y" without "từ" means "up to Y" (a hard cap), so it falls through
-  // to the single-amount logic below.
+  // Range: "từ 2 đến 4 triệu", "1,5-2,5 triệu",
+  // "khoảng 1,5-2,5 triệu", "từ 900 nghìn - 1,5 triệu".
+  // "X đến Y" without "từ" remains a hard cap.
   const rangeMatch = normalized.match(
     new RegExp(`(từ\\s+)?(${NUM_RE})\\s*(${UNIT_RE})?\\s*(đến|tới|-)\\s*(${NUM_RE})\\s*(${UNIT_RE})?`, 'i')
   )
+
   if (rangeMatch) {
     const hasTu = Boolean(rangeMatch[1])
     const numA = rangeMatch[2]
@@ -74,11 +75,23 @@ export function parseBudget(
     const numB = rangeMatch[5]
     const unitB = lowerUnit(rangeMatch[6]) || unitA || undefined
 
-    if (hasTu || separator === '-') {
-      if (isValidAmount(numA, unitA) && isValidAmount(numB, unitB)) {
-        const minVnd = toVnd(numA, unitA)
-        const maxVnd = toVnd(numB, unitB)
-        if (minVnd !== null && maxVnd !== null && minVnd <= maxVnd) {
+    const hasExplicitRangeKeyword = FLEXIBLE_KEYWORDS.some(keyword =>
+      normalized.includes(keyword)
+    )
+
+    const firstUnit = unitA || unitB
+    const secondUnit = unitB || unitA
+
+    if (
+      isValidAmount(numA, firstUnit) &&
+      isValidAmount(numB, secondUnit)
+    ) {
+      const minVnd = toVnd(numA, firstUnit)
+      const maxVnd = toVnd(numB, secondUnit)
+
+      if (minVnd !== null && maxVnd !== null && minVnd <= maxVnd) {
+        // "từ X đến Y", "X-Y", "khoảng X đến Y"
+        if (hasTu || separator === '-' || hasExplicitRangeKeyword) {
           return {
             mode: 'range',
             amountVnd: maxVnd,
@@ -86,10 +99,18 @@ export function parseBudget(
             maxBudgetVnd: maxVnd,
           }
         }
+
+        // "ngân sách X đến Y" = hard maximum Y
+        return {
+          mode: 'hard',
+          amountVnd: maxVnd,
+          minBudgetVnd: 0,
+          maxBudgetVnd: maxVnd,
+        }
       }
-      // Inverted or invalid range — do not guess, treat as no budget.
-      return null
     }
+
+    return null
   }
 
   // Minimum: "trên 5 triệu", "từ 5 triệu trở lên", "hơn 5 triệu".
@@ -114,7 +135,7 @@ export function parseBudget(
   }
 
   // Find monetary amounts instead of blindly taking the first number.
-  const amountPattern = new RegExp(`${NUM_RE}\\s*${UNIT_RE}?`, 'gi')
+  const amountPattern = new RegExp(`(${NUM_RE})\\s*(${UNIT_RE})?`, 'gi')
 
   const matches = [...normalized.matchAll(amountPattern)]
 
