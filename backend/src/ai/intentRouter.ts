@@ -92,9 +92,9 @@ const hasBrandOrSeries =
   /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic)\b/.test(q)
 
 const hasExplicitLookupCue =
-  /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiet)\b/.test(q)
+  /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiết|chi tiet|gioi thieu|tim hieu|ve|mau|cay|vot|nay)\b/.test(q)
 
-if (hasBrandOrSeries && (hasExplicitLookupCue || q.split(' ').length <= 4)) {
+if (hasBrandOrSeries && (hasExplicitLookupCue || q.split(' ').length <= 8 || q.includes('vot'))) {
   return result('product_lookup')
 }
 

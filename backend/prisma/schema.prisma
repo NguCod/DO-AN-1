@@ -22,12 +22,17 @@ model Product {
   priceVnd    Int?    // Backward-compatible: upper endpoint
   minPriceVnd Int?    // Minimum price in VND
   maxPriceVnd Int?    // Maximum price in VND
-  weight     String
-  stiffness  String
-  balance    String
-  playstyle  String
+  weight     String?
+  stiffness  String?
+  balance    String?
+  playstyle  String?
   imageUrl   String
   imagePublicId String?
+  color      String?
+  evaluate   String?
+  rating     Float?
+  reviewCount Int?
+  category   String?
   brandId    Int
   brand      Brand    @relation("BrandProducts", fields: [brandId], references: [id])
   createdAt  DateTime @default(now())
