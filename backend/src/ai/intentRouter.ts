@@ -87,14 +87,22 @@ if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia)\b/.te
     return result('product_comparison')
   }
 
+  // 4b. Shuttlecock / product lookup intent for shuttlecocks
+  const hasShuttlecockKeyword =
+    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis)\b/.test(q)
+
+  if (hasShuttlecockKeyword && (/\b(re|re nhat|mua|tim|dua day|nao|co|ban|hoi)\b/.test(q) || q.split(' ').length <= 6)) {
+    return result('product_lookup')
+  }
+
   // 4. Specific product lookup (exact product names or explicit brand + product lookup intent)
 const hasBrandOrSeries =
-  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic)\b/.test(q)
+  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic|tectonic)\b/.test(q)
 
 const hasExplicitLookupCue =
-  /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiết|chi tiet|gioi thieu|tim hieu|ve|mau|cay|vot|nay)\b/.test(q)
+  /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiết|chi tiet|gioi thieu|tim hieu|ve|mau|cay|vot|nay|review|danh gia|nhan xet)\b/.test(q)
 
-if (hasBrandOrSeries && (hasExplicitLookupCue || q.split(' ').length <= 8 || q.includes('vot'))) {
+if (hasBrandOrSeries && (hasExplicitLookupCue || q.split(' ').length <= 8 || q.includes('vot') || q.includes('review') || q.includes('danh gia'))) {
   return result('product_lookup')
 }
 
