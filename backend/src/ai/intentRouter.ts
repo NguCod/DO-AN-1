@@ -65,14 +65,18 @@ if (
   return result('equipment_knowledge')
 }
 
-  // 2. Budget search
+  // 2. Budget search (expanded to handle ranges and money amounts without explicit buds)
 const hasBudgetCue =
   /\b(duoi|tren|toi da|tam|khoang|ngan sach|kinh phi|toi co|minh co|em co|anh co|chi co)\b/.test(q)
 
 const hasMoneyAmount =
   /\b\d+(?:[.,]\d+)?\s*(trieu|tr|cu|nghin|nghin dong|ngan|k|vnd|dong)\b/.test(q)
 
-if (hasBudgetCue && hasMoneyAmount) {
+const hasPriceRangeQuery =
+  /\b(vot|tu|gia)\b.*\b(trieu|tr|vnd|dong)\b.*\b(den|toi|toi-\s*>\s*den|-)\b/.test(q) ||
+  /\b(tu\s+\d+|gia\s+t\w*)\b/.test(q) && hasMoneyAmount
+
+if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia)\b/.test(q) && hasMoneyAmount && /\b(den|toi|-)\b/.test(q))) {
   return result('budget_search')
 }
 
@@ -83,14 +87,14 @@ if (hasBudgetCue && hasMoneyAmount) {
     return result('product_comparison')
   }
 
-  // 4. Product lookup
-if (
-  /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien)\b/.test(q) &&
-  (
-    /\b(vot|yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber)\b/.test(q) ||
-    /\b(hoi ve gia|tim hieu gia|gia san pham)\b/.test(q)
-  )
-) {
+  // 4. Specific product lookup (exact product names or explicit brand + product lookup intent)
+const hasBrandOrSeries =
+  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic)\b/.test(q)
+
+const hasExplicitLookupCue =
+  /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiet)\b/.test(q)
+
+if (hasBrandOrSeries && (hasExplicitLookupCue || q.split(' ').length <= 4)) {
   return result('product_lookup')
 }
 
