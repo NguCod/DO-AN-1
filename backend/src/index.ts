@@ -152,7 +152,15 @@ app.get('/api/products', async (req, res) => {
   if (brand) where.brand = { name: brand as string }
   if (series) where.series = { contains: series as string, mode: 'insensitive' }
   if (search) where.name = { contains: search as string, mode: 'insensitive' }
-  if (category) where.series = { contains: category as string, mode: 'insensitive' }
+  if (category) {
+    if (category === 'vot') {
+      where.category = { not: 'cau' }
+    } else if (category === 'qua' || category === 'cau') {
+      where.category = 'cau'
+    } else {
+      where.series = { contains: category as string, mode: 'insensitive' }
+    }
+  }
   const products = await prisma.product.findMany({
     where,
     include: { brand: true },

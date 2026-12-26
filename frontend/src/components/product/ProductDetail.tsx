@@ -24,6 +24,10 @@ interface ApiProduct {
   balance: string;
   playstyle: string;
   imageUrl: string;
+  color?: string | null;
+  evaluate?: string | null;
+  rating?: number | null;
+  reviewCount?: number | null;
 }
 
 export function ProductDetail() {
@@ -88,13 +92,17 @@ export function ProductDetail() {
 
   const priceNum = formatPrice(product.price);
   const attrMap: Record<string, string> = {
+    color: 'Màu sắc',
     weight: 'Trọng lượng',
     balance: 'Cân bằng',
     stiffness: 'Độ cứng',
   };
   const attrEntries: [string, string][] = [];
   Object.entries(attrMap).forEach(([key, vietnamese]) => {
-    attrEntries.push([vietnamese, product[key as keyof typeof product] || '']);
+    const val = product[key as keyof typeof product];
+    if (val) {
+      attrEntries.push([vietnamese, String(val)]);
+    }
   });
 
   const handleBuy = () => {
@@ -307,7 +315,7 @@ export function ProductDetail() {
         </div>
 
         {/* Product Reviews Section */}
-        <ProductReviewsSection productId={parseInt(id || '0', 10)} />
+        <ProductReviewsSection product={{ id: product.id, evaluate: product.evaluate, rating: product.rating, reviewCount: product.reviewCount }} />
 
         {/* Related Products */}
         {related.length > 0 && (
