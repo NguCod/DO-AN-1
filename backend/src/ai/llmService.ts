@@ -438,37 +438,74 @@ export async function handleChatMessage(
   let productsWithPriceWarning: any[] = []
 
 
-  if (budgetConstraint && !isComparisonTurn) {
-    let allProducts = await prisma.product.findMany({
+    if (budgetConstraint && !isComparisonTurn) {
+    const allProductsForSearch = await prisma.product.findMany({
       include: { brand: true },
     })
 
+    // If it looks like a "cheaper than X" query, try to find X first
+    let referencePrice: number | null = null
+    const cheaperMatch = userMessage.match(/\b(re hon|thap hon|re hon so voi)\s+([a-z0-9\s]+)/i)
+    if (cheaperMatch) {
+       const refName = cheaperMatch[2].trim()
+       const refProd = allProductsForSearch.find(p => normalizeProductText(p.name).includes(normalizeProductText(refName)))
+       if (refProd) {
+          referencePrice = refProd.priceVnd || formatPrice(refProd.price)
+          console.log(`[Chat] Found reference product for 'cheaper than': ${refProd.name} @ ${referencePrice}`)
+       }
+    }
+
+    let allProducts = allProductsForSearch
+    
+    // ... rest of the code ...
+
     // Check if user specified color preferences
     const normUserMsg = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    const colorTokens = ['bac', 'den', 'trang', 'vang', 'do', 'xanh', 'hong', 'cam', 'tim', 'silver', 'black', 'white', 'yellow', 'red', 'blue', 'green', 'pink']
-    const colorMatch = colorTokens.some(token => normUserMsg.includes(token))
+    const colorTokens = ['bac', 'silver', 'den', 'black', 'trang', 'white', 'vang', 'yellow', 'do', 'red', 'xanh', 'blue', 'green', 'hong', 'pink', 'cam', 'orange', 'tim', 'purple']
+    const hasColorWord = /\b(mau|mieu|color)\b/i.test(normUserMsg)
+    const colorMatch = colorTokens.some(token => normUserMsg.split(' ').includes(token)) || (hasColorWord && colorTokens.some(token => normUserMsg.includes(token)))
 
     if (colorMatch) {
+      console.log(`[Chat] Applying color filter for message: ${normUserMsg}`)
       const filteredByColor = allProducts.filter(p => {
         const pColor = (p.color || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-        const pColors = pColor.split('|').map(c => c.trim())
         
-        if ((normUserMsg.includes('bac') || normUserMsg.includes('silver')) && pColors.some(c => c.includes('bac') || c.includes('silver'))) return true
-        if ((normUserMsg.includes('den') || normUserMsg.includes('black')) && pColors.some(c => c.includes('den') || c.includes('black'))) return true
-        if ((normUserMsg.includes('trang') || normUserMsg.includes('white')) && pColors.some(c => c.includes('trang') || c.includes('white'))) return true
-        if ((normUserMsg.includes('vang') || normUserMsg.includes('yellow')) && pColors.some(c => c.includes('vang') || c.includes('yellow'))) return true
-        if ((normUserMsg.includes('do') || normUserMsg.includes('red')) && pColors.some(c => c.includes('do') || c.includes('red'))) return true
-        if ((normUserMsg.includes('xanh') || normUserMsg.includes('blue') || normUserMsg.includes('green')) && pColors.some(c => c.includes('xanh') || c.includes('blue') || c.includes('green'))) return true
-        if ((normUserMsg.includes('hong') || normUserMsg.includes('pink')) && pColors.some(c => c.includes('hong') || c.includes('pink'))) return true
+        const wantBlack = normUserMsg.includes('den') || normUserMsg.includes('black')
+        const wantSilver = normUserMsg.includes('bac') || normUserMsg.includes('silver')
+        const wantWhite = normUserMsg.includes('trang') || normUserMsg.includes('white')
+        const wantYellow = normUserMsg.includes('vang') || normUserMsg.includes('yellow')
+        const wantRed = normUserMsg.includes('do') || normUserMsg.includes('red')
+        const wantBlue = normUserMsg.includes('xanh') || normUserMsg.includes('blue') || normUserMsg.includes('green')
+        const wantPink = normUserMsg.includes('hong') || normUserMsg.includes('pink')
+
+        if (wantBlack && (pColor.includes('den') || pColor.includes('black'))) return true
+        if (wantSilver && (pColor.includes('bac') || pColor.includes('silver'))) return true
+        if (wantWhite && (pColor.includes('trang') || pColor.includes('white'))) return true
+        if (wantYellow && (pColor.includes('vang') || pColor.includes('yellow'))) return true
+        if (wantRed && (pColor.includes('do') || pColor.includes('red'))) return true
+        if (wantBlue && (pColor.includes('xanh') || pColor.includes('blue') || pColor.includes('green'))) return true
+        if (wantPink && (pColor.includes('hong') || pColor.includes('pink'))) return true
+
         return false
       })
+      console.log(`[Chat] Color filter result: ${filteredByColor.length} products`)
       if (filteredByColor.length > 0) {
         allProducts = filteredByColor
+      } else {
+         console.log(`[Chat] Color filter would return 0 products, NOT applying filter to avoid empty results.`)
       }
     }
 
     const filterResult = filterProductsByBudget(allProducts, budgetConstraint)
+    // SORT BY PRICE ASCENDING if user asked for "rẻ nhất" / "cheapest"
+    if (/\b(re nhat|giam gia|cheapest)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
+      filterResult.products.sort((a, b) => (a.priceVnd || Number(a.price)) - (b.priceVnd || Number(b.price)))
+    }
     products = filterResult.products.slice(0, 20)
+
+    // SECOND PASS: If the LLM claims NO products found for a color, but we HAVE them in 'products',
+    // we need to force the context to include them explicitly.
+    console.log(`[Chat] Final products for LLM context: ${products.length}`)
     productsWithPriceWarning = filterResult.productsWithPriceWarning.filter(
       p => products.some(x => x.id === p.id)
     )
