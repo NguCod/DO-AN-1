@@ -14,6 +14,9 @@ interface FilterState {
   minPrice: number;
   maxPrice: number;
   search: string;
+  color: string;
+  minRating: number;
+  sortBy: string;
 }
 
 export function Products() {
@@ -32,6 +35,9 @@ export function Products() {
     search: searchParams.get('search') || '',
     minPrice: Number(searchParams.get('minPrice')) || 0,
     maxPrice: Number(searchParams.get('maxPrice')) || 5_000_000,
+    color: searchParams.get('color') || 'all',
+    minRating: Number(searchParams.get('minRating')) || 0,
+    sortBy: searchParams.get('sortBy') || 'default',
   };
 
   useEffect(() => {
@@ -46,23 +52,44 @@ export function Products() {
       search: filters.search || undefined,
     }).then((data) => {
       let filtered = data;
-      if (filters.minPrice > 0) {
-  filtered = filtered.filter((p) => {
-    const productMax = p.maxPriceVnd ?? formatPrice(p.price);
-    return productMax >= filters.minPrice;
-  });
-}
 
-if (searchParams.has('maxPrice')) {
-  filtered = filtered.filter((p) => {
-    const productMin = p.minPriceVnd ?? formatPrice(p.price);
-    return productMin <= filters.maxPrice;
-  });
-}
+      // Price filter
+      if (filters.minPrice > 0) {
+        filtered = filtered.filter((p) => {
+          const productMax = p.maxPriceVnd ?? formatPrice(p.price);
+          return productMax >= filters.minPrice;
+        });
+      }
+
+      if (searchParams.has('maxPrice')) {
+        filtered = filtered.filter((p) => {
+          const productMin = p.minPriceVnd ?? formatPrice(p.price);
+          return productMin <= filters.maxPrice;
+        });
+      }
+
+      // Color filter
+      if (filters.color && filters.color !== 'all') {
+        const cLower = filters.color.toLowerCase();
+        filtered = filtered.filter((p) => (p.color || '').toLowerCase().includes(cLower));
+      }
+
+      // Rating filter
+      if (filters.minRating > 0) {
+        filtered = filtered.filter((p) => (p.rating || 0) >= filters.minRating);
+      }
+
+      // Sort by price
+      if (filters.sortBy === 'price_asc') {
+        filtered = [...filtered].sort((a, b) => (a.priceVnd || formatPrice(a.price)) - (b.priceVnd || formatPrice(b.price)));
+      } else if (filters.sortBy === 'price_desc') {
+        filtered = [...filtered].sort((a, b) => (b.priceVnd || formatPrice(b.price)) - (a.priceVnd || formatPrice(a.price)));
+      }
+
       setProducts(filtered);
       setLoading(false);
     }).catch(() => setLoading(false));
-  }, [filters.category, filters.brand, filters.search, filters.minPrice, filters.maxPrice]);
+  }, [filters.category, filters.brand, filters.search, filters.minPrice, filters.maxPrice, filters.color, filters.minRating, filters.sortBy]);
 
   const availableBrands = ['all', ...brands.map(b => b.name)];
 
@@ -70,13 +97,16 @@ if (searchParams.has('maxPrice')) {
     setSearchParams({});
   };
 
-  const hasActiveFilters = filters.category || filters.brand !== 'all' || filters.search || filters.minPrice > 0 || filters.maxPrice < 5_000_000;
+  const hasActiveFilters = filters.category || filters.brand !== 'all' || filters.search || filters.minPrice > 0 || filters.maxPrice < 5_000_000 || filters.color !== 'all' || filters.minRating > 0 || filters.sortBy !== 'default';
   const activeFilterCount =
     (filters.category ? 1 : 0) +
     (filters.brand !== 'all' ? 1 : 0) +
     (filters.search ? 1 : 0) +
     (filters.minPrice > 0 ? 1 : 0) +
-    (filters.maxPrice < 5_000_000 ? 1 : 0);
+    (filters.maxPrice < 5_000_000 ? 1 : 0) +
+    (filters.color !== 'all' ? 1 : 0) +
+    (filters.minRating > 0 ? 1 : 0) +
+    (filters.sortBy !== 'default' ? 1 : 0);
 
   const updateParam = (key: string, value: string | null) => {
     const newParams = new URLSearchParams(searchParams);
@@ -228,7 +258,7 @@ if (searchParams.has('maxPrice')) {
             </div>
 
             {/* Quick price presets */}
-            <div className="space-y-2">
+            <div className="space-y-2 mb-6">
               <p className="text-xs text-zinc-500 uppercase tracking-wider">Mức giá nhanh</p>
               <div className="grid grid-cols-2 gap-2">
                 {[
@@ -252,6 +282,61 @@ if (searchParams.has('maxPrice')) {
                     }`}
                   >
                     {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Sắp xếp theo giá */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Sắp xếp theo giá</label>
+              <select
+                value={filters.sortBy}
+                onChange={(e) => updateParam('sortBy', e.target.value !== 'default' ? e.target.value : null)}
+                className="w-full px-4 py-3 bg-zinc-900/80 border border-zinc-700 rounded-xl text-white focus:border-clay-400 focus:ring-2 focus:ring-clay-400/20 focus:outline-none transition-all duration-200 text-base appearance-none bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%23a1a1aa%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222%22 d=%22M19 9l-7 7-7-7%22%3E%3C/path%3E%3C/svg%3E')] bg-[right_0.75rem_center] bg-no-repeat pr-10"
+              >
+                <option value="default">Mặc định</option>
+                <option value="price_asc">Giá tăng dần</option>
+                <option value="price_desc">Giá giảm dần</option>
+              </select>
+            </div>
+
+            {/* Lọc theo màu sắc */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Màu sắc</label>
+              <select
+                value={filters.color}
+                onChange={(e) => updateParam('color', e.target.value !== 'all' ? e.target.value : null)}
+                className="w-full px-4 py-3 bg-zinc-900/80 border border-zinc-700 rounded-xl text-white focus:border-clay-400 focus:ring-2 focus:ring-clay-400/20 focus:outline-none transition-all duration-200 text-base appearance-none bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%23a1a1aa%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222%22 d=%22M19 9l-7 7-7-7%22%3E%3C/path%3E%3C/svg%3E')] bg-[right_0.75rem_center] bg-no-repeat pr-10"
+              >
+                <option value="all">Tất cả màu</option>
+                <option value="Trắng">Trắng</option>
+                <option value="Đen">Đen</option>
+                <option value="Đỏ">Đỏ</option>
+                <option value="Xanh">Xanh</option>
+                <option value="Vàng">Vàng</option>
+                <option value="Bạc">Bạc</option>
+                <option value="Cam">Cam</option>
+                <option value="Hồng">Hồng</option>
+              </select>
+            </div>
+
+            {/* Lọc theo số sao đánh giá */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Đánh giá tối thiểu</label>
+              <div className="flex gap-2">
+                {[0, 3, 4, 4.5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => updateParam('minRating', star > 0 ? String(star) : null)}
+                    className={`flex-1 py-2 text-xs font-medium rounded-lg border transition-all ${
+                      filters.minRating === star
+                        ? 'bg-clay-500/20 border-clay-500/50 text-clay-400'
+                        : 'bg-zinc-800/50 border-zinc-700 text-zinc-300 hover:border-clay-500/50'
+                    }`}
+                  >
+                    {star === 0 ? 'Tất cả' : `${star}★+`}
                   </button>
                 ))}
               </div>

@@ -151,10 +151,20 @@ app.get('/api/products', async (req, res) => {
   const where: any = {}
   if (brand) where.brand = { name: brand as string }
   if (series) where.series = { contains: series as string, mode: 'insensitive' }
-  if (search) where.name = { contains: search as string, mode: 'insensitive' }
+  if (search) {
+    const s = search as string
+    where.OR = [
+      { name: { contains: s, mode: 'insensitive' } },
+      { series: { contains: s, mode: 'insensitive' } },
+      { brand: { name: { contains: s, mode: 'insensitive' } } },
+    ]
+  }
   if (category) {
     if (category === 'vot') {
-      where.category = { not: 'cau' }
+      where.OR = [
+        { category: { not: 'cau' } },
+        { category: null },
+      ]
     } else if (category === 'qua' || category === 'cau') {
       where.category = 'cau'
     } else {
