@@ -548,7 +548,7 @@ const candidates = findMentionedProductCandidates(
     }
     } else if (needsProducts) {
     // Standard product query or follow-up pronoun query (e.g. "thế sản phẩm này được mấy sao")
-    const isPronounQuery = /\b(san pham nay|cay nay|con nay|no|cai nay|san pham tren)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    const isPronounQuery = /\b(san pham nay|cay nay|con nay|no|cai nay|san pham tren|cay do|con do|co mau|mau gi)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
     
     if (isPronounQuery && history.length > 0) {
       // Find the last assistant message that recommended products or mentioned product names

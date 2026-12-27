@@ -185,11 +185,11 @@ if (isShortAnswer && assistantAskedAboutBrand) {
 
 // Contextual product follow-up
 const followUp =
-  /\b(con|the|cay kia|loai do|san pham do|no|chung|vay con|the nao)\b/.test(q)
+  /\b(con|the|cay kia|loai do|san pham do|no|chung|vay con|the nao|co mau|mau gi)\b/.test(q)
 
 if (
   followUp &&
-  /\b(vot|san pham|ngan sach|gia)\b/.test(previousQuestion)
+  (/\b(vot|san pham|ngan sach|gia|danh gia|nhan xet)\b/.test(previousQuestion) || q.includes('mau'))
 ) {
   return result('product_lookup', 'medium')
 }
