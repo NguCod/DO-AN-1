@@ -106,7 +106,7 @@ const upload = multer({
 const FRONTEND_URLS = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(u => u.trim()).filter(Boolean)
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || FRONTEND_URLS.includes(origin)) {
+    if (!origin || FRONTEND_URLS.includes(origin) || origin.endsWith('.vercel.app')) {
       callback(null, origin || FRONTEND_URLS[0] || '*')
     } else {
       console.warn('[CORS] Rejected origin:', origin, '| allowed:', FRONTEND_URLS)
