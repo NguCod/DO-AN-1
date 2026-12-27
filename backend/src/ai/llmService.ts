@@ -2,6 +2,7 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/ge
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 import path from 'path'
+import { resolveBudget } from '../utils/budgetResolver'
 import { parsePriceToVND } from '../utils/priceParser'
 import { filterProductsByBudget } from '../utils/productBudgetFilter'
 import { classifyIntent } from './intentRouter'
