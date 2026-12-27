@@ -458,7 +458,17 @@ export async function handleChatMessage(
 
     let allProducts = allProductsForSearch
     
-    // ... rest of the code ...
+    // Determine category from query if possible
+    const normMsgNoAccent = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()
+    const isShuttlecockQuery = /\b(qua cau|ong cau|trai cau|shuttlecock|cau)\b/i.test(normMsgNoAccent)
+    const isRacketQuery = /\b(vot|racket)\b/i.test(normMsgNoAccent)
+    
+    // Filter by category if explicitly asked
+    if (isShuttlecockQuery && !isRacketQuery) {
+      allProducts = allProducts.filter(p => p.category === 'cau')
+    } else if (isRacketQuery && !isShuttlecockQuery) {
+      allProducts = allProducts.filter(p => p.category !== 'cau')
+    }
 
     // Check if user specified color preferences
     const normUserMsg = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -499,9 +509,16 @@ export async function handleChatMessage(
 
     const effectiveBudget = budgetConstraint || { mode: 'minimum', amountVnd: 0, minBudgetVnd: 0, maxBudgetVnd: null }
     const filterResult = filterProductsByBudget(allProducts, effectiveBudget)
-    // SORT BY PRICE ASCENDING if user asked for "rẻ nhất" / "cheapest"
-    if (/\b(re nhat|giam gia|cheapest|re)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
+    const isCheapestQuery = /\b(re nhat|giam gia|cheapest|re)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'))
+    const isMostExpensiveQuery = /\b(dat nhat|cao nhat|expensive|premium)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'))
+    const isBestRatedQuery = /\b(ban chay|danh gia cao|tot nhat|best seller|popular)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'))
+
+    if (isCheapestQuery) {
       filterResult.products.sort((a, b) => (a.priceVnd || parsePriceToVND(a.price)) - (b.priceVnd || parsePriceToVND(b.price)))
+    } else if (isMostExpensiveQuery) {
+      filterResult.products.sort((a, b) => (b.priceVnd || parsePriceToVND(b.price)) - (a.priceVnd || parsePriceToVND(a.price)))
+    } else if (isBestRatedQuery) {
+      filterResult.products.sort((a, b) => (b.rating || 0) - (a.rating || 0))
     }
     products = filterResult.products.slice(0, 20)
 
