@@ -2,7 +2,7 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/ge
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 import path from 'path'
-import { resolveBudget } from '../utils/budgetResolver'
+import { parsePriceToVND } from '../utils/priceParser'
 import { filterProductsByBudget } from '../utils/productBudgetFilter'
 import { classifyIntent } from './intentRouter'
 import { retrieveProductsByVector } from './retrievalService'
@@ -450,7 +450,7 @@ export async function handleChatMessage(
        const refName = cheaperMatch[2].trim()
        const refProd = allProductsForSearch.find(p => normalizeProductText(p.name).includes(normalizeProductText(refName)))
        if (refProd) {
-          referencePrice = refProd.priceVnd || formatPrice(refProd.price)
+          referencePrice = refProd.priceVnd || parsePriceToVND(refProd.price)
           console.log(`[Chat] Found reference product for 'cheaper than': ${refProd.name} @ ${referencePrice}`)
        }
     }
