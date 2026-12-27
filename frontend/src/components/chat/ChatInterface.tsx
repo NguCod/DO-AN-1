@@ -22,10 +22,10 @@ interface ChatInterfaceProps {
 type ChatMode = 'normal' | 'expanded' | 'fullscreen';
 
 const SUGGESTED_QUESTIONS = [
-  'Tìm vợt cầu lông dưới 2 triệu',
-  'Tôi thích chơi phòng thủ, đề xuất vợt nào?',
-  'So sánh Victor Thruster F và Lining Tectonic',
-  'Có vợt nào phù hợp cho người mới không?',
+  'Tìm vợt cầu lông màu bạc rẻ nhất',
+  'Tư vấn vợt Lining cho người mới bắt đầu',
+  'So sánh Yonex Astrox 99 và Victor Thruster F',
+  'Có vợt nào phù hợp với lối đánh tấn công không?',
 ];
 
 const MODE_CLASSES: Record<ChatMode, string> = {
