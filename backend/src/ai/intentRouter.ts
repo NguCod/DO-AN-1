@@ -88,9 +88,9 @@ if (
     return result('product_comparison')
   }
 
-  // 4b. Shuttlecock / product lookup intent for shuttlecocks
+  // 4b. Shuttlecock / product lookup intent for shuttlecocks & cheapest items
   const hasShuttlecockKeyword =
-    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis|lining a)\b/.test(q)
+    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis|lining a|re nhat|re nhat cua hang|re nhat la gi)\b/.test(q)
 
   if (hasShuttlecockKeyword && (/\b(re|re nhat|mua|tim|dua day|nao|co|ban|hoi|gia|thong tin)\b/.test(q) || q.split(' ').length <= 6)) {
     return result('product_lookup')
@@ -98,7 +98,7 @@ if (
 
   // 4. Specific product lookup (exact product names or explicit brand + product lookup intent)
 const hasBrandOrSeries =
-  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic|tectonic|halbertec|aeronaut|drivex|turbo charging|hc|lightning|duora)\b/.test(q)
+  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic|tectonic|halbertec|aeronaut|drivex|turbo charging|hc|lightning|duora|ong cau|cau long)\b/.test(q)
 
 const hasExplicitLookupCue =
   /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiết|chi tiet|gioi thieu|tim hieu|ve|mau|cay|vot|nay|review|danh gia|nhan xet)\b/.test(q)

@@ -741,7 +741,8 @@ Khách hàng hỏi: ${userMessage}`
         productsWithPriceWarning.some(w => w.id === p.id)
       )
       // Tell the customer when a suggested price range may exceed their reference budget.
-      const priceWarningMessage = warningProducts.length > 0
+      // Only attach price warning once if not already present in rec.message
+      const priceWarningMessage = (warningProducts.length > 0 && !rec.message.includes('Lưu ý về giá'))
         ? '\n\n**Lưu ý về giá:** Khoảng giá của một số sản phẩm được đề xuất có thể vượt mức ngân sách bạn đưa ra: ' +
           warningProducts.map(p => `${p.name} (${p.price})`).join('; ') +
           '. Bạn nên kiểm tra giá cụ thể trước khi mua.'
