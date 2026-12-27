@@ -439,9 +439,29 @@ export async function handleChatMessage(
 
 
   if (budgetConstraint && !isComparisonTurn) {
-    const allProducts = await prisma.product.findMany({
+    let allProducts = await prisma.product.findMany({
       include: { brand: true },
     })
+
+    // Check if user specified color preferences
+    const normUserMsg = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const colorMatch = /\b(mau|mieu|color)\s*([a-z\s|]+)\b/i.test(normUserMsg) || /\b(bac|den|trang|vang|do|xanh|hong|cam|tim)\b/i.test(normUserMsg)
+    if (colorMatch) {
+      const filteredByColor = allProducts.filter(p => {
+        const pColor = (p.color || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        if ((normUserMsg.includes('bac') || normUserMsg.includes('silver')) && (pColor.includes('bac') || pColor.includes('silver'))) return true
+        if ((normUserMsg.includes('den') || normUserMsg.includes('black')) && (pColor.includes('den') || pColor.includes('black'))) return true
+        if ((normUserMsg.includes('trang') || normUserMsg.includes('white')) && (pColor.includes('trang') || pColor.includes('white'))) return true
+        if ((normUserMsg.includes('vang') || normUserMsg.includes('yellow')) && (pColor.includes('vang') || pColor.includes('yellow'))) return true
+        if ((normUserMsg.includes('do') || normUserMsg.includes('red')) && (pColor.includes('do') || pColor.includes('red'))) return true
+        if ((normUserMsg.includes('xanh') || normUserMsg.includes('blue') || normUserMsg.includes('green')) && (pColor.includes('xanh') || pColor.includes('blue') || pColor.includes('green'))) return true
+        if ((normUserMsg.includes('hong') || normUserMsg.includes('pink')) && (pColor.includes('hong') || pColor.includes('pink'))) return true
+        return false
+      })
+      if (filteredByColor.length > 0) {
+        allProducts = filteredByColor
+      }
+    }
 
     const filterResult = filterProductsByBudget(allProducts, budgetConstraint)
     products = filterResult.products.slice(0, 20)

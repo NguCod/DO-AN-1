@@ -31,9 +31,14 @@ export function filterProductsByBudget<T extends { price: string }>(
 
       return item.priceRange.minPriceVnd <= budget.maxBudgetVnd
     })
-    .sort((a, b) =>
-      a.priceRange!.minPriceVnd - b.priceRange!.minPriceVnd
-    )
+    .sort((a, b) => {
+      if (budget.mode === 'flexible' || budget.mode === 'hard') {
+        const diffA = Math.abs(a.priceRange!.minPriceVnd - budget.amountVnd)
+        const diffB = Math.abs(b.priceRange!.minPriceVnd - budget.amountVnd)
+        return diffA - diffB
+      }
+      return a.priceRange!.minPriceVnd - b.priceRange!.minPriceVnd
+    })
 
   return {
     products: matched.map(item => item.product),
