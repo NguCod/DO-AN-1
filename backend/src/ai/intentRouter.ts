@@ -89,9 +89,9 @@ if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia)\b/.te
 
   // 4b. Shuttlecock / product lookup intent for shuttlecocks
   const hasShuttlecockKeyword =
-    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis)\b/.test(q)
+    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis|lining a)\b/.test(q)
 
-  if (hasShuttlecockKeyword && (/\b(re|re nhat|mua|tim|dua day|nao|co|ban|hoi)\b/.test(q) || q.split(' ').length <= 6)) {
+  if (hasShuttlecockKeyword && (/\b(re|re nhat|mua|tim|dua day|nao|co|ban|hoi|gia|thong tin)\b/.test(q) || q.split(' ').length <= 6)) {
     return result('product_lookup')
   }
 
