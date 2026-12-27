@@ -547,15 +547,34 @@ const candidates = findMentionedProductCandidates(
       }
     }
     } else if (needsProducts) {
-    try {
-      const retrievedProducts = await retrieveProductsByVector(userMessage, 8)
+    // Standard product query or follow-up pronoun query (e.g. "thế sản phẩm này được mấy sao")
+    const isPronounQuery = /\b(san pham nay|cay nay|con nay|no|cai nay|san pham tren)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    
+    if (isPronounQuery && history.length > 0) {
+      // Find the last assistant message that recommended products or mentioned product names
+      const lastAssistantMsg = [...history].reverse().find(h => h.role === 'assistant')
+      if (lastAssistantMsg) {
+        // Extract mentioned product names or search candidates in DB that match assistant text
+        const allProds = await prisma.product.findMany({ include: { brand: true } })
+        const mentionedInLastMsg = allProds.filter(p => lastAssistantMsg.content.toLowerCase().includes(p.name.toLowerCase()))
+        if (mentionedInLastMsg.length > 0) {
+          products = mentionedInLastMsg
+          console.log(`[Chat] Pronoun context resolution: resolved to ${products.map(p => p.name).join(', ')}`)
+        }
+      }
+    }
 
-      products = retrievedProducts.map(item => item.product)
+    if (products.length === 0) {
+      try {
+        const retrievedProducts = await retrieveProductsByVector(userMessage, 8)
 
-      console.log(`[Chat] RAG retrieval: found ${products.length} relevant products`)
-    } catch (error) {
-      console.error('[Chat] RAG retrieval failed, using database fallback:', error)
-      products = []
+        products = retrievedProducts.map(item => item.product)
+
+        console.log(`[Chat] RAG retrieval: found ${products.length} relevant products`)
+      } catch (error) {
+        console.error('[Chat] RAG retrieval failed, using database fallback:', error)
+        products = []
+      }
     }
 
     // Nếu RAG không tìm được sản phẩm, dùng truy vấn database thông thường.
@@ -574,9 +593,11 @@ const candidates = findMentionedProductCandidates(
   }
 
 
-  const productContext = products.map(p =>
-    `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight || 'N/A'}, Độ cứng ${p.stiffness || 'N/A'}, Cân bằng ${p.balance || 'N/A'}, Màu sắc ${p.color || 'N/A'}, Đánh giá: ${p.rating ? `${p.rating}/5` : ''} ${p.evaluate ? `[Bình luận: "${p.evaluate}"]` : 'Chưa có bình luận'}, Lối chơi: ${p.playstyle || 'N/A'}`
-  ).join('\n')
+  const productContext = products.map(p => {
+    const reviewsStr = p.evaluate ? `[Nhận xét/Bình luận: "${p.evaluate}"]` : 'Chưa có bình luận viết bằng chữ';
+    const ratingStr = p.rating ? `${p.rating}/5 sao` : 'Chưa có điểm rating riêng lẻ';
+    return `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight || 'N/A'}, Độ cứng ${p.stiffness || 'N/A'}, Cân bằng ${p.balance || 'N/A'}, Màu sắc ${p.color || 'N/A'}, Đánh giá: ${ratingStr}, ${reviewsStr}, Lối chơi: ${p.playstyle || 'N/A'}`;
+  }).join('\n')
 
   // Dynamic per-turn budget instruction (stays out of the static systemInstruction).
   const budgetInstruction = budgetConstraint && !isComparisonTurn
