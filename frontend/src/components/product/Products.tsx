@@ -66,10 +66,13 @@ export function Products() {
         });
       }
 
-      // Color filter
-      if (filters.color && filters.color !== 'all') {
+    if (filters.color && filters.color !== 'all') {
         const cLower = filters.color.toLowerCase();
-        filtered = filtered.filter((p) => (p.color || '').toLowerCase().includes(cLower));
+        filtered = filtered.filter((p) => {
+          if (!p.color) return false;
+          const colors = p.color.split('|').map(c => c.trim().toLowerCase());
+          return colors.some(c => c.includes(cLower));
+        });
       }
 
       // Rating filter
