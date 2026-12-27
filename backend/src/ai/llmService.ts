@@ -439,7 +439,7 @@ export async function handleChatMessage(
   let productsWithPriceWarning: any[] = []
 
 
-    if (budgetConstraint && !isComparisonTurn) {
+  if (needsProducts && !isComparisonTurn) {
     const allProductsForSearch = await prisma.product.findMany({
       include: { brand: true },
     })
@@ -464,7 +464,7 @@ export async function handleChatMessage(
     const normUserMsg = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     const colorTokens = ['bac', 'silver', 'den', 'black', 'trang', 'white', 'vang', 'yellow', 'do', 'red', 'xanh', 'blue', 'green', 'hong', 'pink', 'cam', 'orange', 'tim', 'purple']
     const hasColorWord = /\b(mau|mieu|color)\b/i.test(normUserMsg)
-    const colorMatch = colorTokens.some(token => normUserMsg.split(' ').includes(token)) || (hasColorWord && colorTokens.some(token => normUserMsg.includes(token)))
+    const colorMatch = colorTokens.some(token => normUserMsg.split(' ').includes(token)) || (hasColorWord && colorTokens.some(token => normUserMsg.includes(token))) || normUserMsg.includes('bac') || normUserMsg.includes('den') || normUserMsg.includes('trang') || normUserMsg.includes('vang') || normUserMsg.includes('do') || normUserMsg.includes('xanh')
 
     if (colorMatch) {
       console.log(`[Chat] Applying color filter for message: ${normUserMsg}`)
@@ -497,10 +497,11 @@ export async function handleChatMessage(
       }
     }
 
-    const filterResult = filterProductsByBudget(allProducts, budgetConstraint)
+    const effectiveBudget = budgetConstraint || { mode: 'minimum', amountVnd: 0, minBudgetVnd: 0, maxBudgetVnd: null }
+    const filterResult = filterProductsByBudget(allProducts, effectiveBudget)
     // SORT BY PRICE ASCENDING if user asked for "rẻ nhất" / "cheapest"
-    if (/\b(re nhat|giam gia|cheapest)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
-      filterResult.products.sort((a, b) => (a.priceVnd || Number(a.price)) - (b.priceVnd || Number(b.price)))
+    if (/\b(re nhat|giam gia|cheapest|re)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
+      filterResult.products.sort((a, b) => (a.priceVnd || parsePriceToVND(a.price)) - (b.priceVnd || parsePriceToVND(b.price)))
     }
     products = filterResult.products.slice(0, 20)
 
@@ -511,18 +512,20 @@ export async function handleChatMessage(
       p => products.some(x => x.id === p.id)
     )
 
-    console.log(
-      `[Chat] Budget filter: mode=${budgetConstraint.mode}, ` +
-      `max=${budgetConstraint.maxBudgetVnd}, matched=${products.length}, ` +
-      `warnings=${productsWithPriceWarning.length}`
-    )
+    if (budgetConstraint) {
+      console.log(
+        `[Chat] Budget filter: mode=${budgetConstraint.mode}, ` +
+        `max=${budgetConstraint.maxBudgetVnd}, matched=${products.length}, ` +
+        `warnings=${productsWithPriceWarning.length}`
+      )
 
-    // No product fits the stated budget: answer honestly instead of hallucinating.
-    // Comparison turns are never narrowed — products under discussion must stay in context.
-    if (products.length === 0) {
-      return {
-        message: `Hiện tại cửa hàng chưa tìm thấy sản phẩm phù hợp với ngân sách ${budgetConstraint.amountVnd.toLocaleString('vi-VN')} VND. Bạn có thể tăng ngân sách hoặc cho mình biết mức giá linh hoạt hơn nhé.`,
-        products: [],
+      // No product fits the stated budget: answer honestly instead of hallucinating.
+      // Comparison turns are never narrowed — products under discussion must stay in context.
+      if (products.length === 0) {
+        return {
+          message: `Hiện tại cửa hàng chưa tìm thấy sản phẩm phù hợp với ngân sách ${budgetConstraint.amountVnd.toLocaleString('vi-VN')} VND. Bạn có thể tăng ngân sách hoặc cho mình biết mức giá linh hoạt hơn nhé.`,
+          products: [],
+        }
       }
     }
 
