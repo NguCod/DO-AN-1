@@ -152,60 +152,24 @@ export function Products() {
             </div>
           </div>
         )}
-
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-          <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              {filters.category === 'vot' ? 'Vợt cầu lông' : filters.category === 'cau' ? 'Quả cầu lông' : 'Tất cả sản phẩm'}
-            </h1>
-            <p className="text-zinc-400 mt-1">
-              {loading ? 'Đang tải...' : `${products.length} sản phẩm phù hợp`}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {/* Mobile filter toggle */}
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="lg:hidden flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-800/50 border border-zinc-700 text-zinc-300 hover:border-clay-500 hover:text-white transition-all duration-200"
-              aria-expanded={showFilters}
-              aria-controls="filter-sidebar"
-            >
-              <Filter className="w-5 h-5" />
-              <span>Bộ lọc</span>
-              {hasActiveFilters && (
-                <span className="w-5 h-5 rounded-full bg-clay-500 text-white text-[10px] font-bold flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-
-            {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={handleReset} leftIcon={<X className="w-4 h-4" />}>
-                Đặt lại
-              </Button>
-            )}
-          </div>
-        </div>
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-white">
+          {filters.category === 'vot' ? 'Vợt cầu lông' : filters.category === 'cau' ? 'Quả cầu lông' : 'Tất cả sản phẩm'}
+        </h1>
       </header>
 
-      <div className="flex gap-8">
-        {/* Sidebar Filters */}
-        <aside
-          id="filter-sidebar"
-          className={`lg:block ${showFilters ? 'block' : 'hidden'} w-72 flex-shrink-0`}
-          aria-label="Bộ lọc sản phẩm"
-        >
-          <Card variant="default" className="sticky top-24 p-6 h-fit">
+      <div className="flex flex-col lg:flex-row gap-8 pb-16">
+        {/* Filters Sidebar */}
+        <aside className="lg:w-64 flex-shrink-0">
+          <Card className="p-6 sticky top-24">
             <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
+              <h3 className="font-display font-bold text-lg text-white flex items-center gap-2">
                 <Filter className="w-5 h-5 text-clay-400" />
-                <span className="font-display text-base font-bold text-white">Bộ lọc</span>
-              </div>
+                Bộ lọc
+              </h3>
               {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={handleReset}>
+                <button onClick={handleReset} className="text-xs text-zinc-400 hover:text-white transition-colors">
                   Đặt lại
-                </Button>
+                </button>
               )}
             </div>
 
@@ -360,13 +324,15 @@ export function Products() {
               name: p.name,
               brand: p.brand?.name || '',
               price: formatPrice(p.price),
-minPriceVnd: p.minPriceVnd ?? null,
-maxPriceVnd: p.maxPriceVnd ?? null,
-description: p.playstyle || '',
+              minPriceVnd: p.minPriceVnd ?? null,
+              maxPriceVnd: p.maxPriceVnd ?? null,
+              description: p.playstyle || '',
               category: p.series,
               imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,
               attributes: { weight: p.weight, balance: p.balance, stiffness: p.stiffness },
+              rating: p.rating,
+              color: p.color,
             }))}
           />
         </div>

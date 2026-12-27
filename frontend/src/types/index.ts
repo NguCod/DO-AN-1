@@ -11,6 +11,7 @@ export interface Product {
   stock: number;
   attributes: Record<string, string | number>;
   rating?: number;
+  color?: string;
 }
 
 export interface Category { id: string; name: string; imageUrl?: string; }
