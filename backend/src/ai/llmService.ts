@@ -445,17 +445,21 @@ export async function handleChatMessage(
 
     // Check if user specified color preferences
     const normUserMsg = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    const colorMatch = /\b(mau|mieu|color)\s*([a-z\s|]+)\b/i.test(normUserMsg) || /\b(bac|den|trang|vang|do|xanh|hong|cam|tim)\b/i.test(normUserMsg)
+    const colorTokens = ['bac', 'den', 'trang', 'vang', 'do', 'xanh', 'hong', 'cam', 'tim', 'silver', 'black', 'white', 'yellow', 'red', 'blue', 'green', 'pink']
+    const colorMatch = colorTokens.some(token => normUserMsg.includes(token))
+
     if (colorMatch) {
       const filteredByColor = allProducts.filter(p => {
         const pColor = (p.color || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-        if ((normUserMsg.includes('bac') || normUserMsg.includes('silver')) && (pColor.includes('bac') || pColor.includes('silver'))) return true
-        if ((normUserMsg.includes('den') || normUserMsg.includes('black')) && (pColor.includes('den') || pColor.includes('black'))) return true
-        if ((normUserMsg.includes('trang') || normUserMsg.includes('white')) && (pColor.includes('trang') || pColor.includes('white'))) return true
-        if ((normUserMsg.includes('vang') || normUserMsg.includes('yellow')) && (pColor.includes('vang') || pColor.includes('yellow'))) return true
-        if ((normUserMsg.includes('do') || normUserMsg.includes('red')) && (pColor.includes('do') || pColor.includes('red'))) return true
-        if ((normUserMsg.includes('xanh') || normUserMsg.includes('blue') || normUserMsg.includes('green')) && (pColor.includes('xanh') || pColor.includes('blue') || pColor.includes('green'))) return true
-        if ((normUserMsg.includes('hong') || normUserMsg.includes('pink')) && (pColor.includes('hong') || pColor.includes('pink'))) return true
+        const pColors = pColor.split('|').map(c => c.trim())
+        
+        if ((normUserMsg.includes('bac') || normUserMsg.includes('silver')) && pColors.some(c => c.includes('bac') || c.includes('silver'))) return true
+        if ((normUserMsg.includes('den') || normUserMsg.includes('black')) && pColors.some(c => c.includes('den') || c.includes('black'))) return true
+        if ((normUserMsg.includes('trang') || normUserMsg.includes('white')) && pColors.some(c => c.includes('trang') || c.includes('white'))) return true
+        if ((normUserMsg.includes('vang') || normUserMsg.includes('yellow')) && pColors.some(c => c.includes('vang') || c.includes('yellow'))) return true
+        if ((normUserMsg.includes('do') || normUserMsg.includes('red')) && pColors.some(c => c.includes('do') || c.includes('red'))) return true
+        if ((normUserMsg.includes('xanh') || normUserMsg.includes('blue') || normUserMsg.includes('green')) && pColors.some(c => c.includes('xanh') || c.includes('blue') || c.includes('green'))) return true
+        if ((normUserMsg.includes('hong') || normUserMsg.includes('pink')) && pColors.some(c => c.includes('hong') || c.includes('pink'))) return true
         return false
       })
       if (filteredByColor.length > 0) {
