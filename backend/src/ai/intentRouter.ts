@@ -97,7 +97,7 @@ if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia)\b/.te
 
   // 4. Specific product lookup (exact product names or explicit brand + product lookup intent)
 const hasBrandOrSeries =
-  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic|tectonic)\b/.test(q)
+  /\b(yonex|lining|victor|mizuno|apacs|astrox|nanoflare|arcsaber|axforce|bladex|blades|thruster|brave sword|auralux|auraspeed|dynavolt|calibar|windstorm|jetspeed|nanspeed|force|supersonic|tectonic|halbertec|aeronaut|drivex|turbo charging|hc|lightning|duora)\b/.test(q)
 
 const hasExplicitLookupCue =
   /\b(gia|gia bao nhieu|con hang|thong so|thong tin|bao nhieu tien|tim cay|mua cay|xem cay|chi tiết|chi tiet|gioi thieu|tim hieu|ve|mau|cay|vot|nay|review|danh gia|nhan xet)\b/.test(q)
