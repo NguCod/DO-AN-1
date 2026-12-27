@@ -148,8 +148,8 @@ export function Products() {
 
       <div className="flex flex-col lg:flex-row gap-8 pb-16">
         {/* Filters Sidebar */}
-        <aside className="lg:w-64 flex-shrink-0">
-          <Card className="p-6 sticky top-24">
+        <aside className="lg:w-64 flex-shrink-0 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] overflow-y-auto">
+          <Card className="p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="font-display font-bold text-lg text-white flex items-center gap-2">
                 <Filter className="w-5 h-5 text-clay-400" />
