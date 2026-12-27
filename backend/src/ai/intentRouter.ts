@@ -75,7 +75,7 @@ if (
   const hasPriceRangeQuery =
     /\b(vot|tu|gia)\b.*\b(trieu|tr|vnd|dong|\d+tr)\b.*\b(den|toi|toi-\s*>\s*den|-)\b/.test(q) ||
     /\b(tu\s+\d+|gia\s+t\w*|\d+tr\s*-\s*\d+tr)\b/.test(q) ||
-    /\b(re nhat|dat nhat)\b/.test(q)
+    /\b(re nhat|dat nhat|ban chay|danh gia cao|tot nhat)\b/.test(q)
 
   if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia|tam|khoang)\b/.test(q) && hasMoneyAmount)) {
     return result('budget_search')
@@ -88,9 +88,9 @@ if (
     return result('product_comparison')
   }
 
-  // 4b. Shuttlecock / product lookup intent for shuttlecocks & cheapest items
+  // 4b. Shuttlecock / product lookup intent for shuttlecocks & extreme/best items
   const hasShuttlecockKeyword =
-    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis|lining a|re nhat|re nhat cua hang|re nhat la gi)\b/.test(q)
+    /\b(cau|qua cau|trai cau|ong cau|vinastar|thanh cong|hai yen|mavis|lining a|re nhat|dat nhat|ban chay|danh gia cao|tot nhat)\b/.test(q)
 
   if (hasShuttlecockKeyword && (/\b(re|re nhat|mua|tim|dua day|nao|co|ban|hoi|gia|thong tin)\b/.test(q) || q.split(' ').length <= 6)) {
     return result('product_lookup')
