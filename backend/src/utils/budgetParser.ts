@@ -13,6 +13,15 @@ const UNIT_RE = '(?:tỷ|triệu|nghìn|ngàn|đồng|vnd|tr|k|đ)'
 const NUM_RE = '(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?)'
 
 function toVnd(rawNumber: string, unit?: string | null): number | null {
+  let cleanRaw = String(rawNumber).toLowerCase().trim();
+  if (/^\d+tr\d+$/.test(cleanRaw)) {
+    const parts = cleanRaw.split('tr');
+    return Number(parts[0]) * 1_000_000 + Number(parts[1]) * 100_000;
+  }
+  if (/^\d+tr$/.test(cleanRaw)) {
+    return Number(cleanRaw.replace('tr', '')) * 1_000_000;
+  }
+
   const isGroupedNumber = /^\d{1,3}(?:[.,]\d{3})+$/.test(rawNumber)
   const isPlainVndAmount = /^\d{6,}$/.test(rawNumber)
   const rawValue =
@@ -60,12 +69,12 @@ export function parseBudget(
 
   const lowerUnit = (u?: string | null) => (u || '').toLowerCase()
 
-  // Range: "từ 2 đến 4 triệu", "1,5-2,5 triệu",
+  // Range: "từ 2tr2 đến 4tr6", "3tr5-7tr", "từ 2 đến 4 triệu", "1,5-2,5 triệu",
   // "khoảng 1,5-2,5 triệu", "từ 900 nghìn - 1,5 triệu".
   // "X đến Y" without "từ" remains a hard cap.
   const rangeMatch = normalized.match(
-    new RegExp(`(từ\\s+)?(${NUM_RE})\\s*(${UNIT_RE})?\\s*(đến|tới|-)\\s*(${NUM_RE})\\s*(${UNIT_RE})?`, 'i')
-  )
+    new RegExp(`(từ\\s+)?(${NUM_RE})\\s*(${UNIT_RE})?\\s*(đến|tới|-)\\s*(?:(${NUM_RE})\\s*(${UNIT_RE})?|(${NUM_RE})\\s*(${UNIT_RE})?)`, 'i')
+  ) || normalized.match(/(\d+(?:[.,]\d+)?tr\d*)\s*-\s*(\d+(?:[.,]\d+)?tr\d*)/i);
 
   if (rangeMatch) {
     const hasTu = Boolean(rangeMatch[1])
@@ -113,23 +122,18 @@ export function parseBudget(
     return null
   }
 
-  // Minimum: "trên 5 triệu", "từ 5 triệu trở lên", "hơn 5 triệu".
-  // A minimum budget must never be read as a price cap.
-  const minimumMatch = normalized.match(
-    new RegExp(`(?:trên|hơn|từ)\\s+(${NUM_RE})\\s*(${UNIT_RE})?`, 'i')
-  )
-  if (minimumMatch) {
-    const rawNumber = minimumMatch[1]
-    const unit = lowerUnit(minimumMatch[2])
-    if (isValidAmount(rawNumber, unit)) {
-      const minVnd = toVnd(rawNumber, unit)
-      if (minVnd !== null) {
-        return {
-          mode: 'minimum',
-          amountVnd: minVnd,
-          minBudgetVnd: minVnd,
-          maxBudgetVnd: null,
-        }
+  // 2c. Minimum budget range parsing for "trên X triệu", "hơn X triệu"
+  const minMatch = normalized.match(/(?:trên|hơn|từ)\s*(\d+(?:[.,]\d+)?)\s*(triệu|tr|vnd|đồng)?/i) || normalized.match(/(?:trên|hơn|từ)\s*(\d+tr\d*)/i);
+  if (minMatch) {
+    const rawVal = minMatch[1];
+    const unit = minMatch[2] || 'tr';
+    const minVnd = toVnd(rawVal, unit);
+    if (minVnd !== null) {
+      return {
+        mode: 'minimum',
+        amountVnd: minVnd,
+        minBudgetVnd: minVnd,
+        maxBudgetVnd: null,
       }
     }
   }

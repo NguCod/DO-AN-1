@@ -66,19 +66,20 @@ if (
 }
 
   // 2. Budget search (expanded to handle ranges and money amounts without explicit buds)
-const hasBudgetCue =
-  /\b(duoi|tren|toi da|tam|khoang|ngan sach|kinh phi|toi co|minh co|em co|anh co|chi co)\b/.test(q)
+  const hasBudgetCue =
+    /\b(duoi|tren|toi da|tam|khoang|ngan sach|kinh phi|toi co|minh co|em co|anh co|chi co|tu)\b/.test(q)
 
-const hasMoneyAmount =
-  /\b\d+(?:[.,]\d+)?\s*(trieu|tr|cu|nghin|nghin dong|ngan|k|vnd|dong)\b/.test(q)
+  const hasMoneyAmount =
+    /\b(\d+(?:[.,]\d+)?\s*(trieu|tr|cu|nghin|nghin dong|ngan|k|vnd|dong)|\d+tr\d*)\b/.test(q)
 
-const hasPriceRangeQuery =
-  /\b(vot|tu|gia)\b.*\b(trieu|tr|vnd|dong)\b.*\b(den|toi|toi-\s*>\s*den|-)\b/.test(q) ||
-  /\b(tu\s+\d+|gia\s+t\w*)\b/.test(q) && hasMoneyAmount
+  const hasPriceRangeQuery =
+    /\b(vot|tu|gia)\b.*\b(trieu|tr|vnd|dong|\d+tr)\b.*\b(den|toi|toi-\s*>\s*den|-)\b/.test(q) ||
+    /\b(tu\s+\d+|gia\s+t\w*|\d+tr\s*-\s*\d+tr)\b/.test(q) ||
+    /\b(re nhat|dat nhat)\b/.test(q)
 
-if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia)\b/.test(q) && hasMoneyAmount && /\b(den|toi|-)\b/.test(q))) {
-  return result('budget_search')
-}
+  if ((hasBudgetCue && hasMoneyAmount) || hasPriceRangeQuery || (/\b(tu|gia|tam|khoang)\b/.test(q) && hasMoneyAmount)) {
+    return result('budget_search')
+  }
 
   // 3. Product comparison
   if (
