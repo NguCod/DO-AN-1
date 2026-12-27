@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useLocation } from 'react-router-dom';
 import { ProductList } from './ProductList';
-import { Filter, X } from 'lucide-react';
+import { Filter } from 'lucide-react';
 import { fetchProducts, fetchBrands, formatPrice } from '../../services/api';
-import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { pageContainer, sectionSpacing } from '../../lib/design';
@@ -25,7 +24,6 @@ export function Products() {
   const [products, setProducts] = useState<any[]>([]);
   const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showFilters, setShowFilters] = useState(false);
 
   // Read filters from URL params or pathname directly
   const pathnameCategory = location.pathname === '/vot' ? 'vot' : location.pathname === '/qua' ? 'cau' : '';
@@ -98,15 +96,6 @@ export function Products() {
   };
 
   const hasActiveFilters = filters.category || filters.brand !== 'all' || filters.search || filters.minPrice > 0 || filters.maxPrice < 5_000_000 || filters.color !== 'all' || filters.minRating > 0 || filters.sortBy !== 'default';
-  const activeFilterCount =
-    (filters.category ? 1 : 0) +
-    (filters.brand !== 'all' ? 1 : 0) +
-    (filters.search ? 1 : 0) +
-    (filters.minPrice > 0 ? 1 : 0) +
-    (filters.maxPrice < 5_000_000 ? 1 : 0) +
-    (filters.color !== 'all' ? 1 : 0) +
-    (filters.minRating > 0 ? 1 : 0) +
-    (filters.sortBy !== 'default' ? 1 : 0);
 
   const updateParam = (key: string, value: string | null) => {
     const newParams = new URLSearchParams(searchParams);
