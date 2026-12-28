@@ -6,12 +6,18 @@ interface ApiProduct {
   brand: string;
   series: string;
   price: string;
+  priceVnd: number | null;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
   weight: string;
   stiffness: string;
   balance: string;
   playstyle: string;
   imageUrl: string;
   brandData?: { name: string };
+  color?: string | null;
+  rating?: number | null;
+  salesCount?: number | null;
 }
 
 // Price string parser: "6 triệu" -> 6000000, "1,2 tỷ" -> 1200000000, "450000" -> 450000, "900 nghìn–1,5 triệu" -> 1500000
@@ -301,12 +307,14 @@ export interface ChatProduct {
   brand: string;
   price: string;
   priceVnd: number | null;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
   imageUrl: string;
 }
 
 export async function sendChatMessage(message: string, history: { role: string; content: string }[], budget?: number): Promise<{ message: string, products: ChatProduct[] }> {
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 30000)
+  const timeoutId = setTimeout(() => controller.abort(), 90000)
 
   try {
     const res = await fetch(`${API}/chat`, {

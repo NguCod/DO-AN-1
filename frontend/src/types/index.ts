@@ -3,12 +3,15 @@ export interface Product {
   name: string;
   brand: string;
   price: number;
+  minPriceVnd?: number | null;
+  maxPriceVnd?: number | null;
   description: string;
   category: string;
   imageUrl: string;
   stock: number;
   attributes: Record<string, string | number>;
   rating?: number;
+  color?: string | null;
 }
 
 export interface Category { id: string; name: string; imageUrl?: string; }

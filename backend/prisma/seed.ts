@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import * as fs from 'fs'
+import { parsePriceRange } from '../src/utils/priceParser'
 
 const prisma = new PrismaClient()
 
@@ -35,11 +36,17 @@ async function main() {
   for (const p of products) {
     const brandId = brandMap.get(p.brand)
     if (!brandId) continue
+
+    const priceRange = parsePriceRange(p.price)
+
     await prisma.product.create({
       data: {
         name: p.name,
         series: p.series.trim(),
         price: p.price,
+        priceVnd: priceRange?.maxPriceVnd ?? null,
+        minPriceVnd: priceRange?.minPriceVnd ?? null,
+        maxPriceVnd: priceRange?.maxPriceVnd ?? null,
         weight: p.weight,
         stiffness: p.stiffness,
         balance: p.balance,

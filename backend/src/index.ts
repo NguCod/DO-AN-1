@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import express, { Request } from 'express'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
@@ -10,25 +11,12 @@ import rateLimit from 'express-rate-limit'
 import cloudinary from './config/cloudinary'
 import { CloudinaryStorage } from 'multer-storage-cloudinary'
 import { handleChatMessage } from './ai/llmService'
+import { parsePriceRange, parsePriceToVND } from './utils/priceParser'
 
-// Price string parser: "6 triệu" -> 6000000, "1,2 tỷ" -> 1200000000, "450000" -> 450000, "900 nghìn–1,5 triệu" -> 1500000
+// Backward-compatible wrapper: always use the upper endpoint.
 function parsePrice(priceStr: string): number {
-  if (!priceStr) return 0
-  const map: Record<string, number> = { 'triệu': 1_000_000, 'tỷ': 1_000_000_000, 'nghìn': 1_000 }
-  // Find last number + unit pair
-  const matches = [...priceStr.matchAll(/([\d,.]+)\s*([a-zà-ỹ]+)/gi)]
-  if (matches.length > 0) {
-    const lastMatch = matches[matches.length - 1]
-    const num = parseFloat(lastMatch[1].replace(',', '.'))
-    const unit = lastMatch[2].toLowerCase()
-    return num * (map[unit] || 1)
-  }
-  // Fallback: plain number
-  const nums = priceStr.match(/[\d,.]+/g)
-  if (nums && nums.length > 0) {
-    return parseFloat(nums[nums.length - 1].replace(',', '.'))
-  }
-  return 0
+  const price = parsePriceToVND(priceStr)
+  return Number.isFinite(price) ? price : 0
 }
 
 const app = express()
@@ -77,10 +65,11 @@ function buildProductData(req: any) {
 // Auto-compute priceVnd from price string
 function autoComputePriceVnd(data: any) {
   if (data.price && typeof data.price === 'string') {
-    const vnd = parsePrice(data.price)
-    if (vnd > 0 && vnd !== Infinity) {
-      data.priceVnd = vnd
-    }
+    const priceRange = parsePriceRange(data.price)
+
+    data.priceVnd = priceRange?.maxPriceVnd ?? null
+    data.minPriceVnd = priceRange?.minPriceVnd ?? null
+    data.maxPriceVnd = priceRange?.maxPriceVnd ?? null
   }
 }
 
@@ -88,6 +77,11 @@ function validateProduct(data: any) {
   if (!data.name || !data.price || !data.brandId || Number.isNaN(data.brandId)) {
     return 'Thiếu thông tin bắt buộc (tên, giá, thương hiệu)'
   }
+
+  if (!parsePriceRange(data.price)) {
+    return 'Giá sản phẩm không hợp lệ'
+  }
+
   return null
 }
 
@@ -112,7 +106,7 @@ const upload = multer({
 const FRONTEND_URLS = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(u => u.trim()).filter(Boolean)
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || FRONTEND_URLS.includes(origin)) {
+    if (!origin || FRONTEND_URLS.includes(origin) || origin.endsWith('.vercel.app')) {
       callback(null, origin || FRONTEND_URLS[0] || '*')
     } else {
       console.warn('[CORS] Rejected origin:', origin, '| allowed:', FRONTEND_URLS)
@@ -157,8 +151,26 @@ app.get('/api/products', async (req, res) => {
   const where: any = {}
   if (brand) where.brand = { name: brand as string }
   if (series) where.series = { contains: series as string, mode: 'insensitive' }
-  if (search) where.name = { contains: search as string, mode: 'insensitive' }
-  if (category) where.series = { contains: category as string, mode: 'insensitive' }
+  if (search) {
+    const s = search as string
+    where.OR = [
+      { name: { contains: s, mode: 'insensitive' } },
+      { series: { contains: s, mode: 'insensitive' } },
+      { brand: { name: { contains: s, mode: 'insensitive' } } },
+    ]
+  }
+  if (category) {
+    if (category === 'vot') {
+      where.OR = [
+        { category: { not: 'cau' } },
+        { category: null },
+      ]
+    } else if (category === 'qua' || category === 'cau') {
+      where.category = 'cau'
+    } else {
+      where.series = { contains: category as string, mode: 'insensitive' }
+    }
+  }
   const products = await prisma.product.findMany({
     where,
     include: { brand: true },

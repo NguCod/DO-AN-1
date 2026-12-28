@@ -154,9 +154,6 @@ export function Home() {
                   <Button size="lg" onClick={() => navigate('/products')} rightIcon={<ArrowRight className="w-5 h-5" />}>
                     Mua ngay
                   </Button>
-                  <Button variant="outline" size="lg" onClick={() => navigate('/products?category=Vợt cầu lông')}>
-                    Xem vợt
-                  </Button>
                 </div>
               </div>
 
@@ -344,8 +341,8 @@ export function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {[
-              { id: 'vot', name: 'Vợt cầu lông', imageUrl: '/category-vot.svg' },
-              { id: 'qua', name: 'Quả cầu lông', imageUrl: '/placeholder.svg' },
+              { id: 'vot', name: 'Vợt cầu lông', imageUrl: 'https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184113/ace_badminton_categories/ace_badminton_category_vot.jpg' },
+              { id: 'qua', name: 'Quả cầu lông', imageUrl: 'https://res.cloudinary.com/kuxjgbe4/image/upload/v1798184114/ace_badminton_categories/ace_badminton_category_cau.jpg' },
             ].map((cat, i) => (
               <Link
                 key={cat.id}
@@ -395,7 +392,9 @@ export function Home() {
               name: p.name,
               brand: p.brand?.name || '',
               price: typeof p.price === 'string' ? parsePrice(p.price) : (p.priceVnd || p.price),
-              description: p.playstyle || '',
+minPriceVnd: p.minPriceVnd ?? null,
+maxPriceVnd: p.maxPriceVnd ?? null,
+description: p.playstyle || '',
               category: p.series,
               imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,
@@ -428,7 +427,9 @@ export function Home() {
               name: p.name,
               brand: p.brand?.name || '',
               price: typeof p.price === 'string' ? parsePrice(p.price) : (p.priceVnd || p.price),
-              description: p.playstyle || '',
+minPriceVnd: p.minPriceVnd ?? null,
+maxPriceVnd: p.maxPriceVnd ?? null,
+description: p.playstyle || '',
               category: p.series,
               imageUrl: p.imageUrl || '/placeholder.svg',
               stock: 99,
@@ -451,9 +452,6 @@ export function Home() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" onClick={() => navigate('/products')} rightIcon={<ArrowRight className="w-5 h-5" />}>
                 Mua ngay
-              </Button>
-              <Button variant="outline" size="lg" onClick={() => navigate('/products?category=Vợt cầu lông')}>
-                Xem vợt
               </Button>
             </div>
           </div>

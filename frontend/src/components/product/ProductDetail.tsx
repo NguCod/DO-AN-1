@@ -16,11 +16,19 @@ interface ApiProduct {
   brand: any;
   series: string;
   price: string;
+  priceVnd: number | null;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
   weight: string;
   stiffness: string;
   balance: string;
   playstyle: string;
   imageUrl: string;
+  color?: string | null;
+  evaluate?: string | null;
+  rating?: number | null;
+  reviewCount?: number | null;
+  salesCount?: number | null;
 }
 
 export function ProductDetail() {
@@ -85,13 +93,17 @@ export function ProductDetail() {
 
   const priceNum = formatPrice(product.price);
   const attrMap: Record<string, string> = {
+    color: 'Màu sắc',
     weight: 'Trọng lượng',
     balance: 'Cân bằng',
     stiffness: 'Độ cứng',
   };
   const attrEntries: [string, string][] = [];
   Object.entries(attrMap).forEach(([key, vietnamese]) => {
-    attrEntries.push([vietnamese, product[key as keyof typeof product] || '']);
+    const val = product[key as keyof typeof product];
+    if (val) {
+      attrEntries.push([vietnamese, String(val)]);
+    }
   });
 
   const handleBuy = () => {
@@ -105,6 +117,7 @@ export function ProductDetail() {
       category: product.series || '',
       imageUrl: product.imageUrl || '/placeholder.svg',
       stock: 99,
+      rating: product.rating ?? undefined,
       attributes: {
         weight: product.weight,
         balance: product.balance,
@@ -221,6 +234,22 @@ export function ProductDetail() {
                       <dd className="font-medium text-white">{String(value)}</dd>
                     </div>
                   ))}
+                  {product.salesCount != null && (
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-xs text-zinc-500 uppercase tracking-wider">Đã bán</dt>
+                      <dd className="font-medium text-white">
+                        {(() => {
+                          const n = product.salesCount;
+                          if (n >= 1_000_000) {
+                            return (n / 1_000_000).toFixed(1).replace('.', ',') + 'M';
+                          } else if (n >= 1_000) {
+                            return (n / 1_000).toFixed(1).replace('.', ',') + 'K';
+                          }
+                          return n.toLocaleString('vi-VN');
+                        })()}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </Card>
             )}
@@ -304,7 +333,7 @@ export function ProductDetail() {
         </div>
 
         {/* Product Reviews Section */}
-        <ProductReviewsSection productId={parseInt(id || '0', 10)} />
+        <ProductReviewsSection product={{ id: product.id, evaluate: product.evaluate, rating: product.rating, reviewCount: product.reviewCount }} />
 
         {/* Related Products */}
         {related.length > 0 && (
