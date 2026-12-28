@@ -620,9 +620,15 @@ const candidates = findMentionedProductCandidates(
       // Find the last assistant message that recommended products or mentioned product names
       const lastAssistantMsg = [...history].reverse().find(h => h.role === 'assistant')
       if (lastAssistantMsg) {
-        // Extract mentioned product names or search candidates in DB that match assistant text
+        // Extract all products from the shop to check against the assistant's previous message
         const allProds = await prisma.product.findMany({ include: { brand: true } })
-        const mentionedInLastMsg = allProds.filter(p => lastAssistantMsg.content.toLowerCase().includes(p.name.toLowerCase()))
+        
+        // Match the product name within the assistant's text
+        const mentionedInLastMsg = allProds.filter(p => 
+          lastAssistantMsg.content.includes(p.name) || 
+          lastAssistantMsg.content.toLowerCase().includes(p.name.toLowerCase())
+        )
+        
         if (mentionedInLastMsg.length > 0) {
           products = mentionedInLastMsg
           console.log(`[Chat] Pronoun context resolution: resolved to ${products.map(p => p.name).join(', ')}`)
