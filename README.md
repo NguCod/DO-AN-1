@@ -10,11 +10,12 @@ Ace Badminton Shop là ứng dụng web thương mại điện tử chuyên nghi
 ---
 
 ## ✨ Tính năng chính
-- **Danh mục sản phẩm & Bộ lọc nâng cao:** Khám phá vợt theo thương hiệu (Yonex, Victor, Lining), dòng sản phẩm (series), khoảng giá, trọng lượng (3U/4U/5U) và lối chơi (Tấn công, Phòng thủ, Toàn diện).
+- **Danh mục sản phẩm & Bộ lọc nâng cao:** Khám phá vợt theo thương hiệu (Yonex, Victor, Lining), dòng sản phẩm (series), khoảng giá, trọng lượng (3U/4U/5U), lối chơi, và **Sắp xếp theo độ bán chạy (Bán chạy nhất/Bán ít nhất)**.
 - **Chatbot AI Tư vấn Vợt Cầu Lông:** 
-- Hỗ trợ trò chuyện đa lượt (multi-turn conversation) với ngữ cảnh RAG động được cập nhật theo từng câu hỏi.
-  - Hiển thị trực quan các **Thẻ sản phẩm (Product Cards)** ngay trong khung chat kèm liên kết chi tiết, thương hiệu và định dạng giá tiền VND.
-  - Khung chat linh hoạt với 3 chế độ hiển thị (Bình thường, Mở rộng, Toàn màn hình).
+  - Hỗ trợ trò chuyện đa lượt (multi-turn conversation) với ngữ cảnh RAG động được cập nhật theo từng câu hỏi.
+  - Hiển thị trực quan các **Thẻ sản phẩm (Product Cards)** ngay trong khung chat kèm liên kết chi tiết, thương hiệu, định dạng giá tiền VND và thông tin lượt bán "Đã bán" (định dạng K/M).
+  - Khung chat thông minh nhận diện **Phân khúc giá (Best-seller 1tr-2tr5)** và sắp xếp theo doanh số cho các câu hỏi "Bán chạy nhất".
+- **Thông tin chi tiết sản phẩm:** Hiển thị số lượng lượt bán **"Đã bán"** được làm tròn (K/M) dưới mục **Thuộc tính kỹ thuật**.
 - **Luồng Mua hàng của Khách hàng:** Đăng ký, đăng nhập tài khoản bảo mật, quản lý giỏ hàng, thanh toán kèm địa chỉ giao hàng và theo dõi lịch sử đơn hàng.
 - **Trang Quản trị (Admin Dashboard):** Quản lý toàn bộ sản phẩm và thương hiệu (CRUD), quản lý người dùng và thống kê hệ thống với tích hợp tải ảnh lên Cloudinary.
 
