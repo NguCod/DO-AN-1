@@ -28,6 +28,7 @@ interface ApiProduct {
   evaluate?: string | null;
   rating?: number | null;
   reviewCount?: number | null;
+  salesCount?: number | null;
 }
 
 export function ProductDetail() {
@@ -233,6 +234,22 @@ export function ProductDetail() {
                       <dd className="font-medium text-white">{String(value)}</dd>
                     </div>
                   ))}
+                  {product.salesCount != null && (
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-xs text-zinc-500 uppercase tracking-wider">Đã bán</dt>
+                      <dd className="font-medium text-white">
+                        {(() => {
+                          const n = product.salesCount;
+                          if (n >= 1_000_000) {
+                            return (n / 1_000_000).toFixed(1).replace('.', ',') + 'M';
+                          } else if (n >= 1_000) {
+                            return (n / 1_000).toFixed(1).replace('.', ',') + 'K';
+                          }
+                          return n.toLocaleString('vi-VN');
+                        })()}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </Card>
             )}

@@ -17,6 +17,7 @@ interface ApiProduct {
   brandData?: { name: string };
   color?: string | null;
   rating?: number | null;
+  salesCount?: number | null;
 }
 
 // Price string parser: "6 triệu" -> 6000000, "1,2 tỷ" -> 1200000000, "450000" -> 450000, "900 nghìn–1,5 triệu" -> 1500000

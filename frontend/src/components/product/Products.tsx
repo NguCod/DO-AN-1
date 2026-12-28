@@ -85,6 +85,10 @@ export function Products() {
         filtered = [...filtered].sort((a, b) => (a.priceVnd || formatPrice(a.price)) - (b.priceVnd || formatPrice(b.price)));
       } else if (filters.sortBy === 'price_desc') {
         filtered = [...filtered].sort((a, b) => (b.priceVnd || formatPrice(b.price)) - (a.priceVnd || formatPrice(a.price)));
+      } else if (filters.sortBy === 'sales_desc') {
+        filtered = [...filtered].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
+      } else if (filters.sortBy === 'sales_asc') {
+        filtered = [...filtered].sort((a, b) => (a.salesCount || 0) - (b.salesCount || 0));
       }
 
       setProducts(filtered);
@@ -243,9 +247,9 @@ export function Products() {
               </div>
             </div>
 
-            {/* Sắp xếp theo giá */}
+            {/* Sắp xếp theo giá / bán chạy */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-zinc-300 mb-2">Sắp xếp theo giá</label>
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Sắp xếp</label>
               <select
                 value={filters.sortBy}
                 onChange={(e) => updateParam('sortBy', e.target.value !== 'default' ? e.target.value : null)}
@@ -254,6 +258,8 @@ export function Products() {
                 <option value="default">Mặc định</option>
                 <option value="price_asc">Giá tăng dần</option>
                 <option value="price_desc">Giá giảm dần</option>
+                <option value="sales_desc">Bán chạy nhất</option>
+                <option value="sales_asc">Bán ít nhất</option>
               </select>
             </div>
 

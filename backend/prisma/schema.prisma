@@ -32,6 +32,7 @@ model Product {
   evaluate   String?
   rating     Float?
   reviewCount Int?
+  salesCount Int?
   category   String?
   brandId    Int
   brand      Brand    @relation("BrandProducts", fields: [brandId], references: [id])

@@ -518,7 +518,11 @@ export async function handleChatMessage(
     } else if (isMostExpensiveQuery) {
       filterResult.products.sort((a, b) => (b.priceVnd || parsePriceToVND(b.price)) - (a.priceVnd || parsePriceToVND(a.price)))
     } else if (isBestRatedQuery) {
-      filterResult.products.sort((a, b) => (b.rating || 0) - (a.rating || 0))
+      if (userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('ban chay')) {
+        filterResult.products.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0))
+      } else {
+        filterResult.products.sort((a, b) => (b.rating || 0) - (a.rating || 0))
+      }
     }
     products = filterResult.products.slice(0, 20)
 
@@ -658,7 +662,8 @@ const candidates = findMentionedProductCandidates(
   const productContext = products.map(p => {
     const reviewsStr = p.evaluate ? `[Nhận xét/Bình luận: "${p.evaluate}"]` : 'Chưa có bình luận viết bằng chữ';
     const ratingStr = p.rating ? `${p.rating}/5 sao` : 'Chưa có điểm rating riêng lẻ';
-    return `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight || 'N/A'}, Độ cứng ${p.stiffness || 'N/A'}, Cân bằng ${p.balance || 'N/A'}, Màu sắc ${p.color || 'N/A'}, Đánh giá: ${ratingStr}, ${reviewsStr}, Lối chơi: ${p.playstyle || 'N/A'}`;
+    const salesStr = p.salesCount ? `Đã bán: ${p.salesCount.toLocaleString('vi-VN')} sản phẩm` : 'Chưa có thống kê lượt bán';
+    return `- [id ${p.id}] ${p.name} (${p.brand.name}): Giá ${p.price}, Trọng lượng ${p.weight || 'N/A'}, Độ cứng ${p.stiffness || 'N/A'}, Cân bằng ${p.balance || 'N/A'}, Màu sắc ${p.color || 'N/A'}, Đánh giá: ${ratingStr}, ${salesStr}, ${reviewsStr}, Lối chơi: ${p.playstyle || 'N/A'}`;
   }).join('\n')
 
   // Dynamic per-turn budget instruction (stays out of the static systemInstruction).
