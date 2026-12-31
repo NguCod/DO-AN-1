@@ -174,6 +174,20 @@ test(
 )
 
 test(
+  'Nêu tên dòng vợt + hỏi độ hợp trình độ',
+  'thruster f có hợp với người mới không',
+  'product_lookup',
+  true
+)
+
+test(
+  'Sở thích không nêu tên sản phẩm',
+  'em thích lối chơi smash',
+  'product_preference',
+  false
+)
+
+test(
   'Trả lời 2tr khi được hỏi ngân sách',
   '2tr',
   'budget_search',

@@ -514,13 +514,19 @@ export async function handleChatMessage(
       }
     }
 
-    // Check direct product name match
+    // Check direct product name match. If the query names a family with several
+    // variants (e.g. "thruster f" → Thruster F C Ultra X / Thruster F Ultra),
+    // resolve to that family instead of falling back to arbitrary rows later.
     if (products.length === 0) {
       const allProds = await prisma.product.findMany({ include: { brand: true } })
-      const directMatched = findMentionedProducts(userMessage, allProds)
+      const candidates = findMentionedProductCandidates(userMessage, allProds)
+      const directMatched =
+        candidates.matchedProducts.length > 0
+          ? candidates.matchedProducts
+          : candidates.ambiguousProducts
       if (directMatched.length > 0) {
         products = directMatched
-        console.log(`[Chat] Direct name match resolved to: ${products.map(p => p.name).join(', ')}`)
+        console.log(`[Chat] Name/family match resolved to: ${products.map(p => p.name).join(', ')}`)
       }
     }
 
@@ -587,7 +593,7 @@ export async function handleChatMessage(
     ? `QUY TẮC TƯ VẤN SẢN PHẨM (BẮT BUỘC):
 1. Chỉ được đề xuất sản phẩm có [id ...] trong danh sách sản phẩm tham khảo phiên bản mới nhất.
 2. Không tự bịa tên, giá, id hoặc thông số sản phẩm.
-3. Không suy luận hiệu suất, trình độ hoặc mức độ phù hợp nếu dữ liệu không đủ căn cứ.
+3. Được đánh giá mức độ phù hợp với trình độ người chơi bằng cách kết hợp thông số trong danh sách (độ cứng, cân bằng, trọng lượng, lối chơi) với kiến thức cầu lông chung; chỉ nói "chưa đủ thông tin" khi không có BẤT KỲ thông số nào liên quan.
 4. Tối đa 3 sản phẩm.
 5. Luôn trả lời bằng JSON: {"message": "nội dung tư vấn tiếng Việt", "recommendedIds": [id1, id2, id3]}.
 6. Nếu không có sản phẩm phù hợp, recommendedIds phải là [].`

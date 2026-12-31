@@ -36,3 +36,26 @@
 
 ---
 *Báo cáo được ghi nhận trực tiếp trên nhánh `feat/frontend-rebuild` không làm ảnh hưởng đến môi trường Production.*
+
+---
+
+## 4. CẢI THIỆN CUỐI CÙNG: CÂU HỎI ĐỘ PHÙ HỢP VỚI SẢN PHẨM (REFLEXIVE "CHƯA CÓ THÔNG TIN")
+
+**Triệu chứng:** Câu hỏi dạng "thruster f có hợp với người mới chơi không?" bị trả lời bằng phản xạ "hiện tại dữ liệu hệ thống của cửa hàng chưa có thông tin xác nhận… nên mình chưa thể đưa ra kết luận chính xác", kèm 0 sản phẩm.
+
+**Nguyên nhân gốc (3 điểm):**
+1. `classifyIntent` xếp loại câu "nêu tên dòng vợt + hỏi độ hợp" thành `product_preference` với `needsProducts=false` → không nạp sản phẩm → chỉ chạy đường kiến thức → LLM phản xạ "chưa có thông tin".
+2. `findMentionedProducts` bỏ qua các nhóm sản phẩm cùng tiền tố (ví dụ "thruster f" khớp 2 mẫu: Thruster F Ultra #153, Thruster F C Ultra X #152) vì đánh dấu là "ambiguous", dẫn tới fallback 12 sản phẩm ngẫu nhiên thay vì đúng họ.
+3. Quy tắc JSON #3 "Không suy luận mức độ phù hợp nếu dữ liệu không đủ căn cứ" khiến LLM từ chối thay vì dùng thông số có sẵn (độ cứng, cân bằng) kết hợp kiến thức chung.
+
+**Cách sửa (3 chỉnh sửa tối thiểu, giữ nguyên các function đang hoạt động):**
+- `intentRouter.ts`: nhánh `product_preference` — nếu câu hỏi **nêu tên thương hiệu/dòng vợt** (`hasBrandOrSeries`) → xếp thành `product_lookup` (nạp sản phẩm); nếu không nêu tên → giữ `product_preference` (kiến thức thuần). Câu hỏi ngữ cảnh "chưa" (theo thương hiệu) không bị ảnh hưởng (đường nhánh khác).
+- `llmService.ts` (rút trích): khi khớp tên trực tiếp không ra kết quả, dùng `findMentionedProductCandidates` để giải quyết **cả nhóm họ** (ambiguous group) thay vì bỏ qua → câu "thruster f" nạp đúng 2 mẫu Thruster F.
+- `llmService.ts` (prompt): nới quy tắc #3 — được phép đánh giá độ phù hợp bằng cách kết hợp thông số có trong danh sách với kiến thức cầu lông chung; chỉ nói "chưa đủ thông tin" khi không có BẤT KỲ thông số nào liên quan.
+
+**Kết quả (chạy live, `gemini-3.5-flash-lite`):** câu "thruster f có hợp với người mới chơi không?" → intent `product_lookup`, nạp đúng `Thruster F Ultra #153` + `Thruster F C Ultra X #152`, trả lời nêu 2 mẫu kèm id, giải thích dựa trên "Cứng + Nặng đầu → đòi lực cổ tay tốt, người mới cần thời gian làm quen" (thông số thật + kiến thức chung), 2 thẻ sản phẩm hiện đúng. Phản xạ "chưa thể kết luận" biến mất.
+
+**Độ phủ kiểm thử:**
+- `intentRouter.test.ts`: thêm 2 test chặn regression — "nêu tên dòng vợt + hỏi độ hợp" → `product_lookup`/`true`; "sở thích không nêu tên" → `product_preference`/`false`.
+- `llmService.test.ts` (22/0) và `responseParser.test.ts` (15/0) vẫn PASS, chưa đụng code nào của chúng.
+- **Lưu ý (ngoài phạm vi):** test "Luật cầu lông" (badminton_knowledge) đã DỠ sẵn từ trước thay vì do lần sửa này — nó đi qua nhánh "cau long/cau" (shuttlecock) bị xếp thành `product_lookup`. Không nằm trong nhóm 4 lỗi + suitability; đề xuất xử lý riêng nếu cần.

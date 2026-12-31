@@ -122,7 +122,9 @@ if (
   /\b(thich|yeu thich|loi choi|nguoi moi|moi choi|trinh do)\b/.test(q) &&
   /\b(tan cong|phong thu|smash|dap cau|nguoi moi|moi choi|trinh do)\b/.test(q)
 ) {
-  return result('product_preference')
+  // Named product/series + suitability question: fetch the real specs so the
+  // answer is grounded, instead of a knowledge-only reflexive "chưa có thông tin".
+  return hasBrandOrSeries ? result('product_lookup') : result('product_preference')
 }
 
   // 7. Badminton techniques or racket product recommendation with playstyle
