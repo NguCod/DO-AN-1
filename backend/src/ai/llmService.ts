@@ -189,7 +189,7 @@ const sleepFn = sleep
 
 // Outcome of attempting one (model, key) combination.
 type AttemptResult =
-  | { kind: 'success'; text: string }
+  | { kind: 'success'; text: string; usage?: any }
   | { kind: 'empty' }
   | { kind: 'error'; error: any }
 
@@ -199,6 +199,7 @@ export interface FailoverOutcome {
   lastError: any
   lastModel: string
   attempts: number
+  usage: any
 }
 
 // Exported for unit testing the full failover loop without a real Gemini client.
@@ -233,7 +234,7 @@ export async function runGeminiFailover(
       }
 
       if (r.kind === 'success') {
-        return { response: r.text, lastErrorType: 'success', lastError: null, lastModel: model, attempts }
+        return { response: r.text, lastErrorType: 'success', lastError: null, lastModel: model, attempts, usage: r.usage }
       }
 
       if (r.kind === 'empty') {
@@ -267,7 +268,7 @@ export async function runGeminiFailover(
     if (stopAll) break
   }
 
-  return { response: null, lastErrorType, lastError, lastModel, attempts }
+  return { response: null, lastErrorType, lastError, lastModel, attempts, usage: null }
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -360,6 +361,9 @@ export function inspectGeminiResponse(response: any): string | null {
 
 interface ChatOptions {
   budget?: number // max budget in VND
+  // Products recommended in the previous assistant turn, so demonstrative
+  // references ("sản phẩm đó", "cây thứ hai") resolve to concrete items.
+  prevProducts?: any[]
 }
 
 // One grounded product card returned to the frontend (validated against the DB fetch above).
@@ -377,6 +381,9 @@ export interface ChatProduct {
 export interface ChatResult {
   message: string
   products: ChatProduct[]
+  // Real Gemini usageMetadata for the call that answered (null when a rule
+  // fallback answered or no key was configured). Used for token measurement.
+  usage?: { inputTokens: number; outputTokens: number; totalTokens: number; model: string } | null
 }
 
 export function toChatProduct(p: any): ChatProduct {
@@ -439,136 +446,21 @@ export async function handleChatMessage(
   let productsWithPriceWarning: any[] = []
 
 
-  if (needsProducts && !isComparisonTurn) {
-    const allProductsForSearch = await prisma.product.findMany({
-      include: { brand: true },
-    })
-
-    // If it looks like a "cheaper than X" query, try to find X first
-    let referencePrice: number | null = null
-    const cheaperMatch = userMessage.match(/\b(re hon|thap hon|re hon so voi)\s+([a-z0-9\s]+)/i)
-    if (cheaperMatch) {
-       const refName = cheaperMatch[2].trim()
-       const refProd = allProductsForSearch.find(p => normalizeProductText(p.name).includes(normalizeProductText(refName)))
-       if (refProd) {
-          referencePrice = refProd.priceVnd || parsePriceToVND(refProd.price)
-          console.log(`[Chat] Found reference product for 'cheaper than': ${refProd.name} @ ${referencePrice}`)
-       }
-    }
-
-    let allProducts = allProductsForSearch
-    
-    // Determine category from query if possible
-    const normMsgNoAccent = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()
-    const isShuttlecockQuery = /\b(qua cau|ong cau|trai cau|shuttlecock|cau)\b/i.test(normMsgNoAccent)
-    const isRacketQuery = /\b(vot|racket)\b/i.test(normMsgNoAccent)
-    
-    // Filter by category if explicitly asked
-    if (isShuttlecockQuery && !isRacketQuery) {
-      allProducts = allProducts.filter(p => p.category === 'cau')
-    } else if (isRacketQuery && !isShuttlecockQuery) {
-      allProducts = allProducts.filter(p => p.category !== 'cau')
-    }
-
-    // Check if user specified color preferences
-    const normUserMsg = userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    const colorTokens = ['bac', 'silver', 'den', 'black', 'trang', 'white', 'vang', 'yellow', 'do', 'red', 'xanh', 'blue', 'green', 'hong', 'pink', 'cam', 'orange', 'tim', 'purple']
-    const hasColorWord = /\b(mau|mieu|color)\b/i.test(normUserMsg)
-    const colorMatch = colorTokens.some(token => normUserMsg.split(' ').includes(token)) || (hasColorWord && colorTokens.some(token => normUserMsg.includes(token))) || normUserMsg.includes('bac') || normUserMsg.includes('den') || normUserMsg.includes('trang') || normUserMsg.includes('vang') || normUserMsg.includes('do') || normUserMsg.includes('xanh')
-
-    if (colorMatch) {
-      console.log(`[Chat] Applying color filter for message: ${normUserMsg}`)
-      const filteredByColor = allProducts.filter(p => {
-        const pColor = (p.color || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-        
-        const wantBlack = normUserMsg.includes('den') || normUserMsg.includes('black')
-        const wantSilver = normUserMsg.includes('bac') || normUserMsg.includes('silver')
-        const wantWhite = normUserMsg.includes('trang') || normUserMsg.includes('white')
-        const wantYellow = normUserMsg.includes('vang') || normUserMsg.includes('yellow')
-        const wantRed = normUserMsg.includes('do') || normUserMsg.includes('red')
-        const wantBlue = normUserMsg.includes('xanh') || normUserMsg.includes('blue') || normUserMsg.includes('green')
-        const wantPink = normUserMsg.includes('hong') || normUserMsg.includes('pink')
-
-        if (wantBlack && (pColor.includes('den') || pColor.includes('black'))) return true
-        if (wantSilver && (pColor.includes('bac') || pColor.includes('silver'))) return true
-        if (wantWhite && (pColor.includes('trang') || pColor.includes('white'))) return true
-        if (wantYellow && (pColor.includes('vang') || pColor.includes('yellow'))) return true
-        if (wantRed && (pColor.includes('do') || pColor.includes('red'))) return true
-        if (wantBlue && (pColor.includes('xanh') || pColor.includes('blue') || pColor.includes('green'))) return true
-        if (wantPink && (pColor.includes('hong') || pColor.includes('pink'))) return true
-
-        return false
-      })
-      console.log(`[Chat] Color filter result: ${filteredByColor.length} products`)
-      if (filteredByColor.length > 0) {
-        allProducts = filteredByColor
-      } else {
-         console.log(`[Chat] Color filter would return 0 products, NOT applying filter to avoid empty results.`)
-      }
-    }
-
-    const effectiveBudget = budgetConstraint || { mode: 'minimum', amountVnd: 0, minBudgetVnd: 0, maxBudgetVnd: null }
-    const filterResult = filterProductsByBudget(allProducts, effectiveBudget)
-    const isCheapestQuery = /\b(re nhat|giam gia|cheapest|re)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'))
-    const isMostExpensiveQuery = /\b(dat nhat|cao nhat|expensive|premium)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'))
-    const isBestRatedQuery = /\b(ban chay|danh gia cao|tot nhat|best seller|popular)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'))
-
-    if (isCheapestQuery) {
-      filterResult.products.sort((a, b) => (a.priceVnd || parsePriceToVND(a.price)) - (b.priceVnd || parsePriceToVND(b.price)))
-    } else if (isMostExpensiveQuery) {
-      filterResult.products.sort((a, b) => (b.priceVnd || parsePriceToVND(b.price)) - (a.priceVnd || parsePriceToVND(a.price)))
-    } else if (isBestRatedQuery) {
-      if (userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('ban chay')) {
-        filterResult.products.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0))
-      } else {
-        filterResult.products.sort((a, b) => (b.rating || 0) - (a.rating || 0))
-      }
-    }
-    products = filterResult.products.slice(0, 20)
-
-    // SECOND PASS: If the LLM claims NO products found for a color, but we HAVE them in 'products',
-    // we need to force the context to include them explicitly.
-    console.log(`[Chat] Final products for LLM context: ${products.length}`)
-    productsWithPriceWarning = filterResult.productsWithPriceWarning.filter(
-      p => products.some(x => x.id === p.id)
-    )
-
-    if (budgetConstraint) {
-      console.log(
-        `[Chat] Budget filter: mode=${budgetConstraint.mode}, ` +
-        `max=${budgetConstraint.maxBudgetVnd}, matched=${products.length}, ` +
-        `warnings=${productsWithPriceWarning.length}`
-      )
-
-      // No product fits the stated budget: answer honestly instead of hallucinating.
-      // Comparison turns are never narrowed — products under discussion must stay in context.
-      if (products.length === 0) {
-        return {
-          message: `Hiện tại cửa hàng chưa tìm thấy sản phẩm phù hợp với ngân sách ${budgetConstraint.amountVnd.toLocaleString('vi-VN')} VND. Bạn có thể tăng ngân sách hoặc cho mình biết mức giá linh hoạt hơn nhé.`,
-          products: [],
-        }
-      }
-    }
-
-      } else if (needsProducts && isComparisonTurn) {
+  if (needsProducts && isComparisonTurn) {
     const allProducts = await prisma.product.findMany({
       include: { brand: true },
     })
 
-   const originalComparisonMessage = [...history]
-  .reverse()
-  .find(
-    h =>
-      h.role === 'user' &&
-      /\b(so sánh|khác nhau|tốt hơn|nên chọn cái nào)\b/i.test(h.content)
-  )?.content ?? ''
+    const originalComparisonMessage = [...history]
+      .reverse()
+      .find(
+        h =>
+          h.role === 'user' &&
+          /\b(so sánh|khác nhau|tốt hơn|nên chọn cái nào)\b/i.test(h.content)
+      )?.content ?? ''
 
-const comparisonQuery = `${originalComparisonMessage} ${userMessage}`
-
-const candidates = findMentionedProductCandidates(
-  comparisonQuery,
-  allProducts,
-)
+    const comparisonQuery = `${originalComparisonMessage} ${userMessage}`
+    const candidates = findMentionedProductCandidates(comparisonQuery, allProducts)
 
     products = [
       ...candidates.matchedProducts,
@@ -578,57 +470,43 @@ const candidates = findMentionedProductCandidates(
         self.findIndex(p => p.id === product.id) === index
     )
 
-    console.log(
-      `[Chat] Comparison products matched: ${
-        candidates.matchedProducts.map(p => `${p.name} (id=${p.id})`).join(', ') || 'none'
-      }`
-    )
+    // If comparison query didn't find 2 products via name matching, use vector retrieval
+    if (products.length < 2) {
+      try {
+        const retrieved = await retrieveProductsByVector(userMessage, 6)
+        const vecProds = retrieved.map(r => r.product)
+        for (const vp of vecProds) {
+          if (!products.some(p => p.id === vp.id)) {
+            products.push(vp)
+          }
+        }
+      } catch (e) {
+        // ignore vector error
+      }
+    }
 
-    console.log(
-      `[Chat] Ambiguous products: ${
-        candidates.ambiguousProducts.map(p => `${p.name} (id=${p.id})`).join(', ') || 'none'
-      }`
-    )
-
-    if (candidates.ambiguousProducts.length > 0) {
-      const ambiguousNames = candidates.ambiguousProducts
-        .map(p => `- ${p.name}`)
-        .join('\n')
-
+    if (products.length < 2 && candidates.ambiguousProducts.length > 0) {
+      const ambiguousNames = candidates.ambiguousProducts.map(p => `- ${p.name}`).join('\n')
       return {
-        message:
-          `Mình đã tìm thấy ${candidates.matchedProducts.map(p => p.name).join(', ') || 'sản phẩm bạn nhắc đến'}. ` +
-          `Tuy nhiên, tên sản phẩm còn lại có nhiều phiên bản:\n${ambiguousNames}\n\n` +
-          'Bạn muốn mình so sánh với phiên bản nào?',
+        message: `Mình đã tìm thấy sản phẩm bạn nhắc đến. Tuy nhiên tên còn lại có nhiều phiên bản:\n${ambiguousNames}\n\nBạn muốn so sánh với phiên bản nào?`,
         products: products.map(toChatProduct),
       }
     }
 
-    if (candidates.matchedProducts.length < 2) {
-      return {
-        message: candidates.matchedProducts.length === 0
-          ? 'Mình chưa tìm thấy sản phẩm được nhắc đến trong dữ liệu cửa hàng. Bạn kiểm tra lại tên sản phẩm giúp mình nhé.'
-          : `Mình tìm thấy ${candidates.matchedProducts[0].name}, nhưng chưa xác định được sản phẩm còn lại. Bạn cho mình biết tên mẫu vợt thứ hai nhé.`,
-        products: products.map(toChatProduct),
-      }
+    if (products.length === 0) {
+      products = await prisma.product.findMany({ take: 5, include: { brand: true } })
     }
-    } else if (needsProducts) {
-    // Standard product query or follow-up pronoun query (e.g. "thế sản phẩm này được mấy sao")
-    const isPronounQuery = /\b(san pham nay|cay nay|con nay|no|cai nay|san pham tren|cay do|con do|co mau|mau gi)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
-    
+  } else if (needsProducts) {
+    // Check pronoun / follow-up
+    const isPronounQuery = /\b(san pham phi|cay nay|con nay|no|cai nay|san pham tren|cay do|con do|co mau|mau gi|do|nay|kia)\b/i.test(userMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
     if (isPronounQuery && history.length > 0) {
-      // Find the last assistant message that recommended products or mentioned product names
       const lastAssistantMsg = [...history].reverse().find(h => h.role === 'assistant')
       if (lastAssistantMsg) {
-        // Extract all products from the shop to check against the assistant's previous message
         const allProds = await prisma.product.findMany({ include: { brand: true } })
-        
-        // Match the product name within the assistant's text
-        const mentionedInLastMsg = allProds.filter(p => 
-          lastAssistantMsg.content.includes(p.name) || 
+        const mentionedInLastMsg = allProds.filter(p =>
+          lastAssistantMsg.content.includes(p.name) ||
           lastAssistantMsg.content.toLowerCase().includes(p.name.toLowerCase())
         )
-        
         if (mentionedInLastMsg.length > 0) {
           products = mentionedInLastMsg
           console.log(`[Chat] Pronoun context resolution: resolved to ${products.map(p => p.name).join(', ')}`)
@@ -636,12 +514,21 @@ const candidates = findMentionedProductCandidates(
       }
     }
 
+    // Check direct product name match
+    if (products.length === 0) {
+      const allProds = await prisma.product.findMany({ include: { brand: true } })
+      const directMatched = findMentionedProducts(userMessage, allProds)
+      if (directMatched.length > 0) {
+        products = directMatched
+        console.log(`[Chat] Direct name match resolved to: ${products.map(p => p.name).join(', ')}`)
+      }
+    }
+
+    // If still no products, try RAG vector retrieval, fallback to DB
     if (products.length === 0) {
       try {
         const retrievedProducts = await retrieveProductsByVector(userMessage, 8)
-
         products = retrievedProducts.map(item => item.product)
-
         console.log(`[Chat] RAG retrieval: found ${products.length} relevant products`)
       } catch (error) {
         console.error('[Chat] RAG retrieval failed, using database fallback:', error)
@@ -649,17 +536,24 @@ const candidates = findMentionedProductCandidates(
       }
     }
 
-    // Nếu RAG không tìm được sản phẩm, dùng truy vấn database thông thường.
     if (products.length === 0) {
       products = await prisma.product.findMany({
-        take: 20,
+        take: 12,
         include: { brand: true },
       })
-
       console.log(`[Chat] Database fallback: ${products.length} products`)
     }
+
+    // Apply budget / color filtering if query is a search/recommendation rather than direct lookup
+    if (intentResult.intent === 'budget_search' || intentResult.intent === 'product_recommendation') {
+      const effectiveBudget = budgetConstraint || { mode: 'minimum', amountVnd: 0, minBudgetVnd: 0, maxBudgetVnd: null }
+      const filterResult = filterProductsByBudget(products, effectiveBudget)
+      products = filterResult.products.slice(0, 10)
+      productsWithPriceWarning = filterResult.productsWithPriceWarning.filter(
+        p => products.some(x => x.id === p.id)
+      )
+    }
   } else {
-    // Knowledge, technique and small-talk questions do not need product RAG.
     products = []
     productsWithPriceWarning = []
   }
@@ -773,7 +667,7 @@ Khách hàng hỏi: ${userMessage}`
         if (text && text.trim()) {
           // Diagnostics only — never log API key values.
           console.log(`[Chat] Gemini raw OK: model=${model}, finishReason=${result.response?.candidates?.[0]?.finishReason ?? 'n/a'}, textLen=${text.length}`)
-          return { kind: 'success', text }
+          return { kind: 'success', text, usage: result.response?.usageMetadata }
         }
         return { kind: 'empty' }
       } catch (e: any) {
@@ -790,6 +684,18 @@ Khách hàng hỏi: ${userMessage}`
 
 
   if (outcome.response) {
+    // Map real usageMetadata (promptTokenCount/candidatesTokenCount) onto the result
+    // so token consumption can be measured without touching the Gemini call.
+    const um = outcome.usage as any
+    const usage = um
+      ? {
+          inputTokens: um.promptTokenCount ?? 0,
+          outputTokens: um.candidatesTokenCount ?? 0,
+          totalTokens: um.totalTokenCount ?? 0,
+          model: outcome.lastModel,
+        }
+      : null
+
     // Knowledge questions: return Gemini's natural-language answer without product cards.
     if (!needsProducts) {
       console.log(
@@ -798,6 +704,7 @@ Khách hàng hỏi: ${userMessage}`
       return {
         message: outcome.response.trim(),
         products: [],
+        usage,
       }
     }
 
@@ -822,11 +729,11 @@ Khách hàng hỏi: ${userMessage}`
         : ''
       const finalMessage = rec.message + priceWarningMessage
       console.log(`[Chat] Gemini OK: model=${outcome.lastModel}, attempts=${outcome.attempts}, msgLen=${rec.message.length}, products=${recProducts.length}`)
-      return { message: finalMessage, products: recProducts }
+      return { message: finalMessage, products: recProducts, usage }
     }
     // Gemini answered but not in the JSON contract: keep the grounded raw text, no cards — never empty.
     console.warn('[Chat] Gemini response ignored the JSON contract; returning text-only answer, products=0')
-    return { message: outcome.response, products: [] }
+    return { message: outcome.response, products: [], usage }
   }
 
   // All models and keys exhausted → fallback (still DB-grounded, never empty)
