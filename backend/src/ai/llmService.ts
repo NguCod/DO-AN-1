@@ -533,7 +533,7 @@ export async function handleChatMessage(
     // If still no products, try RAG vector retrieval, fallback to DB
     if (products.length === 0) {
       try {
-        const retrievedProducts = await retrieveProductsByVector(userMessage, 8)
+        const retrievedProducts = await retrieveProductsByVector(userMessage, 12)
         products = retrievedProducts.map(item => item.product)
         console.log(`[Chat] RAG retrieval: found ${products.length} relevant products`)
       } catch (error) {
@@ -548,6 +548,44 @@ export async function handleChatMessage(
         include: { brand: true },
       })
       console.log(`[Chat] Database fallback: ${products.length} products`)
+    }
+
+    // Apply brand prioritization
+    const brandMatch_ = /(yonex|lining|victor|mizuno|apacs)/i.exec(userMessage)
+    if (brandMatch_) {
+      const brandName = brandMatch_[1].toLowerCase()
+      const brandSpecific = await prisma.product.findMany({
+        where: { brand: { name: { contains: brandName, mode: 'insensitive' } } },
+        take: 20,
+        include: { brand: true },
+      })
+      if (brandSpecific.length > 0) {
+        const existingIds = new Set(products.map(p => p.id))
+        products = [
+          ...brandSpecific,
+          ...products.filter(p => !existingIds.has(p.id))
+        ]
+        console.log(`[Chat] Brand prioritization: added/prioritized ${brandSpecific.length} ${brandName} products`)
+      }
+    }
+
+    // If query mentions a specific brand (e.g. Yonex, Lining, Victor), prioritize filtering fallback or RAG pool by that brand
+    const brandMatch = /(yonex|lining|victor|mizuno|apacs)/i.exec(userMessage)
+    if (brandMatch) {
+      const brandName = brandMatch[1].toLowerCase()
+      const brandSpecific = await prisma.product.findMany({
+        where: { brand: { name: { contains: brandName, mode: 'insensitive' } } },
+        take: 30,
+        include: { brand: true },
+      })
+      if (brandSpecific.length > 0) {
+        // Merge brandSpecific at the front or use as products pool if products was just generic fallback
+        products = [
+          ...brandSpecific,
+          ...products.filter(p => !brandSpecific.some(bs => bs.id === p.id)),
+        ]
+        console.log(`[Chat] Brand prioritization injected ${brandSpecific.length} ${brandName} products`)
+      }
     }
 
     // Apply budget / color filtering if query is a search/recommendation rather than direct lookup
