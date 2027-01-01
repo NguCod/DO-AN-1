@@ -592,7 +592,20 @@ export async function handleChatMessage(
     if (intentResult.intent === 'budget_search' || intentResult.intent === 'product_recommendation') {
       const effectiveBudget = budgetConstraint || { mode: 'minimum', amountVnd: 0, minBudgetVnd: 0, maxBudgetVnd: null }
       const filterResult = filterProductsByBudget(products, effectiveBudget)
-      products = filterResult.products.slice(0, 10)
+      products = filterResult.products
+      
+      // Apply color filter if mentioned
+      const colorMatch = /(đen|trắng|đỏ|xanh|vàng|hồng|tím|bạc|cam|xám)/i.exec(userMessage)
+      if (colorMatch) {
+        const colorName = colorMatch[1].toLowerCase()
+        const colorFiltered = products.filter(p => p.color && p.color.toLowerCase().includes(colorName))
+        if (colorFiltered.length > 0) {
+          products = colorFiltered
+          console.log(`[Chat] Color filter applied: ${colorName}, found ${products.length} products`)
+        }
+      }
+      
+      products = products.slice(0, 10)
       productsWithPriceWarning = filterResult.productsWithPriceWarning.filter(
         p => products.some(x => x.id === p.id)
       )
