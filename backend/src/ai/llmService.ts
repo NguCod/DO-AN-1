@@ -588,12 +588,43 @@ export async function handleChatMessage(
       }
     }
 
-    // Apply budget / color filtering if query is a search/recommendation rather than direct lookup
+    // Apply budget / color filtering or sorting for extreme queries (re nhat, dat nhat, ban chay, danh gia cao)
     if (intentResult.intent === 'budget_search' || intentResult.intent === 'product_recommendation') {
       const effectiveBudget = budgetConstraint || { mode: 'minimum', amountVnd: 0, minBudgetVnd: 0, maxBudgetVnd: null }
-      const filterResult = filterProductsByBudget(products, effectiveBudget)
-      products = filterResult.products
       
+      const isCheapest = /re nhat|thap nhat/i.test(userMessage)
+      const isMostExpensive = /dat nhat|cao nhat/i.test(userMessage)
+      const isBestRated = /danh gia cao|tot nhat/i.test(userMessage)
+      const isBestselling = /ban chay/i.test(userMessage)
+
+      let filterResult = filterProductsByBudget(products, effectiveBudget)
+      let matchedProds = filterResult.products
+
+      // If user asks for cheapest/most expensive without tight budget constraint, use all retrieved/brand products
+      if ((isCheapest || isMostExpensive || isBestRated || isBestselling) && matchedProds.length < 3) {
+        matchedProds = products
+      }
+
+      if (isCheapest) {
+        matchedProds.sort((a, b) => {
+          const pa = parsePriceRange(a.price)?.minPriceVnd || 0
+          const pb = parsePriceRange(b.price)?.minPriceVnd || 0
+          return pa - pb
+        })
+      } else if (isMostExpensive) {
+        matchedProds.sort((a, b) => {
+          const pa = parsePriceRange(a.price)?.maxPriceVnd || parsePriceRange(a.price)?.minPriceVnd || 0
+          const pb = parsePriceRange(b.price)?.maxPriceVnd || parsePriceRange(b.price)?.minPriceVnd || 0
+          return pb - pa
+        })
+      } else if (isBestRated) {
+        matchedProds.sort((a, b) => (b.rating || 0) - (a.rating || 0))
+      } else if (isBestselling) {
+        matchedProds.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0))
+      }
+
+      products = matchedProds
+
       // Apply color filter if mentioned
       const colorMatch = /(đen|trắng|đỏ|xanh|vàng|hồng|tím|bạc|cam|xám)/i.exec(userMessage)
       if (colorMatch) {
