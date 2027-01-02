@@ -52,7 +52,22 @@ export function classifyIntent(
   const q = normalize(message)
 
   if (!q) return result('small_talk')
+    
+const lastAssistantMessage = [...(context.history || [])]
+  .reverse()
+  .find(h => h.role === 'assistant')
 
+const previousQuestion = lastAssistantMessage
+  ? normalize(lastAssistantMessage.content)
+  : ''
+// Detect a reply to the assistant asking which product version
+// should be used in a comparison.
+const assistantAskedToChooseComparisonVersion =
+  /\b(so sanh voi phien ban nao|chon phien ban nao|ban muon minh so sanh)\b/.test(previousQuestion)
+
+if (assistantAskedToChooseComparisonVersion) {
+  return result('product_comparison', 'medium')
+}
   // 1. Equipment knowledge
 const isProductComparison =
   /\b(so sanh|khac nhau|tot hon|nen chon cai nao)\b/.test(q) &&
@@ -152,21 +167,7 @@ if (
   }
 
   // 10. Contextual follow-up
-const lastAssistantMessage = [...(context.history || [])]
-  .reverse()
-  .find(h => h.role === 'assistant')
 
-const previousQuestion = lastAssistantMessage
-  ? normalize(lastAssistantMessage.content)
-  : ''
-// Detect a reply to the assistant asking which product version
-// should be used in a comparison.
-const assistantAskedToChooseComparisonVersion =
-  /\b(so sanh voi phien ban nao|chon phien ban nao|ban muon minh so sanh)\b/.test(previousQuestion)
-
-if (assistantAskedToChooseComparisonVersion) {
-  return result('product_comparison', 'medium')
-}
 
 const isShortAnswer =
   /^(chua|co|khong|roi|chua co|khong co|co roi|minh chua|minh co|em co|em chua|\d+(?:[.,]\d+)?\s*(trieu|tr|cu|nghin|ngan|k|vnd|dong))$/.test(q)
